@@ -1,0 +1,201 @@
+﻿# Model photos credits
+
+Photos below are from Wikimedia Commons, resized to 200×200. Credit and license per file:
+
+- `acer-aspire-3.jpg` (Acer Aspire 3) — Oleg Bor, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Acer_Aspire_3_Notebook.jpg
+- `acer-extensa-15.jpg` (Acer Extensa 15) — Rakoon, CC0 — https://commons.wikimedia.org/wiki/File:Acer_Extensa_15.jpg
+- `acer-nitro-5.jpg` (Acer Nitro 5) — PaulGorduiz106, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Acer_Nitro_5_(2023-06-12).jpg
+- `acer-swift-3.jpg` (Acer Swift 3) — Donald Trung Quoc Don (Chữ Hán: 徵國單) - Wikimedia Commons - © CC BY-SA 4.0 International.(Want to use this image?)Origina, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Acer_Swift_3_SF314-56-52CP,_Expert_Veendam_(2020)_02.jpg
+- `apple-iphone-11.jpg` (Apple iPhone 11) — Ahmadkurdi44, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:IPhone_11_RED.jpg
+- `apple-iphone-12-pro.jpg` (Apple iPhone 12 Pro) — ajay_suresh, CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Apple_iPhone_12_Pro_-_Cameras_(50535314721).jpg
+- `apple-iphone-12-pro-max.jpg` (Apple iPhone 12 Pro Max) — Chabulsqu1, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:IPhone_12_Pro_Max.png
+- `apple-iphone-13-mini.jpg` (Apple iPhone 13 mini) — DYVER, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:IPhone_13_Mini_Gr%C3%BCn_Freigestellt.png
+- `apple-iphone-13-pro.jpg` (Apple iPhone 13 Pro) — Hajoon0102, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Back_of_the_iPhone_13_Pro.jpg
+- `apple-iphone-14-plus.jpg` (Apple iPhone 14 Plus) — KKPCW（Kyu3）, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:IPhone_14_Plus_and_iPhone_14.jpg
+- `apple-iphone-14-pro.jpg` (Apple iPhone 14 Pro) — Hajoon0102, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Back_of_the_iPhone_14_Pro.jpg
+- `apple-iphone-15-plus.jpg` (Apple iPhone 15 Plus) — Ka Kit Pang, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:IPhone_15_Plus.jpeg
+- `apple-iphone-16-plus.jpg` (Apple iPhone 16 Plus) — メイド理世, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:About_iPhone_16_Plus_in_dark_mode.jpg
+- `apple-iphone-17-pro.jpg` (Apple iPhone 17 Pro) — Eugen Prostakov, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:IPhone_17_Pro.png
+- `apple-iphone-17-pro-max.jpg` (Apple iPhone 17 Pro Max) — Ahmad Ali Karim, CC0 — https://commons.wikimedia.org/wiki/File:Cosmic_Orange_iPhone_17_Pro_Max.jpg
+- `apple-iphone-se-3rd-generation.jpg` (Apple iPhone SE (3rd generation)) — Hajoon0102, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Back_of_the_iPhone_SE_(3rd_generation).jpg
+- `asus-eeebook-x205ta.jpg` (Asus EeeBook X205TA) — Ya Lah Media, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Asus_EeeBook_X205TA.jpg
+- `asus-transformer-book-t100.jpg` (Asus Transformer Book T100) — AnVuong1222004, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:ASUS_Transformer_Book_T100.png
+- `asus-zenbook-duo-2024.jpg` (Asus Zenbook Duo (2024)) — KKPCW, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:ASUS_ZenBook_Duo_UX481FL.jpg
+- `dell-inspiron-16.jpg` (Dell Inspiron 16) — NoobThreePointOh, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Dell_Inspiron_16_5645.jpg
+- `framework-laptop-13-amd-ryzen-7040.jpg` (Framework Laptop 13 (AMD Ryzen 7040)) — VectorVoyager, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:DC_ROMA_AI_PC_Framework_Laptop_13_Ubuntu.jpg
+- `framework-laptop-13-intel-core-ultra.jpg` (Framework Laptop 13 (Intel Core Ultra)) — VectorVoyager, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:DC_ROMA_AI_PC_Framework_Laptop_13_Ubuntu.jpg
+- `google-pixel-10-pro.jpg` (Google Pixel 10 Pro) — Fabe56, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Avant_du_Google_Pixel_10_Pro_pierre_de_lune_de_256_Go.jpg
+- `google-pixel-5.jpg` (Google Pixel 5) — slgckgc, CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Google_Pixel_5_Cellphone.jpg
+- `google-pixel-6.jpg` (Google Pixel 6) — IXTA9839, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Google_Pixel_6_Sorta_Seafoam_rear_bottom-left.jpg
+- `google-pixel-6-pro.jpg` (Google Pixel 6 Pro) — Miyako Fujimiya, CC0 — https://commons.wikimedia.org/wiki/File:Rear_view_of_Google_Pixel_6_Pro.jpg
+- `google-pixel-6a.jpg` (Google Pixel 6a) — Nisiguti, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Google_Pixel_6a_front.jpg
+- `google-pixel-7a.jpg` (Google Pixel 7a) — Tatsuo Yamashita, CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Google_Pixel_7A.jpg
+- `google-pixel-8a.jpg` (Google Pixel 8a) — Miyako Fujimiya, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Pixel_8a.jpg
+- `google-pixel-9-pro.jpg` (Google Pixel 9 Pro) — ShoAndTech, CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Pixel_9_%26_Pixel_9_Pro_Hands-On_Impressions_(ShoAndTech)_(2160p_24fps_VP9_LQ-160kbit_Opus)-00.02.08.000.png
+- `google-pixel-9-pro-xl.jpg` (Google Pixel 9 Pro XL) — Miyako Fujimiya, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Pixel_9_Pro_XL_and_Pixel_9.jpg
+- `google-pixel-9a.jpg` (Google Pixel 9a) — Maksdroider, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Pixel_9a_back.jpg
+- `google-pixel-fold.jpg` (Google Pixel Fold) — Syced, CC0 — https://commons.wikimedia.org/wiki/File:Google_Pixel_Fold,_shown_in_Shibuya_Stream_18.jpg
+- `google-pixel-xl.jpg` (Google Pixel XL) — Pc1878, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Google_Pixel_XL_Really_Blue_02.jpg
+- `honor-magicbook-art-14.jpg` (Honor MagicBook Art 14) — 茅野ふたば, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Honor_MagicBook_Art_14_(May_1,_2025).jpg
+- `hp-chromebook-14.jpg` (HP Chromebook 14) — jeminnich, CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:HP_Chromebook_14.jpg
+- `hp-envy-13.jpg` (HP Envy 13) — Tinh tế Photo, CC0 — https://commons.wikimedia.org/wiki/File:HP_Envy_13_(2018)_(42527301491).jpg
+- `hp-envy-x360-15.jpg` (HP Envy x360 15) — Martin @pokipsie  Rechsteiner, CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:HP_Envy_x360-15.jpg
+- `hp-stream-11.jpg` (HP Stream 11) — Saigon Time, CC0 — https://commons.wikimedia.org/wiki/File:HP_stream_11_(42830293075).jpg
+- `huawei-mate-20-pro.jpg` (Huawei Mate 20 Pro) — とらもん192, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Huawei_Mate_20_Pro_(LYA-L09)_Backside.jpg
+- `huawei-mate-40-pro.jpg` (Huawei Mate 40 Pro) — 30000lightyears, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:HUAWEI_Mate_40_Pro_front.png
+- `huawei-mate-60-pro.jpg` (Huawei Mate 60 Pro) — メイド理世, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:About_Huawei_Mate_60_Pro_Black.jpg
+- `huawei-mate-x3.jpg` (Huawei Mate X3) — X-SHLIED, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:HUAWEI_Mate_X3.jpg
+- `huawei-mate-x5.jpg` (Huawei Mate X5) — メイド理世, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Huawei_Mate_X5.jpg
+- `huawei-matebook-14s.jpg` (Huawei MateBook 14s) — メイド理世, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Huawei_MateBook_14s.jpg
+- `huawei-matebook-16s.jpg` (Huawei MateBook 16s) — メイド理世, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Huawei_MateBook_16s_(2023),_February_4,_2024_(1).jpg
+- `huawei-matebook-d-14.jpg` (Huawei MateBook D 14) — メイド理世, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Huawei_MateBook_D_14.jpg
+- `huawei-matebook-d-15.jpg` (Huawei MateBook D 15) — メイド理世, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Huawei_MateBook_D_15.jpg
+- `huawei-matebook-x-pro-2024.jpg` (Huawei MateBook X Pro (2024)) — メイド理世, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Huawei_MateBook_X_Pro_2023.jpg
+- `huawei-nova-12-pro.jpg` (Huawei nova 12 Pro) — メイド理世, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:About_nova_12_Pro.jpg
+- `huawei-p30-pro.jpg` (Huawei P30 Pro) — Wilfredor, CC0 — https://commons.wikimedia.org/wiki/File:Huawei_P30_Pro.jpg
+- `huawei-p40-pro.jpg` (Huawei P40 Pro) — X-SHLIED, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:HUAWEI_P40_Pro_Front.jpg
+- `huawei-p50-pro.jpg` (Huawei P50 Pro) — Shwangtianyuan, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Huawei_P50_Pro_Front.jpg
+- `huawei-p60-pro.jpg` (Huawei P60 Pro) — Maksdroider, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Huawei_P60_Pro.jpg
+- `huawei-pocket-2.jpg` (Huawei Pocket 2) — X-SHLIED, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:HUAWEI_Pocket_2_Grey_Back.jpg
+- `huawei-pura-70-pro.jpg` (Huawei Pura 70 Pro) — X-SHLIED, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:HUAWEI_Pura_70_Pro_Black_Back.jpg
+- `huawei-pura-70-ultra.jpg` (Huawei Pura 70 Ultra) — HuangWending18072009, CC0 — https://commons.wikimedia.org/wiki/File:Back_view_of_the_Huawei_Pura_70_Ultra_phone.jpg
+- `ibook-g3.jpg` (iBook G3) — ProtoKiwi, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:IBook_G3_laptop.jpg
+- `ibook-g4.jpg` (iBook G4) — Unknown author, CC BY 2.0 — https://commons.wikimedia.org/wiki/File:IBook_G4.jpg
+- `lenovo-g50.jpg` (Lenovo G50) — EEIM, CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Lenovo_G50_keyboard.jpg
+- `lenovo-thinkpad-t14.jpg` (Lenovo ThinkPad T14) — Edvard10, CC0 — https://commons.wikimedia.org/wiki/File:ThinkPad_T14.jpg
+- `lg-gram-pro-16.jpg` (LG gram Pro 16) — Dinkun Chen, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:LG_gram_Pro_16_(2024)_16Z90SPG_(2).jpg
+- `macbook-12-2015.jpg` (MacBook 12" (2015)) — Maurizio Pesce, CC BY 2.0 — https://commons.wikimedia.org/wiki/File:MacBook_with_Retina_Display.png
+- `macbook-12-2017.jpg` (MacBook 12" (2017)) — Maurizio Pesce, CC BY 2.0 — https://commons.wikimedia.org/wiki/File:MacBook_with_Retina_Display.png
+- `macbook-pro-m1-13.jpg` (MacBook Pro M1 13") — Frankee 67, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Apple_MacBook_Pro_M1.jpeg
+- `medion-akoya-s6445.jpg` (Medion AKOYA S6445) — PantheraLeo1359531, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Scho%C3%9Frechner_Medion_Akoya_S6445_MD61280_20220821_HOF01354.png
+- `microsoft-surface-book-2.jpg` (Microsoft Surface Book 2) — Tinh tế Photo, CC0 — https://commons.wikimedia.org/wiki/File:Microsoft_Surface_Book_2_-_Top_(38828932021).jpg
+- `microsoft-surface-go-3.jpg` (Microsoft Surface Go 3) — Redaltise, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:MS_Surface_Go_3.png
+- `microsoft-surface-laptop-7.jpg` (Microsoft Surface Laptop 7) — StrangeApparition2011, CC0 — https://commons.wikimedia.org/wiki/File:Microsoft_Surface_Laptop_7.jpg
+- `microsoft-surface-laptop-studio-2.jpg` (Microsoft Surface Laptop Studio 2) — KKPCW, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Surface_Laptop_Studio_-_2.jpg
+- `moto-c.jpg` (Moto C) — JulianVilla26, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Motorola_Moto_C_XT1750.jpg
+- `moto-e40.jpg` (Moto E40) — EEIM, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Moto_e40_mrz_2022.jpg
+- `moto-g54-5g.jpg` (Moto G54 5G) — Vitorperrut555, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Moto_G54_5G.jpg
+- `moto-m.jpg` (Moto M) — BrianCienfuegos18, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Motorola_Moto_M.png
+- `moto-z.jpg` (Moto Z) — Sinchen.Lin, CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Moto_Z_Hasselblad_True_Zoom_(32664949012).jpg
+- `motorola-edge-30-ultra.jpg` (Motorola Edge 30 Ultra) — Maksdroider, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Motorola_Edge_30_Ultra_front.jpg
+- `motorola-edge-60-pro.jpg` (Motorola Edge 60 Pro) — Meniirtjakarintan, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Motorola_Edge_60_Pro_(cropped).jpg
+- `msi-bravo-17.jpg` (MSI Bravo 17) — D-Kuru, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:MSI_Bravo_17_(0017FK-007)-top_cover_PNr%C2%B00759.jpg
+- `oneplus-13r.jpg` (OnePlus 13R) — Maksdroider, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:OnePlus_13R_front.jpg
+- `oneplus-6t.jpg` (OnePlus 6T) — Rohit Thakur, CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Oneplus_6T.jpg
+- `oneplus-7-pro.jpg` (OnePlus 7 Pro) — Dsr07, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:OnePlus_7_Pro.jpg
+- `oneplus-8-pro.jpg` (OnePlus 8 Pro) — Pluckerwank, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:OnePlus_8_Pro.jpg
+- `oneplus-8t.jpg` (OnePlus 8T) — Easterlies, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:OnePlus_8T.jpg
+- `oneplus-9-pro.jpg` (OnePlus 9 Pro) — 金琛玮, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:OnePlus_9_Pro_back.jpg
+- `oneplus-ace-3.jpg` (OnePlus Ace 3) — X-SHLIED, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:OnePlus_Ace_3_Black.jpg
+- `oneplus-nord.jpg` (OnePlus Nord) — Gannu03, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Oneplus_Nord.jpg
+- `oneplus-nord-2.jpg` (OnePlus Nord 2) — Gannu03, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Oneplus_Nord_2.jpg
+- `oneplus-nord-2t.jpg` (OnePlus Nord 2T) — Rupturestriker, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:OnePlus_Nord_2T.png
+- `oneplus-open.jpg` (OnePlus Open) — Miyako Fujimiya, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:OnePlus_Open.jpg
+- `oppo-a3-pro.jpg` (Oppo A3 Pro) — メイド理世, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:OPPO_A3_Pro_Sale_(November_1,_2024).jpg
+- `oppo-find-n2-flip.jpg` (Oppo Find N2 Flip) — Vis M, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Oppo_Find_N2_Flip.jpg
+- `oppo-find-n3.jpg` (Oppo Find N3) — メイド理世, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:OPPO_Find_N3_Flip%EF%BC%882024%E5%B9%B42%E6%9C%8820%E6%97%A5%EF%BC%89.jpg
+- `oppo-find-n5.jpg` (Oppo Find N5) — X-SHLIED, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:OPPO_Find_N5_Foldable_Phone_Front_View.png
+- `oppo-find-x8-pro.jpg` (Oppo Find X8 Pro) — X-SHLIED, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:OPPO_Find_X8_Pro_white_back.png
+- `oppo-neo-5.jpg` (Oppo Neo 5) — MobilGalantsuper1999PS, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Oppo_Neo_5_Bootloop_rusak.jpg
+- `poco-f1.jpg` (POCO F1) — Petar Milošević, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Xiaomi_Poco_F1_on_Wikipedia.jpg
+- `poco-f5.jpg` (POCO F5) — AppleFans 1, CC0 — https://commons.wikimedia.org/wiki/File:Poco_f5_with_hyper_island.png
+- `poco-m7-pro.jpg` (POCO M7 Pro) — Morekar, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Poco_M7_Pro_5G.jpg
+- `poco-x3-pro.jpg` (POCO X3 Pro) — LOOOKI, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Poco_X3_Pro.jpg
+- `powerbook-g4.jpg` (PowerBook G4) — Ashley Pomeroy, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:1ghz_Titanium_Apple_PowerBook_G4.jpg
+- `realme-14-pro.jpg` (Realme 14 Pro+) — Maksdroider, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Realme_14_Pro_Plus_back.jpg
+- `realme-9.jpg` (Realme 9) — Maksdroider, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Realme_9_back.jpg
+- `realme-x50-pro.jpg` (Realme X50 Pro) — RealmeIT, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Smartphone_realme_X50_Pro_5G.jpg
+- `redmi-12-5g.jpg` (Redmi 12 5G) — Maksdroider, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Redmi_12_front.jpg
+- `redmi-12c.jpg` (Redmi 12C) — Maksdroider, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Redmi_12C_front.jpg
+- `redmi-8.jpg` (Redmi 8) — Боечка, CC0 — https://commons.wikimedia.org/wiki/File:Redmi_8.jpg
+- `redmi-a1.jpg` (Redmi A1) — Maksdroider, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Redmi_A1_front.jpg
+- `redmi-k20-pro.jpg` (Redmi K20 Pro) — 蓝芷怡, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Redmi_K20_Pro_%E6%AD%A3%E9%9D%A2%E6%81%AF%E5%B1%8F%E7%85%A7.jpg
+- `redmi-note-10-pro.jpg` (Redmi Note 10 Pro) — Petar Milošević, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Xiaomi_Redmi_Note_10_Pro_(Global)_front.jpg
+- `redmi-note-11.jpg` (Redmi Note 11) — Maksdroider, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Redmi_Note_11_back.jpg
+- `redmi-note-12-pro.jpg` (Redmi Note 12 Pro) — MobilGalantsuper1999PS, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Redmi_note_12_pro_4G_Gray.jpg
+- `redmi-note-14-pro.jpg` (Redmi Note 14 Pro+) — Kcx36, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Redmi_Note_14_Pro%2B%E6%AD%A3%E9%9D%A2_-_2024-09-27.jpg
+- `redmi-note-7-pro.jpg` (Redmi Note 7 Pro) — Xiaomi Redmi note 7 pro, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Redmi_Note_7_Pro.jpg
+- `redmi-note-8-pro.jpg` (Redmi Note 8 Pro) — X-SHLIED, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Redmi_Note8_Pro.png
+- `redmi-note-9-pro.jpg` (Redmi Note 9 Pro) — Ashtang775, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Redmi_note_9_pro_black.jpg
+- `redmi-turbo-4-pro.jpg` (Redmi Turbo 4 Pro) — GVZpedia, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:REDMI_Turbo_4_Pro_Xiaomi_Store.jpg
+- `samsung-galaxy-a14.jpg` (Samsung Galaxy A14) — Worm-b0y16, CC0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_A14_5G.jpg
+- `samsung-galaxy-a16.jpg` (Samsung Galaxy A16) — Maksdroider, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Galaxy_A16_front.jpg
+- `samsung-galaxy-a25.jpg` (Samsung Galaxy A25) — Mr.ちゅらさん, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Galaxy_A25_5G_at_Softbank_Aeon_Town_Higashi-Osaka.jpg
+- `samsung-galaxy-a26.jpg` (Samsung Galaxy A26) — เวียร์, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Galaxy_A26_5G_(Back).jpg
+- `samsung-galaxy-a34.jpg` (Samsung Galaxy A34) — Ram's Crap, CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Galaxy_A34.png
+- `samsung-galaxy-a35.jpg` (Samsung Galaxy A35) — M65.MGBD1, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_A35_5G_Phone_(Back).jpg
+- `samsung-galaxy-a50.jpg` (Samsung Galaxy A50) — Triila73, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_A50_screen.jpg
+- `samsung-galaxy-a51.jpg` (Samsung Galaxy A51) — Marcusph, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_A51_front.png
+- `samsung-galaxy-a52.jpg` (Samsung Galaxy A52) — Samsung, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung-Galaxy-A52-Awesome-White.jpg
+- `samsung-galaxy-ace.jpg` (Samsung Galaxy Ace) — Freddy2001, CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Ace.png
+- `samsung-galaxy-ace-2.jpg` (Samsung Galaxy Ace 2) — Beamish4, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Ace_2_-_Front.jpg
+- `samsung-galaxy-ace-3.jpg` (Samsung Galaxy Ace 3) — AnVuong1222004 (2), CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Ace_3.png
+- `samsung-galaxy-c9-pro.jpg` (Samsung Galaxy C9 Pro) — AnVuong1222004 (2), CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_C9_Pro.png
+- `samsung-galaxy-core.jpg` (Samsung Galaxy Core) — AnVuong1222004 (2), CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Core_GT-I8262.png
+- `samsung-galaxy-core-2.jpg` (Samsung Galaxy Core 2) — Silent Hunter (talk), CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_galaxy_core_2.jpg
+- `samsung-galaxy-core-prime.jpg` (Samsung Galaxy Core Prime) — Katie Chan, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Core_Prime_LTE_charcoal_gray_-_front.jpg
+- `samsung-galaxy-grand-prime.jpg` (Samsung Galaxy Grand Prime) — Beamish4, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Grand_Prime_VE_-_Front.jpg
+- `samsung-galaxy-j5-prime.jpg` (Samsung Galaxy J5 Prime) — Bpang1206, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_J5_Prime.jpg
+- `samsung-galaxy-j6.jpg` (Samsung Galaxy J6) — Prométhée, CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_J6.png
+- `samsung-galaxy-j7-prime.jpg` (Samsung Galaxy J7 Prime) — Bpang1206
+
+ This photo was taken with iPad mini 2, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_J7_Prime.jpg
+- `samsung-galaxy-j7-pro.jpg` (Samsung Galaxy J7 Pro) — Ahmadkurdi44, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Galaxy_J7_PRO.jpg
+- `samsung-galaxy-j8.jpg` (Samsung Galaxy J8) — Ahmadkurdi44, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_galaxy_J8.jpg
+- `samsung-galaxy-m14.jpg` (Samsung Galaxy M14) — Danielrayyan09 from Kluang, Johor, MY, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_M14_5G_in_Navy_Blue.jpg
+- `samsung-galaxy-m31.jpg` (Samsung Galaxy M31) — Blue Mango Juice, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_M31.jpg
+- `samsung-galaxy-m32.jpg` (Samsung Galaxy M32) — Blue Mango Juice, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_M32_(cropped).jpg
+- `samsung-galaxy-m35.jpg` (Samsung Galaxy M35) — Maksdroider, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Galaxy_M35_front.jpg
+- `samsung-galaxy-mega-2.jpg` (Samsung Galaxy Mega 2) — AnVuong1222004 (11), CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Mega_2.png
+- `samsung-galaxy-mega-5-8.jpg` (Samsung Galaxy Mega 5.8) — 미스터망고 - Jackie, CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Mega_5.8_back.JPG
+- `samsung-galaxy-mega-6-3.jpg` (Samsung Galaxy Mega 6.3) — 미스터망고 - Jackie, CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Mega_6.3_back.JPG
+- `samsung-galaxy-note-10-lite.jpg` (Samsung Galaxy Note 10 Lite) — Samsung Galaxy Note 10 & Google, CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Note_10_Lite.png
+- `samsung-galaxy-note-10-plus.jpg` (Samsung Galaxy Note 10 Plus) — Samsung Galaxy Note 10, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Back_of_Galaxy_Note_10,_Galaxy_Note_10%2B_and_Galaxy_Note_10_Lite_20200220b.jpg
+- `samsung-galaxy-note-20.jpg` (Samsung Galaxy Note 20) — Marcusph, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Note_20_front.png
+- `samsung-galaxy-note-20-ultra.jpg` (Samsung Galaxy Note 20 Ultra) — Kskhh, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Note_20_Ultra_Mystic_Bronze.jpg
+- `samsung-galaxy-note-8.jpg` (Samsung Galaxy Note 8) — DoerNoc, CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Note_8.png
+- `samsung-galaxy-note-9.jpg` (Samsung Galaxy Note 9) — TheWikiContributor, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Note_9.png
+- `samsung-galaxy-s21-fe.jpg` (Samsung Galaxy S21 FE) — Gannu03, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S21_FE.jpg
+- `samsung-galaxy-s21-ultra.jpg` (Samsung Galaxy S21 Ultra) — User:Marcusph, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Galaxy_S21_Ultra_vector.png
+- `samsung-galaxy-s22-ultra.jpg` (Samsung Galaxy S22 Ultra) — Hajoon0102, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Back_of_the_Samsung_Galaxy_S22_Ultra.jpg
+- `samsung-galaxy-s23.jpg` (Samsung Galaxy S23) — Hajoon0102, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Galaxy_S23_(cropped).png
+- `samsung-galaxy-s23-fe.jpg` (Samsung Galaxy S23 FE) — webtekno, CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Galaxy_S23_FE.png
+- `samsung-galaxy-s24-fe.jpg` (Samsung Galaxy S24 FE) — mgsmpl, CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Galaxy_S24_FE.png
+- `samsung-galaxy-s25.jpg` (Samsung Galaxy S25) — Mandy Harper, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Galaxy_S25_Black.png
+- `samsung-galaxy-s25-edge.jpg` (Samsung Galaxy S25 Edge) — Miyako Fujimiya, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S25_Edge.jpg
+- `samsung-galaxy-s25-plus.jpg` (Samsung Galaxy S25 Plus) — Jakub CA, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S25%2B.jpg
+- `samsung-galaxy-s25-ultra.jpg` (Samsung Galaxy S25 Ultra) — Alvis Jean, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S25_Ultra_Titanium_Silverblue.jpg
+- `samsung-galaxy-xcover-4s.jpg` (Samsung Galaxy XCover 4s) — Donald Trung Quoc Don (Chữ Hán: 徵國單) - Wikimedia Commons - © CC BY-SA 4.0 International.(Want to use this image?)Origina, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Xcover_4S,_Winschoten_(2019).jpg
+- `samsung-galaxy-xcover-5.jpg` (Samsung Galaxy XCover 5) — Hajoon0102, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Xcover_5.jpg
+- `samsung-galaxy-xcover-7.jpg` (Samsung Galaxy XCover 7) — Samsung Electronics, CC0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Xcover_7.jpg
+- `samsung-galaxy-y.jpg` (Samsung Galaxy Y) — Lemonix1004, CC0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Y_(GT-S5360).png
+- `samsung-galaxy-z-flip-3.jpg` (Samsung Galaxy Z Flip 3) — Ka Kit Pang, Public domain — https://commons.wikimedia.org/wiki/File:Galaxy_Z_Flip3_5G.jpg
+- `samsung-galaxy-z-flip-4.jpg` (Samsung Galaxy Z Flip 4) — Hajoon0102, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Front_of_the_Samsung_Galaxy_Z_Flip_4.jpg
+- `samsung-galaxy-z-flip-6.jpg` (Samsung Galaxy Z Flip 6) — Miyako Fujimiya, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Z_Flip_6.jpg
+- `samsung-galaxy-z-flip-7.jpg` (Samsung Galaxy Z Flip 7) — KKPCW, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Z_Flip_-_7.jpg
+- `samsung-galaxy-z-fold-3.jpg` (Samsung Galaxy Z Fold 3) — Ka Kit Pang, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Galaxy_Z_Fold3_5G.jpg
+- `samsung-galaxy-z-fold-4.jpg` (Samsung Galaxy Z Fold 4) — Hajoon0102, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Z_Fold_4.jpg
+- `samsung-galaxy-z-fold-6.jpg` (Samsung Galaxy Z Fold 6) — Miyako Fujimiya, CC0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Z_Fold_6.jpg
+- `samsung-galaxy-z-fold-7.jpg` (Samsung Galaxy Z Fold 7) — Ivebeenhacked, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Z_Fold_7.jpg
+- `samsung-notebook-odyssey.jpg` (Samsung Notebook Odyssey) — Swallia23, CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Samsung_Notebook_Odyssey_2017.jpg
+- `vaio-z-2021.jpg` (VAIO Z (2021)) — Tokumeigakarinoaoshima, CC0 — https://commons.wikimedia.org/wiki/File:VAIO_Z_Canvas.JPG
+- `vivo-x200-pro.jpg` (Vivo X200 Pro) — X-SHLIED, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Vivo_X200_Pro_blue.png
+- `vivo-y200.jpg` (Vivo Y200) — X-SHLIED, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Vivo_Y200_waterproof_test.jpg
+- `xiaomi-14t-pro.jpg` (Xiaomi 14T Pro) — Petar Milošević, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Xiaomi_14T_Pro_front.jpg
+- `xiaomi-mi-11-ultra.jpg` (Xiaomi Mi 11 Ultra) — 30000lightyears, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Xiaomi_Mi_11_Ultra_front.jpg
+- `xiaomi-mi-a2.jpg` (Xiaomi Mi A2) — Ivebeenhacked, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Xiaomi_Mi_A2.jpg
+- `xiaomi-mi-a3.jpg` (Xiaomi Mi A3) — J.avanzado, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Xiaomi_Mi_A3_gray.png
+- `xiaomi-mi-mix-2.jpg` (Xiaomi Mi MIX 2) — Haha169, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Mi_mix_2_front_back.png
+- `xiaomi-mix-4.jpg` (Xiaomi MIX 4) — 30000lightyears, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Xiaomi_MIX_4_front.jpg
+- `xiaomi-mix-fold-2.jpg` (Xiaomi MIX Fold 2) — X-SHLIED, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:The_large_screen_state_of_the_Xiaomi_MIX_Fold_2_when_unfolded.jpg
+- `apple-iphone-11-pro.jpg` (Apple iPhone 11 Pro) — Flying Bailey, CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:IPhone_11_Pro_%26_Apple_Watch_Series_5.jpg
+- `apple-iphone-17.jpg` (Apple iPhone 17) — Ahmad Ali Karim, CC0 — https://commons.wikimedia.org/wiki/File:IPhone_17_launch_at_Apple_TRX_Malaysia_19.jpg
+- `apple-iphone-se-2nd-generation.jpg` (Apple iPhone SE (2nd generation)) — Captainmorlypogi1959, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Apple_iPhone_SE_2nd_Generation_2020,_Samsung_Galaxy_A04s_2022_and_Samsung_Galaxy_A56_5G_2025.jpg
+- `google-pixel-4a.jpg` (Google Pixel 4a) — Donald Trung Quoc Don (Chữ Hán: 徵國單) - Wikimedia Commons - © CC BY-SA 4.0 International.(Want to use this image?)Origina, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Google_Pixel_4A,_Hillegersberg,_Rotterdam_(2021)_10.jpg
+- `moto-x-style.jpg` (Moto X Style) — Mark Rimmel, CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:Motorola_Moto_X_Style_(22033955888).jpg
+- `motorola-razr-40.jpg` (Motorola Razr 40) — X-SHLIED, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Motorola_Razr_40.jpg
+- `poco-m4-pro.jpg` (POCO M4 Pro) — Maksdroider, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Front_of_POCO_M4_Pro_(1).jpg
+- `samsung-galaxy-s20-fe.jpg` (Samsung Galaxy S20 FE) — X-SHLIED, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S20_FE_Back.jpg
+- `samsung-galaxy-s24.jpg` (Samsung Galaxy S24) — webtekno, CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S24_(webtekno)_008.png
+- `vivo-x60-pro.jpg` (Vivo X60 Pro) — 30000lightyears, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Vivo_X60_Pro%2B_Orange.jpg
+- `xiaomi-15-ultra.jpg` (Xiaomi 15 Ultra) — Andreas Fuchs/Weber Shandwick, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Xiaomi_15_Ultra.jpg

@@ -10,6 +10,7 @@ import { EmptyState, adminInputClass } from "./shared";
 const EMPTY_MODEL = {
   id: "",
   name: "",
+  series: "",
   base: "",
   image: "",
 };
@@ -28,6 +29,14 @@ export function SellModelsAdmin({ adminModels, showToast }) {
   const brands = SELL_CATALOG[t].brands;
   const j = SELL_CATALOG[t].models[a] || [];
   const w = builtInModels(t, a);
+  const seriesOptions = [
+    ...new Set(
+      adminModels
+        .filter((model) => model.category === t && model.brand === a)
+        .map((model) => model.series?.trim())
+        .filter(Boolean),
+    ),
+  ];
   const F = (g) =>
     w.some((Q) => Q.name.toLowerCase() === String(g).trim().toLowerCase());
   const p = (g) =>
@@ -62,7 +71,7 @@ export function SellModelsAdmin({ adminModels, showToast }) {
       }
     }
   };
-  const R = (g) => {
+  const R = async (g) => {
     g.preventDefault();
     const Q = i.name.trim();
     const base = Number(i.base);
@@ -73,22 +82,23 @@ export function SellModelsAdmin({ adminModels, showToast }) {
       category: t,
       brand: a,
       name: Q,
+      series: i.series.trim(),
       base,
       image: i.image.trim(),
     };
     const Z = i.id ? adminModels.find((ue) => ue.id === i.id) : p(Q);
-    if (
-      !(Z
-        ? store.update("sellModels", Z.id, V)
-        : store.add("sellModels", {
-            id: store.newId("SM"),
-            createdAt: new Date().toISOString(),
-            ...V,
-          }))
-    ) {
-      showToast(
-        "Could not save: browser storage is full or blocked. Try a smaller photo.",
-      );
+    try {
+      if (Z) {
+        await store.updateAndWait("sellModels", Z.id, V);
+      } else {
+        await store.addAndWait("sellModels", {
+          id: store.newId("SM"),
+          createdAt: new Date().toISOString(),
+          ...V,
+        });
+      }
+    } catch (error) {
+      showToast(`Could not save: ${error.message}`);
       return;
     }
     showToast(F(Q) ? `${Q} updated` : `${Q} added to ${brandName(t, a)}`);
@@ -99,6 +109,7 @@ export function SellModelsAdmin({ adminModels, showToast }) {
     setI({
       id: Q?.id || "",
       name: g.name,
+      series: g.series || "",
       base: g.base,
       image: Q?.image || "",
     });
@@ -125,7 +136,7 @@ export function SellModelsAdmin({ adminModels, showToast }) {
       showToast(Q ? `${g.name} restored` : `${g.name} removed`);
     }
   };
-  const h = i.image || (i.name.trim() ? modelImage(t, i.name) : "");
+  const h = i.image || (i.name.trim() ? modelImage(t, i.name, a) : "");
   const d = i.name.trim() && (i.id || F(i.name));
   return (
     <section className="space-y-4">
@@ -228,6 +239,31 @@ export function SellModelsAdmin({ adminModels, showToast }) {
                   : "New model: it will be added to this brand."}
               </p>
             )}
+          </div>
+          <div>
+            <label
+              htmlFor="smSeries"
+              className="block text-xs font-bold text-slate-700 mb-1"
+            >
+              Series
+            </label>
+            <input
+              id="smSeries"
+              list="smExistingSeries"
+              value={i.series}
+              onChange={c("series")}
+              placeholder="e.g. iPhone Pro, Galaxy S"
+              className={adminInputClass}
+            />
+            <datalist id="smExistingSeries">
+              {seriesOptions.map((series) => (
+                <option key={series} value={series} />
+              ))}
+            </datalist>
+            <p className="text-[11px] text-slate-400 mt-1">
+              Optional. Models with this label appear under its series for this
+              brand.
+            </p>
           </div>
           <div>
             <label
@@ -335,7 +371,7 @@ export function SellModelsAdmin({ adminModels, showToast }) {
               >
                 <span className="w-14 h-14 shrink-0 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-1">
                   <img
-                    src={modelImage(t, g.name)}
+                    src={modelImage(t, g.name, a)}
                     alt=""
                     loading="lazy"
                     className="w-full h-full object-contain"
@@ -354,6 +390,11 @@ export function SellModelsAdmin({ adminModels, showToast }) {
                       {formatPrice(g.base)}
                     </span>
                   </p>
+                  {g.series && (
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Series: {g.series}
+                    </p>
+                  )}
                   {g.adminId && (
                     <span
                       className={`inline-block mt-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded ${F(g.name) ? "bg-amber-50 text-amber-700" : "bg-brand-50 text-brand-700"}`}

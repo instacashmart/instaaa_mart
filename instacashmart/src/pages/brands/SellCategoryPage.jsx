@@ -4,7 +4,6 @@ import { BackToHome } from "../../components/BackToHome";
 import { BrandLogo } from "../../components/BrandLogo";
 import { brandModels, sellBrandPath, sellPage } from "../../data/sellBrands";
 import { useAdminModels } from "../../data/sellModels";
-import { formatPrice } from "../../lib/format";
 import { OtherDeviceModal } from "./OtherDeviceModal";
 
 export function SellCategoryPage({ category }) {
@@ -16,16 +15,11 @@ export function SellCategoryPage({ category }) {
     () =>
       e.brands.map((j) => {
         const w = brandModels(category, j.key);
-        return {
-          ...j,
-          count: w.length,
-          top: Math.max(0, ...w.map((F) => F.base)),
-        };
+        return { ...j, count: w.length };
       }),
     [e, category, i],
   );
   const P = f.reduce((acc, item) => acc + item.count, 0);
-  const x = Math.max(...f.map((j) => j.top));
   const c = t.trim().toLowerCase();
   const l = c
     ? f.filter(
@@ -67,9 +61,6 @@ export function SellCategoryPage({ category }) {
               <span className="px-3 py-1.5 rounded-full bg-slate-100 text-xs font-bold text-slate-700">
                 {P} models
               </span>
-              <span className="px-3 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-xs font-bold text-brand-700">
-                Up to {formatPrice(x)}
-              </span>
             </div>
           </div>
           <div className="relative w-full lg:w-80">
@@ -106,9 +97,6 @@ export function SellCategoryPage({ category }) {
                 <span className="text-[11px] text-slate-500 mt-0.5">
                   {j.count} models
                 </span>
-                <span className="mt-2 text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full">
-                  Up to {formatPrice(j.top)}
-                </span>
               </Link>
             ))}
             <button
@@ -126,7 +114,7 @@ export function SellCategoryPage({ category }) {
                 Others
               </span>
               <span className="text-[11px] text-slate-500 mt-0.5">
-                Type brand & model
+                Type your brand
               </span>
               <span className="mt-2 text-[11px] font-bold text-slate-600 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full">
                 Price on inspection
@@ -139,7 +127,7 @@ export function SellCategoryPage({ category }) {
               No brand or model matches “{t}”
             </p>
             <p className="text-sm text-slate-500 mt-1">
-              Check the spelling, or type your brand and model below.
+              Check the spelling, or type your brand below.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               <button
@@ -147,7 +135,7 @@ export function SellCategoryPage({ category }) {
                 onClick={() => setA(true)}
                 className="px-5 py-2.5 rounded-full bg-brand-600 hover:bg-brand-700 text-sm font-bold text-white transition"
               >
-                Type brand & model
+                Type your brand
               </button>
               <button
                 type="button"
@@ -175,7 +163,7 @@ export function SellCategoryPage({ category }) {
               onClick={() => setA(true)}
               className="font-bold text-brand-700 hover:text-brand-800"
             >
-              Type your brand and model
+              Type your brand
             </button>
           </p>
         )}

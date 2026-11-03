@@ -128,13 +128,6 @@ export function Footer() {
                 <i className="fa-solid fa-clock text-brand-400" />
                 <span>Mon - Sun: 9:00 AM - 9:00 PM</span>
               </p>
-              <p className="flex items-start gap-2 pt-1 text-[11px] text-slate-500">
-                <i className="fa-solid fa-location-dot text-brand-400 mt-0.5" />
-                <span>
-                  InstaCashMart Tech Private Limited, HSR Layout Sector 2,
-                  Bengaluru, Karnataka 560102
-                </span>
-              </p>
             </div>
           </div>
         </div>
@@ -150,16 +143,6 @@ export function Footer() {
             ))}
           </div>
         </div>
-        <p className="mt-6 text-center text-sm font-medium text-white">
-          <a
-            href="https://asteroic.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-white hover:underline"
-          >
-            Powered by <span className="font-bold">asteroic</span>
-          </a>
-        </p>
       </div>
     </footer>
   );

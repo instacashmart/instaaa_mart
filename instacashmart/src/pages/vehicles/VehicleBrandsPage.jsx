@@ -11,7 +11,6 @@ import {
   vehicleListingsUrl,
   vehicleType,
 } from "../../data/vehicles";
-import { formatPriceShort } from "../../lib/format";
 
 export const sellVehicleUrl = (type, e, t) =>
   `/bikes-cars/sell?${new URLSearchParams({
@@ -30,7 +29,6 @@ export function VehicleBrandsPage({ type }) {
   const [r, setR] = useState("");
   const n = useMemo(() => vehicleBrandsWithCounts(t, type), [t, type]);
   const i = t.filter((c) => c.type === type);
-  const f = i.length ? Math.min(...i.map((c) => c.price)) : 0;
   const P = r.trim().toLowerCase();
   const x = P
     ? n.filter(
@@ -72,11 +70,6 @@ export function VehicleBrandsPage({ type }) {
                 <span className="px-3 py-1.5 rounded-full bg-slate-100 text-xs font-bold text-slate-700">
                   {i.length} for sale
                 </span>
-                {f > 0 && (
-                  <span className="px-3 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-xs font-bold text-brand-700">
-                    From {formatPriceShort(f)}
-                  </span>
-                )}
               </div>
             </div>
           </div>
@@ -138,7 +131,7 @@ export function VehicleBrandsPage({ type }) {
                   className={`mt-2 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${c.count ? "text-brand-700 bg-brand-50" : "text-slate-500 bg-slate-100"}`}
                 >
                   {c.count
-                    ? `${c.count} for sale • from ${formatPriceShort(c.from)}`
+                    ? `${c.count} for sale`
                     : "None for sale yet"}
                 </span>
               </Link>

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { SectionHeading } from "../../components/SectionHeading";
 import { useApp } from "../../context/AppContext";
+import { searchTokens } from "../../data/accessories";
 import { CATEGORY_IMAGES, TRENDING_FILTERS } from "../../data/site";
 import { formatPrice } from "../../lib/format";
 import { useStoreList } from "../../lib/store";
 import { homeSectionClass } from "./sectionClass";
 
-export function TrendingDevices() {
+export function TrendingDevices({ query = "" }) {
   const [A, setA] = useState("all");
   const { openBuy } = useApp();
   const r = useStoreList("trending");
@@ -19,14 +20,30 @@ export function TrendingDevices() {
       setA("all");
     }
   }, [A, a]);
-  const n = r.filter((i) => A === "all" || i.cat === A);
+  const queryTokens = searchTokens(query);
+  const n = r.filter((item) => {
+    const searchable = searchTokens(
+      `${item.name} ${item.brand} ${item.model || ""} ${item.specs || ""}`,
+    ).join(" ");
+    return (
+      (A === "all" || item.cat === A) &&
+      queryTokens.every((token) => searchable.includes(token))
+    );
+  });
   return (
-    <section className={`${homeSectionClass} reveal py-8 lg:py-10`}>
+    <section
+      id="trending-devices"
+      className={`${homeSectionClass} reveal py-8 lg:py-10`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-4">
           <SectionHeading
-            eyebrow="High Demand This Week"
-            title="Trending Devices With Highest Resale Value"
+            eyebrow={query ? "Search Results" : "High Demand This Week"}
+            title={
+              query
+                ? `Devices matching “${query}”`
+                : "Trending Devices With Highest Resale Value"
+            }
             className=""
           >
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -49,7 +66,9 @@ export function TrendingDevices() {
         </div>
         {n.length === 0 ? (
           <div className="py-12 text-center text-sm text-slate-400 border border-dashed border-slate-200 rounded-2xl">
-            No trending devices found in this category.
+            {query
+              ? `No trending devices match “${query}”. Try another device name.`
+              : "No trending devices found in this category."}
           </div>
         ) : (
           <div className="reveal-group grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

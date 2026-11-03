@@ -4,7 +4,6 @@ import { FaqList } from "../../components/FaqList";
 import { SectionHeading } from "../../components/SectionHeading";
 import { useApp } from "../../context/AppContext";
 import { SUPPORT_PHONE, SUPPORT_PHONE_HREF } from "../../data/site";
-import { AppDownload } from "./AppDownload";
 import { HomeReviews } from "./HomeReviews";
 import { PopularAccessories } from "./PopularAccessories";
 import { SellCategoryGrid } from "./SellCategoryGrid";
@@ -27,7 +26,7 @@ export function HomePage() {
         InstaCashMart: sell your old gadgets and buy accessories
       </h1>
       <SellCategoryGrid />
-      <TrendingDevices />
+      <TrendingDevices query={e.get("q") || ""} />
       <PopularAccessories />
       <WhyUs />
       <HomeReviews />
@@ -58,7 +57,6 @@ export function HomePage() {
           </p>
         </div>
       </section>
-      <AppDownload />
     </main>
   );
 }

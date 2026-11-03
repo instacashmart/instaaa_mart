@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { LogoLink } from "../Logo";
 import { CategoryBar } from "./CategoryBar";
 import { SearchSuggestions } from "./SearchSuggestions";
@@ -8,14 +8,13 @@ import { ACCESSORY_CATEGORIES } from "../../data/accessories";
 
 export function Header({ onToggleDrawer, drawerOpen }) {
   const {
-    city,
     user,
-    setModal,
     market,
     setMarketCategory,
     setMarketQuery,
     goToStore,
   } = useApp();
+  const navigate = useNavigate();
   const [x, setX] = useState(false);
   const lRef = useRef(null);
   useEffect(() => {
@@ -31,7 +30,7 @@ export function Header({ onToggleDrawer, drawerOpen }) {
     w.preventDefault();
     setX(false);
     document.activeElement?.blur();
-    goToStore();
+    goToStore({ category: "all" });
   };
   return (
     <header className="sticky top-0 z-40 bg-slate-900 shadow-md">
@@ -39,15 +38,6 @@ export function Header({ onToggleDrawer, drawerOpen }) {
         <div className="flex items-center justify-between h-16 lg:h-20 gap-4">
           <div className="flex items-center gap-6">
             <LogoLink />
-            <button
-              type="button"
-              onClick={() => setModal("city")}
-              className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-lg border border-white/20 hover:border-white/50 bg-white/5 text-xs font-semibold text-white transition"
-            >
-              <i className="fa-solid fa-location-dot text-brand-400" />
-              <span>{city}</span>
-              <i className="fa-solid fa-chevron-down text-[10px] text-slate-400" />
-            </button>
           </div>
           <form
             ref={lRef}
@@ -113,13 +103,11 @@ export function Header({ onToggleDrawer, drawerOpen }) {
           <div className="flex items-center gap-3 sm:gap-5">
             <button
               type="button"
-              onClick={() => setModal("login")}
+              onClick={() => navigate("/profile")}
               className="text-xs sm:text-sm font-bold text-white px-3 py-2 rounded-lg hover:bg-white/10 transition flex items-center gap-2"
             >
               <i className="fa-regular fa-user text-slate-300" />
-              <span>
-                {user ? `+91 ${user.mobile.substring(0, 4)}...` : "Login"}
-              </span>
+              <span>{user ? user.displayName || "Profile" : "Login"}</span>
             </button>
             <Link
               to="/sell"

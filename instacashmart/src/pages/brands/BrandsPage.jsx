@@ -2,18 +2,10 @@ import { Link } from "react-router-dom";
 import { BackToHome } from "../../components/BackToHome";
 import { BrandLogo } from "../../components/BrandLogo";
 import { SELL_PAGES, sellCategoryPath } from "../../data/sellBrands";
-import { SELL_CATALOG, SELL_CATEGORIES } from "../../data/sellCatalog";
+import { SELL_CATEGORIES } from "../../data/sellCatalog";
 import { useAdminModels } from "../../data/sellModels";
-import { formatPrice } from "../../lib/format";
 
 const BRANDS_PREVIEW_COUNT = 4;
-
-const maxCategoryPrice = (key) =>
-  Math.max(
-    ...Object.values(SELL_CATALOG[key].models)
-      .flat()
-      .map((e) => e.base),
-  );
 
 export function BrandsPage() {
   useAdminModels();
@@ -62,9 +54,6 @@ export function BrandsPage() {
                       </h2>
                       <p className="text-xs text-slate-500 mt-0.5">
                         {e.length} brands
-                      </p>
-                      <p className="text-xs font-bold text-brand-700 mt-1">
-                        Up to {formatPrice(maxCategoryPrice(A.key))}
                       </p>
                     </div>
                   </div>

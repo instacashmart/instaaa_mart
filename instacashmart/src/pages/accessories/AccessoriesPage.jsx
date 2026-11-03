@@ -11,8 +11,10 @@ import {
   productMatches,
   searchTokens,
 } from "../../data/accessories";
+import { searchModels } from "../../data/sellCatalog";
 import { AccessoryCard } from "./AccessoryCard";
 import { CompareDrawer } from "./CompareDrawer";
+import { TrendingDevices } from "../home/TrendingDevices";
 
 const MAX_COMPARE = 3;
 
@@ -38,6 +40,7 @@ export function AccessoriesPage() {
     });
   }, [f, setMarket]);
   const F = market.query.trim();
+  const isDeviceSearch = F.length > 0 && searchModels(F).length > 0;
   const p = useMemo(() => {
     const B = searchTokens(market.query);
     return catalog.filter(
@@ -46,6 +49,12 @@ export function AccessoriesPage() {
         productMatches(h, B),
     );
   }, [catalog, market]);
+  const displayedProducts = isDeviceSearch
+    ? catalog.filter(
+        (product) =>
+          market.category === "all" || product.category === market.category,
+      )
+    : p;
   const u = (key) => catalog.filter((h) => h.category === key).length;
   const H = (B) => catalog.find((h) => h.id === B);
   const items = P.map(H).filter(Boolean);
@@ -68,6 +77,7 @@ export function AccessoriesPage() {
   return (
     <main>
       <BackToHome />
+      <TrendingDevices query={isDeviceSearch ? "" : market.query} />
       <section
         id="buy-phones"
         className="max-w-7xl mx-3 sm:mx-4 xl:mx-auto mt-4 rounded-2xl border border-slate-200 bg-white py-8 lg:py-10"
@@ -119,8 +129,9 @@ export function AccessoriesPage() {
             <>
               <div className="flex items-center gap-3 mb-4 text-sm">
                 <p className="text-slate-500" aria-live="polite">
-                  {p.length} {p.length === 1 ? "result" : "results"}
-                  {F && ` for “${F}”`}
+                  {isDeviceSearch
+                    ? `Browse ${displayedProducts.length} accessories while viewing trending devices`
+                    : `${p.length} ${p.length === 1 ? "result" : "results"}${F ? ` for “${F}”` : ""}`}
                 </p>
                 {F && (
                   <button
@@ -132,7 +143,7 @@ export function AccessoriesPage() {
                   </button>
                 )}
               </div>
-              {p.length === 0 ? (
+              {displayedProducts.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-slate-300 py-16 px-6 text-center">
                   <p className="text-lg font-extrabold text-slate-900">
                     No products match
@@ -155,7 +166,7 @@ export function AccessoriesPage() {
                 </div>
               ) : (
                 <div className="reveal-group grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5">
-                  {p.map((B) => (
+                  {displayedProducts.map((B) => (
                     <AccessoryCard
                       key={B.id}
                       product={B}

@@ -120,16 +120,6 @@ export function IntroSplash() {
           <p className="intro-sub">Instant Re-Commerce</p>
         </div>
       </div>
-      <button
-        type="button"
-        onClick={(r) => {
-          r.stopPropagation();
-          setA("exit");
-        }}
-        className="intro-skip"
-      >
-        Skip <i className="fa-solid fa-forward text-[9px]" />
-      </button>
     </div>
   );
 }

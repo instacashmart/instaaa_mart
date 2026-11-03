@@ -19,7 +19,6 @@ import {
   getFirebaseUser,
   hasAdminAccess,
 } from "../firebase";
-import { POPULAR_ACCESSORIES } from "../data/accessories";
 import { TRENDING_DEVICES } from "../data/site";
 
 const STORAGE_KEYS = {
@@ -38,7 +37,7 @@ const STORAGE_KEYS = {
 
 const DEFAULT_LISTS = {
   trending: TRENDING_DEVICES,
-  popular: POPULAR_ACCESSORIES,
+  popular: [],
 };
 
 const CHANGE_EVENT = "cashnova:change";
@@ -170,6 +169,28 @@ async function addAndWait(key, item) {
   if (!writeList(key, next)) {
     emitFirestoreError(
       new Error("Firestore saved the record, but the browser cache could not be updated."),
+    );
+  }
+  return true;
+}
+
+async function updateAndWait(key, id, changes) {
+  if (!db) {
+    throw new Error(
+      "Firebase is not configured. Add the VITE_FIREBASE_* settings before saving to Firestore.",
+    );
+  }
+  try {
+    await updateRemote(key, id, changes);
+  } catch (error) {
+    throw new Error(firestoreErrorMessage(error), { cause: error });
+  }
+  const next = readList(key).map((entry) =>
+    entry.id === id ? { ...entry, ...changes } : entry,
+  );
+  if (!writeList(key, next)) {
+    emitFirestoreError(
+      new Error("Firestore saved the change, but the browser cache could not be updated."),
     );
   }
   return true;
@@ -438,6 +459,7 @@ function writeList(A, e) {
 export const store = {
   list: readList,
   addAndWait,
+  updateAndWait,
   add(A, e) {
     const before = readList(A);
     if (!writeList(A, [e, ...before])) {
@@ -498,7 +520,7 @@ export const store = {
   },
   resetPopular() {
     const before = readList("popular");
-    const defaults = POPULAR_ACCESSORIES;
+    const defaults = [];
     writeList("popular", defaults);
     if (db) {
       persistInBackground(

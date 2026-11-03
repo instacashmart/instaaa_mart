@@ -65,7 +65,7 @@ const DRAWER_LINKS = [
 ];
 
 export function MobileDrawer({ open, onClose }) {
-  const { city, setModal, market, setMarketQuery } = useApp();
+  const { market, setMarketQuery } = useApp();
   const i = (P) =>
     `flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold transition hover:bg-brand-50 hover:text-brand-700 ${P ? "bg-brand-50 text-brand-700" : "text-slate-800"}`;
   const FComponent = (P) => (
@@ -103,20 +103,6 @@ export function MobileDrawer({ open, onClose }) {
           </button>
         </div>
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-500 font-medium">
-              Your city
-            </span>
-            <button
-              type="button"
-              onClick={() => setModal("city")}
-              className="flex items-center gap-1.5 text-xs font-bold text-brand-700 bg-brand-50 px-3 py-1 rounded-full"
-            >
-              <i className="fa-solid fa-location-dot" />
-              <span>{city}</span>
-              <i className="fa-solid fa-pen text-[10px] ml-1" />
-            </button>
-          </div>
           <div className="relative">
             <input
               type="text"

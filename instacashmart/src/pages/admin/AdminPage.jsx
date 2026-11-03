@@ -4,6 +4,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { SimpleHeader, headerButtonClass } from "../../components/Logo";
 import {
   auth,
+  authReady,
   hasAdminAccess,
   signInAdmin,
   signOutAdmin,
@@ -17,6 +18,7 @@ import { PopularAdmin } from "./PopularAdmin";
 import { ProductsAdmin } from "./ProductsAdmin";
 import { ReviewsAdmin } from "./ReviewsAdmin";
 import { SellModelsAdmin } from "./SellModelsAdmin";
+import { ALL_DEVICE_QUESTIONS } from "../sell/DeviceQuestionsPage";
 import { TrendingAdmin } from "./TrendingAdmin";
 import { LeadsAdmin, ListingsAdmin } from "./VehicleAdmin";
 import { VehicleProductsAdmin } from "./VehicleProductsAdmin";
@@ -155,28 +157,43 @@ export function AdminPage() {
       setIsCloudAdmin(false);
       return undefined;
     }
-    return onAuthStateChanged(
-      auth,
-      async (user) => {
-        if (!user) {
-          setIsCloudAdmin(false);
-          return;
-        }
-        try {
-          const token = await user.getIdTokenResult(true);
-          setIsCloudAdmin(hasAdminAccess(user, token.claims));
-        } catch (error) {
-          console.error("Could not check Firebase admin access:", error);
+    let active = true;
+    let unsubscribe;
+    const listenForAuthChanges = () => {
+      if (!active) {
+        return;
+      }
+      unsubscribe = onAuthStateChanged(
+        auth,
+        async (user) => {
+          if (!user) {
+            setIsCloudAdmin(false);
+            return;
+          }
+          try {
+            const token = await user.getIdTokenResult(true);
+            setIsCloudAdmin(hasAdminAccess(user, token.claims));
+          } catch (error) {
+            console.error("Could not check Firebase admin access:", error);
+            setIsCloudAdmin(false);
+            setAuthError(error.message);
+          }
+        },
+        (error) => {
+          console.error("Firebase authentication state failed:", error);
           setIsCloudAdmin(false);
           setAuthError(error.message);
-        }
-      },
-      (error) => {
-        console.error("Firebase authentication state failed:", error);
-        setIsCloudAdmin(false);
-        setAuthError(error.message);
-      },
-    );
+        },
+      );
+    };
+    authReady.then(listenForAuthChanges, (error) => {
+      console.error("Firebase authentication initialization failed:", error);
+      listenForAuthChanges();
+    });
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
   }, []);
   const handleAdminSignIn = async (event) => {
     event.preventDefault();
@@ -188,7 +205,7 @@ export function AdminPage() {
       if (!hasAdminAccess(credential.user, token.claims)) {
         await signOutAdmin();
         setAuthError(
-          "This account signed in but does not have the trusted admin claim. Ask the Firebase project owner to grant admin access.",
+          "This Firebase account is not authorized to access the admin panel.",
         );
         return;
       }
@@ -286,7 +303,7 @@ export function AdminPage() {
               >
                 {isCloudAdmin === null
                   ? "Checking Firebase admin access…"
-                  : "Sign in with your Firebase email/password account. Only accounts with the trusted admin claim can manage Firestore data."}
+                  : "Sign in with the authorized Firebase admin email and password."}
               </p>
               <form
                 onSubmit={handleAdminSignIn}
@@ -353,11 +370,18 @@ export function AdminPage() {
                       ["Mobile", P.phone ? `+91 ${P.phone}` : ""],
                       ["Condition", P.condition],
                       [
-                        "Quoted price",
-                        P.quote ? formatPrice(P.quote) : "On inspection",
+                        "Customer expected price",
+                        P.expectedPrice ? formatPrice(P.expectedPrice) : "",
                       ],
                       ["Variant / Colour", P.variant],
                       ["Accessories", P.accessories || "None"],
+                      ["Screen & body issues", P.screenBodyIssues],
+                      ["Functional problems", P.functionalProblems],
+                      // Only the checks this order's device type was asked.
+                      ...ALL_DEVICE_QUESTIONS.filter((q) => P[q.key]).map(
+                        (q) => [q.label, P[q.key]],
+                      ),
+                      // Orders placed before the screen & body checklist kept free-text notes.
                       ["Extra details", P.extra],
                     ]}
                   />

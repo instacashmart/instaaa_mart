@@ -1,18 +1,26 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { otherDeviceSellUrl, sellPage } from "../../data/sellBrands";
+import {
+  customBrandPath,
+  customModelPath,
+  findSellBrand,
+  sellBrandPath,
+  sellPage,
+} from "../../data/sellBrands";
 
 const otherInputClass =
   "w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500";
 
+// Without `brand`, asks for a brand and opens its model page; with `brand`, asks for a model and opens its details page.
 export function OtherDeviceModal({
   category,
-  fixedBrand = "",
+  brand,
   initialBrand = "",
   initialModel = "",
   onClose,
 }) {
   const n = sellPage(category);
+  const fixedBrand = brand?.name || "";
   const i = useNavigate();
   const [f, setF] = useState(fixedBrand || initialBrand);
   const [x, setX] = useState(initialModel);
@@ -29,15 +37,17 @@ export function OtherDeviceModal({
   }, []);
   const F = (p) => {
     p.preventDefault();
-    if (!f.trim() || !x.trim()) {
-      setL(
-        fixedBrand
-          ? "Enter your model name."
-          : "Enter both the brand and the model.",
-      );
+    // Picking an unlisted brand asks only for the brand; the model is typed on the quote page.
+    if (fixedBrand ? !x.trim() : !f.trim()) {
+      setL(fixedBrand ? "Enter your model name." : "Enter your brand name.");
       return;
     }
-    i(otherDeviceSellUrl(category, f, x));
+    if (brand) {
+      i(customModelPath(category, brand, x));
+      return;
+    }
+    const known = findSellBrand(category, f);
+    i(known ? sellBrandPath(category, known) : customBrandPath(category, f));
   };
   return (
     <form
@@ -66,9 +76,7 @@ export function OtherDeviceModal({
           </button>
         )}
       </div>
-      <div
-        className={`grid grid-cols-1 ${fixedBrand ? "" : "sm:grid-cols-2"} gap-3 mt-4`}
-      >
+      <div className="grid grid-cols-1 gap-3 mt-4">
         {!fixedBrand && (
           <div>
             <label
@@ -92,27 +100,29 @@ export function OtherDeviceModal({
             />
           </div>
         )}
-        <div>
-          <label
-            htmlFor="otherModel"
-            className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1"
-          >
-            Model name
-          </label>
-          <input
-            id="otherModel"
-            ref={fixedBrand ? wRef : undefined}
-            type="text"
-            value={x}
-            onChange={(p) => {
-              setX(p.target.value);
-              setL("");
-            }}
-            placeholder="As written on the box or in Settings → About"
-            autoComplete="off"
-            className={otherInputClass}
-          />
-        </div>
+        {fixedBrand && (
+          <div>
+            <label
+              htmlFor="otherModel"
+              className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1"
+            >
+              Model name
+            </label>
+            <input
+              id="otherModel"
+              ref={wRef}
+              type="text"
+              value={x}
+              onChange={(p) => {
+                setX(p.target.value);
+                setL("");
+              }}
+              placeholder="As written on the box or in Settings → About"
+              autoComplete="off"
+              className={otherInputClass}
+            />
+          </div>
+        )}
       </div>
       {l && (
         <p role="alert" className="mt-2 text-xs font-semibold text-red-600">

@@ -4,7 +4,6 @@ import { BackToHome } from "../../components/BackToHome";
 import { SELL_CATALOG, sellCategory } from "../../data/sellCatalog";
 import { modelImage, useAdminModels } from "../../data/sellModels";
 import { topBrand } from "../../data/topBrands";
-import { formatPrice } from "../../lib/format";
 
 export function BrandPage() {
   const { brand = "" } = useParams();
@@ -45,7 +44,6 @@ export function BrandPage() {
     );
   }
   const r = t.flatMap((i) => i.models);
-  const a = Math.max(...r.map((i) => i.base));
   const n = (key, f) =>
     `/sell?${new URLSearchParams({
       cat: key,
@@ -84,9 +82,6 @@ export function BrandPage() {
                 </span>
                 <span className="px-3 py-1.5 rounded-full bg-slate-100 text-xs font-bold text-slate-700">
                   {t.length} device {t.length === 1 ? "type" : "types"}
-                </span>
-                <span className="px-3 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-xs font-bold text-brand-700">
-                  Up to {formatPrice(a)}
                 </span>
               </div>
             </div>
@@ -136,7 +131,7 @@ export function BrandPage() {
                   >
                     <span className="w-16 h-16 shrink-0 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden p-1.5">
                       <img
-                        src={modelImage(i.key, P.name)}
+                        src={modelImage(i.key, P.name, brand)}
                         alt={P.name}
                         loading="lazy"
                         className="w-full h-full object-contain"
@@ -145,12 +140,6 @@ export function BrandPage() {
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold text-slate-900 truncate">
                         {P.name}
-                      </p>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        Get up to{" "}
-                        <span className="font-extrabold text-brand-700">
-                          {formatPrice(P.base)}
-                        </span>
                       </p>
                     </div>
                     <Link

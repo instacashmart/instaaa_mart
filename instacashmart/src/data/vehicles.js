@@ -1,7 +1,9 @@
 import { useMemo } from "react";
 import { useStoreList } from "../lib/store";
 import bikeIllustration from "../assets/vehicles/bike.svg";
+import bikePhoto from "../assets/vehicles/bike-photo.webp";
 import carIllustration from "../assets/vehicles/car.svg";
+import carPhoto from "../assets/vehicles/car-photo.webp";
 import hondaLogo from "../assets/logos/honda.svg";
 import yamahaLogo from "../assets/logos/yamaha.svg";
 import ktmLogo from "../assets/logos/ktm.svg";
@@ -23,6 +25,8 @@ export const VEHICLE_TYPES = [
     tile: "Bikes",
     icon: "fa-motorcycle",
     image: bikeIllustration,
+    // Shown on the home page "Bikes" tile only; listings keep the illustration as placeholder.
+    tileImage: bikePhoto,
   },
   {
     key: "car",
@@ -31,6 +35,7 @@ export const VEHICLE_TYPES = [
     tile: "Cars",
     icon: "fa-car-side",
     image: carIllustration,
+    tileImage: carPhoto,
   },
 ];
 
@@ -50,6 +55,9 @@ export const slugify = (A) =>
 
 export const vehicleBrandPath = (type, key) =>
   `${vehicleTypePath(type)}/${slugify(key)}`;
+
+export const vehicleModelPath = (type, key, model) =>
+  `${vehicleBrandPath(type, key)}/${slugify(model)}`;
 
 export const vehicleListingsUrl = (type, e) => {
   const t = new URLSearchParams({
@@ -351,6 +359,68 @@ const SELLER_TYPES = {
 export const sellerTypeOf = (vehicle) =>
   SELLER_TYPES[vehicle.sellerType] || SELLER_TYPES.owner;
 
+// Real photos of each built-in model (Wikimedia Commons; see assets/vehicles/models/CREDITS.md).
+const MODEL_PHOTO_FILES = import.meta.glob("../assets/vehicles/models/*.webp", {
+  eager: true,
+  import: "default",
+});
+
+const MODEL_PHOTOS = {
+  "Royal Enfield/Classic 350": "re-classic-350",
+  "Royal Enfield/Hunter 350": "re-hunter-350",
+  "Honda/Activa 6G": "honda-activa-6g",
+  "Honda/CB350": "honda-cb350",
+  "Yamaha/R15 V4": "yamaha-r15-v4",
+  "Bajaj/Pulsar NS200": "bajaj-pulsar-ns200",
+  "KTM/Duke 390": "ktm-duke-390",
+  "TVS/Apache RTR 160 4V": "tvs-apache-rtr-160-4v",
+  "Hero/Splendor Plus": "hero-splendor-plus",
+  "Suzuki/Access 125": "suzuki-access-125",
+  "Ola/S1 Pro": "ola-s1-pro",
+  "Maruti Suzuki/Swift": "maruti-swift",
+  "Maruti Suzuki/Baleno": "maruti-baleno",
+  "Hyundai/Creta": "hyundai-creta",
+  "Hyundai/i20": "hyundai-i20",
+  "Tata/Nexon": "tata-nexon",
+  "Tata/Nexon EV": "tata-nexon-ev",
+  "Tata/Punch": "tata-punch",
+  "Mahindra/XUV700": "mahindra-xuv700",
+  "Mahindra/Thar": "mahindra-thar",
+  "Honda/City": "honda-city",
+  "Kia/Seltos": "kia-seltos",
+  "Toyota/Innova Crysta": "toyota-innova-crysta",
+};
+
+const modelPhoto = (brand, model) => {
+  const slug = MODEL_PHOTOS[`${brand}/${model}`];
+  return slug && MODEL_PHOTO_FILES[`../assets/vehicles/models/${slug}.webp`];
+};
+
+// A brand's known models (price list first, then any extra models seen in listings).
+export function vehicleBrandModels(vehicles, type, key) {
+  const listings = vehicles.filter(
+    (v) => v.type === type && v.brand.toLowerCase() === key.toLowerCase(),
+  );
+  const prices = VEHICLE_PRICES[type][key] || {};
+  const names = Object.keys(prices);
+  for (const v of listings) {
+    if (!names.some((n) => n.toLowerCase() === v.model.toLowerCase())) {
+      names.push(v.model);
+    }
+  }
+  return names.map((name) => {
+    const forSale = listings.filter(
+      (v) => v.model.toLowerCase() === name.toLowerCase(),
+    );
+    return {
+      name,
+      newPrice: prices[name],
+      listings: forSale,
+      image: modelPhoto(key, name) || forSale.find((v) => v.image)?.image,
+    };
+  });
+}
+
 const makeVehicle = (
   A,
   e,
@@ -381,6 +451,7 @@ const makeVehicle = (
   price: l,
   sellerType,
   sellerName,
+  image: modelPhoto(t, r),
   builtIn: true,
 });
 

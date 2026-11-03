@@ -2,21 +2,35 @@ import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { DetailRows } from "../../components/DetailRows";
 import { SimpleHeader, headerButtonClass } from "../../components/Logo";
+import { useApp } from "../../context/AppContext";
+import { signInWithGoogle } from "../../firebase";
 import { sellCategory } from "../../data/sellCatalog";
 import { modelImage } from "../../data/sellModels";
-import { formatDate, todayISO } from "../../lib/format";
+import { formatDate, formatPrice, todayISO } from "../../lib/format";
 import { store } from "../../lib/store";
+import { SELL_STEPS, deviceQuestions } from "./DeviceQuestionsPage";
+
+const SCREEN_BODY_ISSUES = [
+  "Broken/scratch on device screen",
+  "Dead spot/visible line and discoloration on screen",
+  "Scratch/dent on device body",
+  "Device panel missing/broken",
+];
 
 export function PickupPage() {
   const [A] = useSearchParams();
   const e = useNavigate();
   const t = (K) => (A.get(K) || "").trim();
   const [r, setR] = useState("");
+  const [expectedPrice, setExpectedPrice] = useState("");
   const [n, setN] = useState("");
   const [f, setF] = useState(todayISO);
   const [x, setX] = useState(null);
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
+  const [issues, setIssues] = useState([]);
+  const { user } = useApp();
   const l = t("cat");
   const j = sellCategory(l);
   const w = [t("storage"), t("ram") && `${t("ram")} RAM`]
@@ -31,14 +45,38 @@ export function PickupPage() {
     ["Variant / Colour", t("variant")],
     ["Condition", t("condition")],
     ["Accessories", t("accessories") || "None"],
-    ["Extra Details", t("extra")],
-  ].filter(([K, R]) => R || K === "Variant / Colour" || K === "Extra Details");
+    ...deviceQuestions(l).map((q) => [q.label, t(q.key)]),
+    ["Functional problems", t("problems") || "None"],
+  ].filter(([K, R]) => R || K === "Variant / Colour");
   const u = `/sell${l ? `?cat=${encodeURIComponent(l)}` : ""}`;
   const H = async (K) => {
     K.preventDefault();
-    const R = store.newId("CN");
-    setSaving(true);
+    if (saving) {
+      return;
+    }
     setSaveError("");
+    setSaving(true);
+    // Orders are placed by a signed-in customer: ask for Google sign-in first.
+    // The popup opens before any other await so browsers don't block it.
+    let customer = user;
+    if (!customer) {
+      setSigningIn(true);
+      try {
+        customer = (await signInWithGoogle()).user;
+      } catch (error) {
+        setSaveError(
+          error.code === "auth/popup-closed-by-user" ||
+            error.code === "auth/cancelled-popup-request"
+            ? "Please sign in with Google to confirm your pickup."
+            : error.message || "Google sign-in failed. Please try again.",
+        );
+        setSigningIn(false);
+        setSaving(false);
+        return;
+      }
+      setSigningIn(false);
+    }
+    const R = store.newId("CN");
     try {
       await store.addAndWait("sell", {
         id: R,
@@ -48,14 +86,22 @@ export function PickupPage() {
         storage: t("storage"),
         ram: t("ram"),
         variant: t("variant"),
-        extra: t("extra"),
         condition: t("condition"),
+        screenBodyIssues: issues.join(", ") || "None",
+        functionalProblems: t("problems") || "None",
+        ...Object.fromEntries(
+          deviceQuestions(l).map((q) => [q.key, t(q.key)]),
+        ),
         accessories: t("accessories"),
         quote: Number(t("price")) || 0,
+        expectedPrice: Number(expectedPrice),
         address: r.trim(),
         phone: n,
         date: f,
         status: "New",
+        userId: customer.uid,
+        userEmail: customer.email || "",
+        userName: customer.displayName || "",
       });
     } catch (error) {
       setSaveError(error.message);
@@ -94,16 +140,17 @@ export function PickupPage() {
       <main className="max-w-3xl mx-3 sm:mx-4 md:mx-auto mt-4 mb-10 space-y-4">
         <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
           <span className="text-[11px] font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">
-            Step 2 of 2
+            Step {SELL_STEPS} of {SELL_STEPS}
           </span>
           <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 mt-2">
             Review Your Item
           </h1>
           <div className="flex items-center gap-4 mt-4">
             <div className="w-20 h-20 shrink-0 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-800 text-3xl overflow-hidden">
-              {modelImage(l, t("model")) || (j != null && j.image) ? (
+              {modelImage(l, t("model"), t("brand")) ||
+              (j != null && j.image) ? (
                 <img
-                  src={modelImage(l, t("model")) || j.image}
+                  src={modelImage(l, t("model"), t("brand")) || j.image}
                   alt={t("model")}
                   className="w-full h-full object-contain p-1.5"
                 />
@@ -173,6 +220,44 @@ export function PickupPage() {
             onSubmit={H}
             className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4"
           >
+            <fieldset className="rounded-2xl border border-slate-200 p-4 sm:p-5">
+              <legend className="sr-only">Screen & body condition</legend>
+              <span className="text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full">
+                Quick condition check
+              </span>
+              <h2 className="text-base font-bold text-slate-900 mt-3">
+                Screen & body condition
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Select every visible issue that applies. This helps us prepare a
+                fair pickup quote.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+                {SCREEN_BODY_ISSUES.map((issue) => {
+                  const on = issues.includes(issue);
+                  return (
+                    <label
+                      key={issue}
+                      className={`cursor-pointer flex items-center gap-2.5 p-3 rounded-xl border text-xs font-semibold transition ${on ? "border-brand-600 bg-brand-50/40 text-slate-900" : "border-slate-200 bg-white text-slate-700 hover:border-brand-500"}`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={on}
+                        onChange={() =>
+                          setIssues((list) =>
+                            on
+                              ? list.filter((x) => x !== issue)
+                              : [...list, issue],
+                          )
+                        }
+                        className="shrink-0 rounded border-slate-300 accent-brand-600"
+                      />
+                      <span>{issue}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
             <h2 className="text-base font-bold text-slate-900">
               Pickup Address & Availability
             </h2>
@@ -192,6 +277,30 @@ export function PickupPage() {
                 placeholder="House/Flat No, Building, Street, Area, Landmark, City, Pincode"
                 className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"
               />
+            </div>
+            <div>
+              <label
+                htmlFor="expectedPriceInput"
+                className="block text-xs font-bold text-slate-700 mb-1"
+              >
+                Expected Price (₹) *
+              </label>
+              <input
+                id="expectedPriceInput"
+                type="number"
+                inputMode="numeric"
+                min="1"
+                step="1"
+                required
+                value={expectedPrice}
+                onChange={(K) => setExpectedPrice(K.target.value)}
+                placeholder="Enter the price you expect"
+                className="w-full sm:w-64 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
+              <p className="text-[11px] text-slate-400 mt-1">
+                Your expected amount:{" "}
+                {expectedPrice ? formatPrice(Number(expectedPrice)) : "—"}
+              </p>
             </div>
             <div>
               <label
@@ -250,9 +359,17 @@ export function PickupPage() {
               disabled={saving}
               className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm py-3.5 rounded-xl shadow-lg shadow-brand-500/20 transition flex items-center justify-center gap-2"
             >
-              <span>{saving ? "Saving…" : "Confirm"}</span>
+              <span>
+                {signingIn ? "Signing in…" : saving ? "Saving…" : "Confirm"}
+              </span>
               <i className="fa-solid fa-circle-check" />
             </button>
+            {!user && (
+              <p className="text-[11px] text-slate-500 text-center -mt-2">
+                <i className="fa-brands fa-google mr-1" />
+                You'll be asked to sign in with Google to confirm your pickup.
+              </p>
+            )}
             {saveError && (
               <p role="alert" className="text-xs font-semibold text-red-700">
                 {saveError}

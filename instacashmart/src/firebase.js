@@ -2,9 +2,11 @@ import { getAnalytics } from "firebase/analytics";
 import { initializeApp } from "firebase/app";
 import {
   getAuth,
+  GoogleAuthProvider,
   onAuthStateChanged,
   signInAnonymously,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
 } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
@@ -32,9 +34,17 @@ export const app =
   missingConfig.length === 0 ? initializeApp(firebaseConfig) : null;
 export const auth = app ? getAuth(app) : null;
 export const db = app ? getFirestore(app) : null;
-export const ADMIN_UIDS = new Set(["fi22m7IJbFbjNllzZvBiGz0OMZs2"]);
+export const ADMIN_UIDS = new Set([
+  "fi22m7IJbFbjNllzZvBiGz0OMZs2",
+  "yvEHFogujCbzE4vS7FEWDcxkrOg2",
+  "FouDvkWIhXOYlNUAwx27Q4Hxbkb2",
+  "9Pw0xPwN5MdduuWovoH6XZDRljO2",
+]);
+export const ADMIN_EMAILS = new Set(["instacashmart@gmail.com"]);
 export const hasAdminAccess = (user, claims = {}) =>
-  claims.admin === true || ADMIN_UIDS.has(user?.uid);
+  claims.admin === true ||
+  ADMIN_UIDS.has(user?.uid) ||
+  ADMIN_EMAILS.has(user?.email?.trim().toLowerCase());
 export const authReady = auth
   ? new Promise((resolve, reject) => {
       let unsubscribe = () => {};
@@ -75,6 +85,22 @@ export function signInAdmin(email, password) {
     throw new Error("Firebase is not configured.");
   }
   return signInWithEmailAndPassword(auth, email, password);
+}
+
+export function signInWithGoogle() {
+  if (!auth) {
+    throw new Error("Firebase is not configured.");
+  }
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  return signInWithPopup(auth, provider);
+}
+
+export function signOutUser() {
+  if (!auth) {
+    throw new Error("Firebase is not configured.");
+  }
+  return signOut(auth);
 }
 
 export function signOutAdmin() {

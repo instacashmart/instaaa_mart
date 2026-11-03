@@ -68,17 +68,16 @@ function useSearchActions(onDone) {
     pickTerm: (query) => {
       onDone();
       goToStore({
+        category: "all",
         query,
       });
     },
-    sellDevice: (r, a) => {
+    pickDevice: (query) => {
       onDone();
-      t(
-        `/sell?${new URLSearchParams({
-          brand: r,
-          model: a,
-        })}`,
-      );
+      goToStore({
+        category: "all",
+        query,
+      });
     },
     pickVehicle: (r) => {
       onDone();
@@ -97,7 +96,7 @@ function useSearchActions(onDone) {
 export function SearchSuggestions({ query, onDone }) {
   const { catalog } = useApp();
   const r = useVehicles();
-  const { pickProduct, pickTerm, sellDevice, pickVehicle } =
+  const { pickProduct, pickTerm, pickDevice, pickVehicle } =
     useSearchActions(onDone);
   const P = query.trim();
   if (!P) {
@@ -121,7 +120,7 @@ export function SearchSuggestions({ query, onDone }) {
           <button
             key={w.label}
             type="button"
-            onClick={() => sellDevice(w.brand, w.model)}
+            onClick={() => pickDevice(`${w.brand} ${w.model}`)}
             className="w-full flex items-center justify-between p-2 hover:bg-slate-50 rounded-xl text-left text-xs transition"
           >
             <span className="font-medium text-slate-800">
@@ -221,12 +220,12 @@ export function SearchSuggestions({ query, onDone }) {
       )}
       {l.length > 0 && (
         <>
-          <SuggestionHeading>Sell yours</SuggestionHeading>
+          <SuggestionHeading>Devices</SuggestionHeading>
           {l.slice(0, 3).map((w) => (
             <button
               key={w.name}
               type="button"
-              onClick={() => sellDevice(w.brand, w.name)}
+              onClick={() => pickDevice(w.name)}
               className="w-full flex items-center justify-between p-2 hover:bg-slate-50 rounded-xl text-left text-xs transition"
             >
               <span className="font-medium text-slate-800">

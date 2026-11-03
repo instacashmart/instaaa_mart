@@ -1,0 +1,126 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { modelSeries } from "../lib/series";
+
+const otherCardClass =
+  "group flex flex-col items-center justify-center text-center p-3 sm:p-4 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/60 hover:border-brand-500 hover:bg-brand-50/40 transition";
+
+function OtherCardBody() {
+  return (
+    <>
+      <span className="w-full h-28 sm:h-36 flex items-center justify-center">
+        <span className="w-14 h-14 rounded-full bg-white border border-slate-200 text-brand-600 flex items-center justify-center text-xl group-hover:scale-105 transition">
+          <i className="fa-solid fa-pen-to-square" />
+        </span>
+      </span>
+      <span className="mt-3 text-sm sm:text-[15px] font-semibold text-slate-900 group-hover:text-brand-700 transition">
+        Others
+      </span>
+      <span className="mt-1 text-[11px] text-slate-500">Type your model</span>
+    </>
+  );
+}
+
+// Search + "Choose by series" chips + image card grid. Each model: { name, image, cover?, note?, to }.
+// `other` adds a trailing "Others" card: { onClick } or { to }.
+export function ModelChooser({ brand, models, renderEmpty, other }) {
+  const [query, setQuery] = useState("");
+  const [series, setSeries] = useState("");
+  const labels = modelSeries(
+    models.map((m) => m.name),
+    brand,
+  );
+  const groups = [...new Set(labels)];
+  const showSeries = groups.length > 1 && groups.length < models.length;
+  const q = query.trim().toLowerCase();
+  const shown = models.filter(
+    (m, i) =>
+      (!series || labels[i] === series) &&
+      (!q || m.name.toLowerCase().includes(q)),
+  );
+  return (
+    <div>
+      <div className="relative">
+        <i className="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-brand-600" />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search for model"
+          aria-label={`Search ${brand} models`}
+          className="w-full pl-11 pr-4 py-3.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500"
+        />
+      </div>
+      {showSeries && (
+        <>
+          <h2 className="mt-7 text-base sm:text-lg font-bold text-slate-900">
+            Choose by series
+          </h2>
+          <div className="flex gap-3 overflow-x-auto custom-scrollbar pb-3 mt-3">
+            {["", ...groups].map((g) => {
+              const active = g === series;
+              return (
+                <button
+                  key={g || "all"}
+                  type="button"
+                  onClick={() => setSeries(g)}
+                  aria-pressed={active}
+                  className={`shrink-0 min-w-[96px] px-5 py-3 rounded-xl border text-sm whitespace-nowrap transition ${active ? "border-brand-600 text-slate-900 font-bold bg-brand-50/40" : "border-slate-200 text-slate-700 hover:border-slate-400"}`}
+                >
+                  {g || "All"}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+      <h2 className="mt-7 text-base sm:text-lg font-bold text-slate-900">
+        Choose Model
+      </h2>
+      {shown.length || (other && !(renderEmpty && q)) ? (
+        <div className="reveal-group grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 mt-4">
+          {shown.map((m) => (
+            <Link
+              key={m.name}
+              to={m.to}
+              className="group flex flex-col items-center text-center p-3 sm:p-4 rounded-2xl border border-slate-200 bg-white hover:border-brand-500 hover:shadow-md transition"
+            >
+              <span className="w-full h-28 sm:h-36 flex items-center justify-center overflow-hidden rounded-xl">
+                <img
+                  src={m.image}
+                  alt={m.name}
+                  loading="lazy"
+                  className={`w-full h-full group-hover:scale-105 transition ${m.cover ? "object-cover" : "object-contain"}`}
+                />
+              </span>
+              <span className="mt-3 text-sm sm:text-[15px] font-semibold text-slate-900 leading-snug line-clamp-2 group-hover:text-brand-700 transition">
+                {m.name}
+              </span>
+              {m.note && (
+                <span className="mt-1 text-[11px] font-bold text-brand-700">
+                  {m.note}
+                </span>
+              )}
+            </Link>
+          ))}
+          {other &&
+            (other.to ? (
+              <Link to={other.to} className={otherCardClass}>
+                <OtherCardBody />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={other.onClick}
+                className={otherCardClass}
+              >
+                <OtherCardBody />
+              </button>
+            ))}
+        </div>
+      ) : (
+        renderEmpty?.(query.trim())
+      )}
+    </div>
+  );
+}

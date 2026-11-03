@@ -7,5 +7,22 @@
     "dev": "npm run dev --prefix instacashmart",
     "build": "npm run build --prefix instacashmart && node -e \"const fs = require('node:fs'); fs.rmSync('dist', { recursive: true, force: true }); fs.cpSync('instacashmart/dist', 'dist', { recursive: true })\"",
     "preview": "npm run preview --prefix instacashmart"
+  },
+  "version": "1.0.0",
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/instacashmart/instaaa_mart.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/instacashmart/instaaa_mart/issues"
+  },
+  "homepage": "https://github.com/instacashmart/instaaa_mart#readme",
+  "dependencies": {
+    "firebase-admin": "^14.5.0"
   }
 }

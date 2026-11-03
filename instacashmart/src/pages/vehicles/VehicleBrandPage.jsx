@@ -3,16 +3,17 @@ import { Link, useParams } from "react-router-dom";
 import { BackToHome } from "../../components/BackToHome";
 import { BrandLogo } from "../../components/BrandLogo";
 import { Breadcrumbs } from "../../components/Breadcrumbs";
+import { ModelChooser } from "../../components/ModelChooser";
 import {
-  VEHICLE_PRICES,
   slugify,
   useVehicles,
+  vehicleBrandModels,
   vehicleBrandPath,
   vehicleBrandsWithCounts,
+  vehicleModelPath,
   vehicleType,
   vehicleTypePath,
 } from "../../data/vehicles";
-import { formatPriceShort } from "../../lib/format";
 import { ContactSellerModal } from "./ContactSellerModal";
 import { sellVehicleUrl } from "./VehicleBrandsPage";
 import { VehicleCard } from "./VehicleCard";
@@ -23,13 +24,11 @@ export function VehicleBrandPage({ type }) {
   const r = useVehicles();
   const a = useMemo(() => vehicleBrandsWithCounts(r, type), [r, type]);
   const n = a.find((H) => slugify(H.key) === brand);
-  const [i, setI] = useState("");
   const [P, setP] = useState(null);
   useEffect(() => {
     if (n) {
       document.title = `${n.name} ${e.label} – Prices & Listings | InstaCashMart`;
     }
-    setI("");
   }, [n?.key, e]);
   if (!n) {
     return (
@@ -52,24 +51,7 @@ export function VehicleBrandPage({ type }) {
   const c = r.filter(
     (H) => H.type === type && H.brand.toLowerCase() === n.key.toLowerCase(),
   );
-  const l = VEHICLE_PRICES[type][n.key] || {};
-  const j = [...Object.keys(l)];
-  for (const H of c) {
-    if (!j.some((K) => K.toLowerCase() === H.model.toLowerCase())) {
-      j.push(H.model);
-    }
-  }
-  const w = j.map((H) => {
-    const K = c.filter((U) => U.model.toLowerCase() === H.toLowerCase());
-    return {
-      name: H,
-      newPrice: l[H],
-      count: K.length,
-      from: K.length ? Math.min(...K.map((U) => U.price)) : 0,
-      image: K.find((U) => U.image)?.image,
-    };
-  });
-  const F = i ? c.filter((H) => H.model.toLowerCase() === i.toLowerCase()) : c;
+  const w = vehicleBrandModels(r, type, n.key);
   const p = [...new Set(c.map((H) => H.fuel).filter(Boolean))];
   const u = [...new Set(c.map((H) => H.city).filter(Boolean))];
   return (
@@ -99,11 +81,6 @@ export function VehicleBrandPage({ type }) {
               <span className="px-3 py-1.5 rounded-full bg-slate-100 text-xs font-bold text-slate-700">
                 {w.length} models
               </span>
-              {n.count > 0 && (
-                <span className="px-3 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-xs font-bold text-brand-700">
-                  From {formatPriceShort(n.from)}
-                </span>
-              )}
             </div>
           </div>
           <Link
@@ -133,66 +110,18 @@ export function VehicleBrandPage({ type }) {
           className="max-w-7xl mx-3 sm:mx-4 xl:mx-auto mt-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
           aria-label={`${n.name} models`}
         >
-          <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
-            {n.name} models
-          </h2>
-          <div className="reveal-group grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
-            {w.map((H) => {
-              const K = i.toLowerCase() === H.name.toLowerCase();
-              return (
-                <div
-                  key={H.name}
-                  className={`flex items-center gap-3 p-4 rounded-xl border transition ${K ? "border-brand-600 ring-1 ring-brand-600 bg-brand-50/40" : "border-slate-200 hover:border-brand-500 hover:shadow-md"}`}
-                >
-                  <span className="w-20 h-16 shrink-0 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden">
-                    <img
-                      src={H.image || e.image}
-                      alt={H.name}
-                      loading="lazy"
-                      className={
-                        H.image
-                          ? "w-full h-full object-cover"
-                          : "w-4/5 h-4/5 object-contain"
-                      }
-                    />
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-slate-900 leading-snug">
-                      {H.name}
-                    </p>
-                    {H.newPrice && (
-                      <p className="text-[11px] text-slate-500">
-                        New: {formatPriceShort(H.newPrice)}
-                      </p>
-                    )}
-                    <p className="text-xs font-bold text-brand-700">
-                      {H.count
-                        ? `${H.count} for sale • from ${formatPriceShort(H.from)}`
-                        : "None for sale yet"}
-                    </p>
-                  </div>
-                  <div className="flex flex-col gap-1.5 shrink-0">
-                    {H.count > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setI(K ? "" : H.name)}
-                        aria-pressed={K}
-                        className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-brand-600 text-white text-xs font-bold transition"
-                      >
-                        {K ? "Show all" : "View"}
-                      </button>
-                    )}
-                    <Link
-                      to={sellVehicleUrl(type, n.key, H.name)}
-                      className="px-3 py-1.5 rounded-lg border border-slate-300 hover:border-slate-900 text-center text-xs font-bold text-slate-900 transition"
-                    >
-                      Sell
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <ModelChooser
+            key={n.key}
+            brand={n.name}
+            models={w.map((H) => ({
+              name: H.name,
+              image: H.image || e.image,
+              cover: !!H.image,
+              note: H.listings.length ? `${H.listings.length} for sale` : "",
+              to: vehicleModelPath(type, n.key, H.name),
+            }))}
+            other={{ to: sellVehicleUrl(type, n.key) }}
+          />
         </section>
       )}
       <section
@@ -202,22 +131,13 @@ export function VehicleBrandPage({ type }) {
       >
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
-            {i ? `${n.name} ${i}` : n.name} {e.short.toLowerCase()}s for sale{" "}
-            <span className="text-slate-400 font-semibold">({F.length})</span>
+            {n.name} {e.short.toLowerCase()}s for sale{" "}
+            <span className="text-slate-400 font-semibold">({c.length})</span>
           </h2>
-          {i && (
-            <button
-              type="button"
-              onClick={() => setI("")}
-              className="text-xs font-bold text-brand-700 hover:text-brand-800"
-            >
-              <i className="fa-solid fa-xmark" /> All {n.name} models
-            </button>
-          )}
         </div>
-        {F.length ? (
+        {c.length ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
-            {F.map((H) => (
+            {c.map((H) => (
               <VehicleCard key={H.id} vehicle={H} onContact={() => setP(H)} />
             ))}
           </div>

@@ -12,22 +12,6 @@ import { store } from "../../lib/store";
 
 const PAYMENT_OPTIONS = [
   {
-    value: "upi",
-    content: (
-      <>
-        <i className="fa-solid fa-bolt text-brand-600 mr-1" /> UPI
-      </>
-    ),
-  },
-  {
-    value: "card",
-    content: (
-      <>
-        <i className="fa-solid fa-credit-card text-slate-900 mr-1" /> Card / EMI
-      </>
-    ),
-  },
-  {
     value: "cod",
     content: (
       <>
@@ -43,7 +27,7 @@ const EMPTY_CHECKOUT = {
   phone: "",
   address: "",
   pincode: "",
-  payment: "upi",
+  payment: "cod",
 };
 
 const inputClass =

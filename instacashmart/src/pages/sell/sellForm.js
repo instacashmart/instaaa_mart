@@ -17,6 +17,18 @@ export const initialSelection = (A, e, t = null) => ({
   ...defaultVariants(A),
 });
 
+// Storage and RAM picked on the model page arrive as their labels ("128 GB").
+function variantsFromParams(A, category) {
+  const out = {};
+  for (const key of ["storage", "ram"]) {
+    const idx = VARIANT_OPTIONS[category]?.[key]?.opts.indexOf(A.get(key));
+    if (idx >= 0) {
+      out[key] = idx;
+    }
+  }
+  return out;
+}
+
 export function selectionFromParams(A) {
   const e = SELL_CATALOG[A.get("cat")] ? A.get("cat") : "phone";
   const t = A.get("brand");
@@ -24,6 +36,7 @@ export function selectionFromParams(A) {
   if (t === OTHER_BRAND) {
     return {
       ...initialSelection(e, OTHER_BRAND),
+      ...variantsFromParams(A, e),
       otherBrand: A.get("otherBrand") || "",
       otherModel: A.get("otherModel") || "",
     };
@@ -33,6 +46,7 @@ export function selectionFromParams(A) {
     if (a) {
       return {
         ...initialSelection(a.category, a.brand, a.index),
+        ...variantsFromParams(A, a.category),
         quickModel,
       };
     }

@@ -9,7 +9,8 @@ service cloud.firestore {
     function isAdmin() {
       return signedIn()
         && (request.auth.token.get("admin", false) == true
-          || request.auth.uid == "fi22m7IJbFbjNllzZvBiGz0OMZs2");
+          || request.auth.uid == "9Pw0xPwN5MdduuWovoH6XZDRljO2"
+          || request.auth.token.get("email", "") == "instacashmart@gmail.com");
     }
 
     function ownsExistingDocument() {

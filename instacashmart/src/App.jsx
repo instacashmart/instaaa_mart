@@ -17,18 +17,25 @@ import { BrandPage } from "./pages/brands/BrandPage";
 import { BrandsPage } from "./pages/brands/BrandsPage";
 import { SellBrandPage } from "./pages/brands/SellBrandPage";
 import { SellCategoryPage } from "./pages/brands/SellCategoryPage";
+import { SellModelPage } from "./pages/brands/SellModelPage";
+import { DevicesPage } from "./pages/devices/DevicesPage";
 import { HomePage } from "./pages/home/HomePage";
+import { DeviceProblemsPage } from "./pages/sell/DeviceProblemsPage";
+import { DeviceQuestionsPage } from "./pages/sell/DeviceQuestionsPage";
 import { PickupPage } from "./pages/sell/PickupPage";
+import { ProfilePage } from "./pages/ProfilePage";
 import { SellPage } from "./pages/sell/SellPage";
 import { SellVehiclePage } from "./pages/vehicles/SellVehiclePage";
 import { VehicleBrandPage } from "./pages/vehicles/VehicleBrandPage";
 import { VehicleBrandsPage } from "./pages/vehicles/VehicleBrandsPage";
+import { VehicleModelPage } from "./pages/vehicles/VehicleModelPage";
 import { VehiclesPage } from "./pages/vehicles/VehiclesPage";
 
 const PAGE_TITLES = {
   "/": "InstaCashMart | Sell Old Phones, Laptops & Gadgets Instantly for Cash",
   "/sell": "InstaCashMart | Sell Your Device – Instant Price Quote",
   "/pickup": "InstaCashMart | Confirm Pickup Address & Date",
+  "/profile": "Your Profile | InstaCashMart",
   "/accessories": "Buy Accessories | InstaCashMart",
   "/how-it-works": "How It Works | InstaCashMart",
   "/faqs": "FAQs | InstaCashMart",
@@ -36,6 +43,7 @@ const PAGE_TITLES = {
   "/reviews": "Customer Reviews | InstaCashMart",
   "/track": "Track Your Order | InstaCashMart",
   "/brands": "All Brands by Device | InstaCashMart",
+  "/devices": "Choose a Device to Sell | InstaCashMart",
   "/bikes-cars": "Buy Used Bikes & Cars | InstaCashMart",
   "/bikes-cars/sell": "Sell Your Bike or Car – Free Listing | InstaCashMart",
   "/sell-phone": "Sell Old Phone – Choose Your Brand | InstaCashMart",
@@ -50,7 +58,7 @@ const PAGE_TITLES = {
 };
 
 function RouteEffects() {
-  const { pathname, hash } = useLocation();
+  const { pathname, search, hash } = useLocation();
   useEffect(() => {
     if (PAGE_TITLES[pathname]) {
       document.title = PAGE_TITLES[pathname];
@@ -65,7 +73,7 @@ function RouteEffects() {
       document.getElementById(hash.slice(1))?.scrollIntoView(),
     );
     return () => cancelAnimationFrame(t);
-  }, [pathname, hash]);
+  }, [pathname, search, hash]);
   return null;
 }
 
@@ -83,7 +91,9 @@ export default function App() {
           <Route path="feedback" element={<FeedbackPage />} />
           <Route path="reviews" element={<ReviewsPage />} />
           <Route path="track" element={<TrackPage />} />
+          <Route path="profile" element={<ProfilePage />} />
           <Route path="brands" element={<BrandsPage />} />
+          <Route path="devices" element={<DevicesPage />} />
           <Route path="brand/:brand" element={<BrandPage />} />
           <Route path="bikes-cars" element={<VehiclesPage />} />
           <Route path="bikes-cars/sell" element={<SellVehiclePage />} />
@@ -96,12 +106,20 @@ export default function App() {
             element={<VehicleBrandPage key="bike" type="bike" />}
           />
           <Route
+            path="bikes/:brand/:model"
+            element={<VehicleModelPage key="bike" type="bike" />}
+          />
+          <Route
             path="cars"
             element={<VehicleBrandsPage key="car" type="car" />}
           />
           <Route
             path="cars/:brand"
             element={<VehicleBrandPage key="car" type="car" />}
+          />
+          <Route
+            path="cars/:brand/:model"
+            element={<VehicleModelPage key="car" type="car" />}
           />
           {Object.entries(SELL_PAGES).flatMap(([A, e]) => [
             <Route
@@ -114,9 +132,16 @@ export default function App() {
               path={`${e.path.slice(1)}/:brand`}
               element={<SellBrandPage key={A} category={A} />}
             />,
+            <Route
+              key={`${A}-model`}
+              path={`${e.path.slice(1)}/:brand/:model`}
+              element={<SellModelPage key={A} category={A} />}
+            />,
           ])}
         </Route>
         <Route path="sell" element={<SellPage />} />
+        <Route path="device-check" element={<DeviceQuestionsPage />} />
+        <Route path="device-problems" element={<DeviceProblemsPage />} />
         <Route path="pickup" element={<PickupPage />} />
         <Route path="admin" element={<AdminPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

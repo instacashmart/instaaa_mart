@@ -2,16 +2,18 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { useNavigate } from "react-router-dom";
+import { onAuthStateChanged } from "firebase/auth";
 import {
-  ACCESSORIES,
   ACCESSORY_CATEGORIES,
   makeProduct,
 } from "../data/accessories";
+import { auth, signInWithGoogle, signOutUser } from "../firebase";
 import { useFirestoreErrors, useStoreList } from "../lib/store";
 
 const AppContext = createContext(null);
@@ -41,6 +43,21 @@ export function AppProvider({ children }) {
   useFirestoreErrors(showToast);
   const [i, setI] = useState("Bengaluru");
   const [user, setUser] = useState(null);
+  useEffect(() => {
+    if (!auth) {
+      return undefined;
+    }
+    return onAuthStateChanged(
+      auth,
+      (firebaseUser) => {
+        setUser(firebaseUser && !firebaseUser.isAnonymous ? firebaseUser : null);
+      },
+      (error) => {
+        console.error("Unable to load the signed-in user profile.", error);
+        showToast("Unable to load your profile. Please try again.");
+      },
+    );
+  }, [showToast]);
   const [modal, setModal] = useState(null);
   const [trackId, setTrackId] = useState("");
   const [buyProduct, setBuyProduct] = useState(null);
@@ -54,15 +71,28 @@ export function AppProvider({ children }) {
     [showToast],
   );
   const login = useCallback(
-    (mobile) => {
-      setUser({
-        mobile,
-      });
-      setModal(null);
-      showToast("Logged in successfully!");
+    async () => {
+      try {
+        await signInWithGoogle();
+        setModal(null);
+        showToast("Signed in successfully!");
+      } catch (error) {
+        console.error("Google sign-in failed.", error);
+        showToast(error.message || "Unable to sign in with Google.");
+      }
     },
     [showToast],
   );
+  const logout = useCallback(async () => {
+    try {
+      await signOutUser();
+      setModal(null);
+      showToast("Signed out successfully.");
+    } catch (error) {
+      console.error("Sign-out failed.", error);
+      showToast(error.message || "Unable to sign out.");
+    }
+  }, [showToast]);
   const openBuy = useCallback((V) => {
     setBuyProduct(V);
     setModal("buy");
@@ -74,7 +104,6 @@ export function AppProvider({ children }) {
   const B = useStoreList("products");
   const catalog = useMemo(
     () => [
-      ...ACCESSORIES,
       ...B.filter((V) =>
         ACCESSORY_CATEGORIES.some((Z) => Z.key === V.category),
       ).map((V) =>
@@ -129,7 +158,7 @@ export function AppProvider({ children }) {
         st.set("q", Z.query.trim());
       }
       const ue = st.toString();
-      e(`/accessories${ue ? `?${ue}` : ""}#buy-phones`);
+      e(`/accessories${ue ? `?${ue}` : ""}#trending-devices`);
     },
     [d, e],
   );
@@ -140,6 +169,7 @@ export function AppProvider({ children }) {
     setCity,
     user,
     login,
+    logout,
     modal,
     setModal,
     closeModal,

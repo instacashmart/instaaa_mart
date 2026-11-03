@@ -3,15 +3,10 @@ import { sellCategoryPath } from "../../data/sellBrands";
 import { SELL_CATEGORIES } from "../../data/sellCatalog";
 import {
   VEHICLE_TYPES,
-  useVehicles,
   vehicleTypePath,
 } from "../../data/vehicles";
-import { formatPriceShort } from "../../lib/format";
 
 export function SellCategoryGrid() {
-  const A = useVehicles();
-  const e = (key) =>
-    Math.min(...A.filter((r) => r.type === key).map((r) => r.price));
   return (
     <section
       className="max-w-7xl mx-3 sm:mx-4 xl:mx-auto mt-6"
@@ -62,9 +57,6 @@ export function SellCategoryGrid() {
               <span className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-brand-600 transition">
                 {t.tile}
               </span>
-              <span className="text-[10px] text-brand-700 font-semibold mt-0.5">
-                Up to {t.upTo}
-              </span>
             </Link>
           ))}
           {VEHICLE_TYPES.map((t) => (
@@ -74,15 +66,12 @@ export function SellCategoryGrid() {
               className="group p-4 rounded-2xl text-center border border-slate-200 bg-slate-50/60 hover:bg-brand-50/30 hover:border-brand-500 hover:shadow-md transition flex flex-col items-center"
             >
               <img
-                src={t.image}
+                src={t.tileImage || t.image}
                 alt={`Buy or sell ${t.tile.toLowerCase()}`}
                 className="w-20 h-20 object-contain group-hover:scale-110 transition mb-3"
               />
               <span className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-brand-600 transition">
                 {t.tile}
-              </span>
-              <span className="text-[10px] text-brand-700 font-semibold mt-0.5">
-                From {formatPriceShort(e(t.key))}
               </span>
             </Link>
           ))}
