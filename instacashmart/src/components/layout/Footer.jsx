@@ -143,6 +143,17 @@ export function Footer() {
             ))}
           </div>
         </div>
+        <p className="pt-6 text-center text-sm font-bold text-slate-400">
+          Powered by{" "}
+          <a
+            href="https://asteroic.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-extrabold text-white hover:text-brand-400 transition"
+          >
+            asteroic
+          </a>
+        </p>
       </div>
     </footer>
   );
