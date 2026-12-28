@@ -73,11 +73,19 @@ export async function getFirebaseUser() {
   return user && !user.isAnonymous ? user : null;
 }
 
-export function signInAdmin(email, password) {
+// Short sign-in names for existing admin accounts. A name only stands for the
+// email; passwords are kept in Firebase Authentication, never in this code.
+const ADMIN_USERNAMES = { instacash: "instacashmart@gmail.com" };
+export const adminEmail = (login) => {
+  const name = login.trim().toLowerCase();
+  return Object.hasOwn(ADMIN_USERNAMES, name) ? ADMIN_USERNAMES[name] : login.trim();
+};
+
+export function signInAdmin(login, password) {
   if (!auth) {
     throw new Error("Firebase is not configured.");
   }
-  return signInWithEmailAndPassword(auth, email, password);
+  return signInWithEmailAndPassword(auth, adminEmail(login), password);
 }
 
 // Set only by the InstaCashMart Admin Android app (admin-apk/web/main.jsx), where

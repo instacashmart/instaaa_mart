@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { brandName } from "../../data/sellBrands";
+import { suggestPhonePrice } from "../../data/priceSuggestion";
 import { SELL_CATALOG, SELL_CATEGORIES } from "../../data/sellCatalog";
 import { builtInModels, modelImage } from "../../data/sellModels";
 import { formatPrice } from "../../lib/format";
@@ -138,6 +139,11 @@ export function SellModelsAdmin({ adminModels, showToast }) {
   };
   const h = i.image || (i.name.trim() ? modelImage(t, i.name, a) : "");
   const d = i.name.trim() && (i.id || F(i.name));
+  // Only for phones that are not on the site yet; existing prices are never changed.
+  const suggestion =
+    t === "phone" && i.name.trim() && !i.id && !F(i.name) && !p(i.name)
+      ? suggestPhonePrice(a, i.name)
+      : null;
   return (
     <section className="space-y-4">
       <form
@@ -286,6 +292,28 @@ export function SellModelsAdmin({ adminModels, showToast }) {
               Shown as "Get up to" for a flawless device; the calculator adjusts
               for condition.
             </p>
+            {suggestion && (
+              <div className="mt-2 rounded-xl bg-brand-50 p-3 text-xs text-slate-700">
+                <p>
+                  <strong>Suggested: customers see {formatPrice(suggestion.shown)}</strong>
+                  {" "}(₹1,000 bonus included).
+                </p>
+                <p className="mt-1">
+                  An estimate from{" "}
+                  {suggestion.from
+                    .map((m) => `${m.name} (${formatPrice(m.price)})`)
+                    .join(" and ")}
+                  . Check it before you save.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setI((J) => ({ ...J, base: suggestion.base }))}
+                  className="mt-2 rounded-lg border border-brand-600 bg-white px-3 py-1.5 font-bold text-brand-700"
+                >
+                  Use this price
+                </button>
+              </div>
+            )}
           </div>
         </div>
         <div>

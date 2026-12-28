@@ -169,10 +169,10 @@ export function AdminPage() {
       setAuthError(
         error.code === "auth/operation-not-allowed"
           ? "Enable Email/Password in Firebase Console under Authentication → Sign-in method."
-          : error.code === "auth/invalid-credential"
+          : ["auth/invalid-credential", "auth/invalid-email"].includes(error.code)
             ? import.meta.env.MODE === "admin-app"
-              ? "Email or password is incorrect. An account that only uses Google sign-in needs a password set in Firebase first."
-              : "Email or password is incorrect. If this account was used with Google sign-in, use “Sign in with Google” below."
+              ? "Username or password is incorrect. An account that only uses Google sign-in needs a password set in Firebase first."
+              : "Username or password is incorrect. If this account was used with Google sign-in, use “Sign in with Google” below."
             : error.code === "auth/too-many-requests"
               ? "Too many failed attempts — Firebase has temporarily locked password sign-in. Use “Sign in with Google” below, reset the password, or try again later."
               : error.message,
@@ -312,15 +312,18 @@ export function AdminPage() {
                 onSubmit={handleAdminSignIn}
                 className="mt-4 grid gap-3 "
               >
-                <label htmlFor="admin-email">Email address</label>
+                <label htmlFor="admin-email">Username or email</label>
                 <input id="admin-email"
-                  type="email"
+                  type="text"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   required
                   autoComplete="username"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder="Admin email"
-                  aria-label="Admin email"
+                  placeholder="Username or email"
+                  aria-label="Username or email"
                   className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
                 <label htmlFor="admin-password">Password</label>

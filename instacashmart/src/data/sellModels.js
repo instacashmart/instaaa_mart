@@ -136,10 +136,11 @@ function relatedPhoto(A, e, sameSeries, brand) {
   return null;
 }
 
+// Laptops, tablets etc. use a photo of the same brand, then the category picture.
 // The phone category photo is an iPhone, so other phones fall back to a sibling's photo, then a neutral drawing.
-const fallbackImage = (A, e) => {
+const fallbackImage = (A, e, brand) => {
   if (A !== "phone") {
-    return CATEGORY_IMAGES[A];
+    return relatedPhoto(A, e, false, brand) || CATEGORY_IMAGES[A];
   }
   return (
     relatedPhoto(A, e, false) ||
@@ -182,6 +183,6 @@ const brandPhoneImage = (A, e) => {
 
 export const modelImage = (A, e, brand) =>
   ownImage(A, e, brand) ||
-  (A === "phone" && relatedPhoto(A, e, true, brand)) ||
+  relatedPhoto(A, e, true, brand) ||
   brandPhoneImage(A, e) ||
-  fallbackImage(A, e);
+  fallbackImage(A, e, brand);
