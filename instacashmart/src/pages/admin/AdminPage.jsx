@@ -7,6 +7,7 @@ import {
   authReady,
   hasAdminAccess,
   signInAdmin,
+  signInWithGoogle,
   signOutAdmin,
 } from "../../firebase";
 import { useAdminModels } from "../../data/sellModels";
@@ -14,96 +15,15 @@ import { formatDate, formatPrice } from "../../lib/format";
 import { useStoreList } from "../../lib/store";
 import { AdminOrderCard } from "./AdminOrderCard";
 import { FeedbackAdmin } from "./FeedbackAdmin";
-import { PopularAdmin } from "./PopularAdmin";
-import { ProductsAdmin } from "./ProductsAdmin";
 import { ReviewsAdmin } from "./ReviewsAdmin";
 import { SellModelsAdmin } from "./SellModelsAdmin";
 import { ALL_DEVICE_QUESTIONS } from "../sell/DeviceQuestionsPage";
-import { TrendingAdmin } from "./TrendingAdmin";
 import { LeadsAdmin, ListingsAdmin } from "./VehicleAdmin";
 import { VehicleProductsAdmin } from "./VehicleProductsAdmin";
 import { EmptyState } from "./shared";
 
-const PAYMENT_LABELS = {
-  upi: "UPI",
-  card: "Card",
-  cod: "Cash on delivery",
-};
-
-const ADMIN_TABS = [
-  {
-    key: "sell",
-    label: "Sell Details",
-    icon: "fa-hand-holding-dollar",
-    hint: "pickups booked",
-  },
-  {
-    key: "buy",
-    label: "Buy Details",
-    icon: "fa-bag-shopping",
-    hint: "accessory orders",
-  },
-  {
-    key: "products",
-    label: "Products",
-    icon: "fa-box-open",
-    hint: "buy accessories",
-  },
-  {
-    key: "models",
-    label: "Sell Models",
-    icon: "fa-mobile-screen-button",
-    hint: "added / edited models",
-  },
-  {
-    key: "popular",
-    label: "Popular Accessories",
-    icon: "fa-star",
-    hint: "homepage rail",
-  },
-  {
-    key: "trending",
-    label: "Trending Devices",
-    icon: "fa-fire",
-    hint: "homepage resale",
-  },
-  {
-    key: "feedback",
-    label: "Feedback",
-    icon: "fa-comment-dots",
-    hint: "from customers",
-  },
-  {
-    key: "reviews",
-    label: "Product Reviews",
-    icon: "fa-star-half-stroke",
-    hint: "from buyers",
-  },
-  {
-    key: "bikes",
-    label: "Bikes",
-    icon: "fa-motorcycle",
-    hint: "added for sale",
-  },
-  {
-    key: "cars",
-    label: "Cars",
-    icon: "fa-car-side",
-    hint: "added for sale",
-  },
-  {
-    key: "vehicles",
-    label: "Bike & Car Listings",
-    icon: "fa-car-side",
-    hint: "posted by sellers",
-  },
-  {
-    key: "vehicleLeads",
-    label: "Bike & Car Enquiries",
-    icon: "fa-phone-volume",
-    hint: "from buyers",
-  },
-];
+import { AdminWorkspace, ADMIN_TABS } from "./AdminWorkspace";
+import "./dashboard.css";
 
 function initialAdminTab() {
   try {
@@ -120,11 +40,9 @@ function initialAdminTab() {
 export function AdminPage() {
   const A = useStoreList("vehicleProducts");
   const e = {
-    sell: useStoreList("sell"),
-    buy: useStoreList("buy"),
-    products: useStoreList("products"),
-    popular: useStoreList("popular"),
-    trending: useStoreList("trending"),
+    sell: useStoreList("sell").filter(
+      (item) => item.authProvider === "google.com",
+    ),
     feedback: useStoreList("feedback"),
     reviews: useStoreList("reviews"),
     bikes: A.filter((P) => P.type === "bike"),
@@ -133,6 +51,12 @@ export function AdminPage() {
     vehicleLeads: useStoreList("vehicleLeads"),
     models: useAdminModels(),
   };
+  const [query, setQuery] = useState("");
+  const term = query.trim().toLowerCase();
+  const pickups = term
+    ? e.sell.filter(item => [item.id, item.customerName, item.status, item.phone]
+        .some(value => String(value ?? "").toLowerCase().includes(term)))
+    : e.sell;
   const [t, setT] = useState(initialAdminTab);
   const [a, setA] = useState("");
   const [isCloudAdmin, setIsCloudAdmin] = useState(null);
@@ -195,6 +119,34 @@ export function AdminPage() {
       unsubscribe?.();
     };
   }, []);
+  // Admin can also sign in with the Google account of an authorized admin
+  // email (e.g. instacashmart@gmail.com) — same admin check as password login.
+  const handleGoogleAdminSignIn = async () => {
+    setAuthBusy(true);
+    setAuthError("");
+    try {
+      const credential = await signInWithGoogle();
+      const token = await credential.user.getIdTokenResult(true);
+      if (!hasAdminAccess(credential.user, token.claims)) {
+        await signOutAdmin();
+        setAuthError(
+          `${credential.user.email || "This Google account"} is not authorized to access the admin panel.`,
+        );
+        return;
+      }
+      showToast("Admin signed in successfully.");
+    } catch (error) {
+      console.error("Google admin sign-in failed:", error);
+      if (
+        error.code !== "auth/popup-closed-by-user" &&
+        error.code !== "auth/cancelled-popup-request"
+      ) {
+        setAuthError(error.message || "Google sign-in failed.");
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
   const handleAdminSignIn = async (event) => {
     event.preventDefault();
     setAuthBusy(true);
@@ -218,8 +170,10 @@ export function AdminPage() {
         error.code === "auth/operation-not-allowed"
           ? "Enable Email/Password in Firebase Console under Authentication → Sign-in method."
           : error.code === "auth/invalid-credential"
-            ? "Email or password is incorrect."
-            : error.message,
+            ? "Email or password is incorrect. If this account was used with Google sign-in, use “Sign in with Google” below."
+            : error.code === "auth/too-many-requests"
+              ? "Too many failed attempts — Firebase has temporarily locked password sign-in. Use “Sign in with Google” below, reset the password, or try again later."
+              : error.message,
       );
     } finally {
       setAuthBusy(false);
@@ -242,139 +196,68 @@ export function AdminPage() {
       <SimpleHeader
         subtitle="Admin Panel"
         action={
-          <Link to="/" className={headerButtonClass}>
-            <i className="fa-solid fa-arrow-left text-xs" />
-            <span>Back to Site</span>
-          </Link>
+          // The Android admin app has no website to go back to.
+          import.meta.env.MODE === "admin-app" ? null : (
+            <Link to="/" className={headerButtonClass}>
+              <i className="fa-solid fa-arrow-left text-xs" />
+              <span>Back to Site</span>
+            </Link>
+          )
         }
       />
-      <main className="max-w-7xl mx-3 sm:mx-4 xl:mx-auto mt-4 mb-10 space-y-4">
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
-          <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
-            Admin
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Sell pickups, accessory orders, products catalog, homepage popular
-            accessories, trending devices, customer feedback, product reviews,
-            and bikes and cars for sale, bike & car listings and enquiries.
-          </p>
-          {isCloudAdmin === true ? (
-            <>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2">
-                <p className="text-xs font-semibold text-brand-900">
-                  Signed in to Firebase as {auth?.currentUser?.email}
-                </p>
-                <button
-                  type="button"
-                  disabled={authBusy}
-                  onClick={handleAdminSignOut}
-                  className="rounded-lg border border-brand-300 px-3 py-1.5 text-xs font-bold text-brand-900 disabled:opacity-60"
-                >
-                  {authBusy ? "Signing out…" : "Sign out"}
-                </button>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
-                {ADMIN_TABS.map((P) => (
-                  <button
-                    key={P.key}
-                    type="button"
-                    onClick={() => setT(P.key)}
-                    aria-pressed={t === P.key}
-                    className={`text-left p-4 rounded-2xl border transition ${t === P.key ? "border-brand-500 bg-brand-50/50 shadow-xs" : "border-slate-200 hover:border-slate-300"}`}
-                  >
-                    <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-                      <i className={`fa-solid ${P.icon}`} /> {P.label}
-                    </span>
-                    <span className="block text-2xl font-extrabold text-slate-900 mt-1">
-                      {e[P.key]?.length || 0}
-                    </span>
-                    <span className="block text-[11px] text-slate-500">
-                      {P.hint}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </>
-          ) : (
-            <>
-              <p
-                role="status"
-                className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
-              >
-                {isCloudAdmin === null
-                  ? "Checking Firebase admin access…"
-                  : "Sign in with the authorized Firebase admin email and password."}
-              </p>
-              <form
-                onSubmit={handleAdminSignIn}
-                className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]"
-              >
-                <input
-                  type="email"
-                  required
-                  autoComplete="username"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="Admin email"
-                  aria-label="Admin email"
-                  className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-                />
-                <input
-                  type="password"
-                  required
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  placeholder="Password"
-                  aria-label="Admin password"
-                  className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-                />
-                <button
-                  type="submit"
-                  disabled={authBusy || isCloudAdmin === null || !auth}
-                  className="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {authBusy ? "Signing in…" : "Sign in"}
-                </button>
-                {authError && (
-                  <p
-                    role="alert"
-                    className="text-xs font-semibold text-red-700 sm:col-span-3"
-                  >
-                    {authError}
-                  </p>
-                )}
-              </form>
-            </>
-          )}
-        </section>
+      <main className="admin-shell">
         {isCloudAdmin === true ? (
-          <>
+          <AdminWorkspace records={e} active={t} onSelect={setT}
+            email={auth?.currentUser?.email} busy={authBusy} onSignOut={handleAdminSignOut}>
+            {authError && <p role="alert" className="text-red-700">{authError}</p>}
         {t === "sell" && (
           <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
-            <h2 className="text-base font-bold text-slate-900">Sell Details</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Pickups confirmed by customers on the sell pages.
-            </p>
+            <label className="desk-search">
+              <i aria-hidden="true" className="fa-solid fa-magnifying-glass" />
+              <input type="search" value={query} onChange={event => setQuery(event.target.value)}
+                placeholder="Search pickups" aria-label="Search by order ID, customer, phone or status" />
+              {term && <button type="button" onClick={() => setQuery("")}>Clear</button>}
+            </label>
             <div className="mt-4 space-y-3">
-              {e.sell.length ? (
-                e.sell.map((P) => (
+              {pickups.length ? (
+                pickups.map((P) => (
                   <AdminOrderCard
                     key={P.id}
                     type="sell"
                     item={P}
                     showToast={showToast}
                     rows={[
+                      ["Customer", P.customerName || "Name not saved"],
+                      ["Email", P.customerEmail],
                       ["Pickup date", formatDate(P.date)],
+                      ["Time slot", P.timeSlot],
+                      ["Location", P.location],
                       ["Address", P.address],
                       ["Mobile", P.phone ? `+91 ${P.phone}` : ""],
                       ["Condition", P.condition],
+                      // The "Base price" the customer saw (saved on bookings made after this change).
+                      [
+                        "Base price",
+                        P.basePrice ? formatPrice(P.basePrice) : "",
+                      ],
+                      ["Base quote", P.quote ? formatPrice(P.quote) : ""],
+                      [
+                        "Deductions",
+                        P.deduction
+                          ? `−${formatPrice(P.deduction)}${P.deductions ? ` (${P.deductions})` : ""}`
+                          : "",
+                      ],
+                      [
+                        "Estimated price",
+                        P.estimatedPrice ? formatPrice(P.estimatedPrice) : "",
+                      ],
                       [
                         "Customer expected price",
                         P.expectedPrice ? formatPrice(P.expectedPrice) : "",
                       ],
                       ["Variant / Colour", P.variant],
                       ["Accessories", P.accessories || "None"],
+                      ["Battery", P.battery],
                       ["Screen & body issues", P.screenBodyIssues],
                       ["Functional problems", P.functionalProblems],
                       // Only the checks this order's device type was asked.
@@ -388,58 +271,11 @@ export function AdminPage() {
                 ))
               ) : (
                 <EmptyState>
-                  No pickups yet. They appear here when a customer presses
-                  Confirm on the pickup page.
+                  {term ? "No matching pickups. Try a different name or order ID." : "Confirmed pickups will appear here."}
                 </EmptyState>
               )}
             </div>
           </section>
-        )}
-        {t === "buy" && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
-            <h2 className="text-base font-bold text-slate-900">Buy Details</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Orders placed with Buy Now in Buy Accessories.
-            </p>
-            <div className="mt-4 space-y-3">
-              {e.buy.length ? (
-                e.buy.map((P) => (
-                  <AdminOrderCard
-                    key={P.id}
-                    type="buy"
-                    item={P}
-                    showToast={showToast}
-                    rows={[
-                      ["Price", formatPrice(P.price)],
-                      ["Customer", P.name],
-                      ["Phone", P.phone],
-                      ["Payment", PAYMENT_LABELS[P.payment] || P.payment],
-                      [
-                        "Address",
-                        [P.address, P.pincode].filter(Boolean).join(" – "),
-                      ],
-                      ["Category", P.category],
-                      ["Seller", P.seller],
-                    ]}
-                  />
-                ))
-              ) : (
-                <EmptyState>
-                  No orders yet. They appear here when a customer places an
-                  order with Buy Now.
-                </EmptyState>
-              )}
-            </div>
-          </section>
-        )}
-        {t === "products" && (
-          <ProductsAdmin products={e.products} showToast={showToast} />
-        )}
-        {t === "popular" && (
-          <PopularAdmin popular={e.popular} showToast={showToast} />
-        )}
-        {t === "trending" && (
-          <TrendingAdmin trending={e.trending} showToast={showToast} />
         )}
         {t === "feedback" && (
           <FeedbackAdmin feedback={e.feedback} showToast={showToast} />
@@ -464,16 +300,68 @@ export function AdminPage() {
         {t === "vehicleLeads" && (
           <LeadsAdmin leads={e.vehicleLeads} showToast={showToast} />
         )}
-          </>
+          </AdminWorkspace>
         ) : (
-          <section className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
-            <h2 className="text-base font-bold text-slate-900">
-              Firebase admin sign-in required
-            </h2>
-            <p className="mt-2 text-sm text-slate-500">
-              Admin records and editing tools appear after a trusted Firebase
-              account with the admin claim signs in.
-            </p>
+          <section className="admin-login">
+            <i aria-hidden="true" className="fa-solid fa-user-shield" />
+            <h1>Admin sign in</h1>
+            <p role="status">{isCloudAdmin === null ? "Checking access…" : "Use your authorized admin account."}</p>
+              <form
+                onSubmit={handleAdminSignIn}
+                className="mt-4 grid gap-3 "
+              >
+                <label htmlFor="admin-email">Email address</label>
+                <input id="admin-email"
+                  type="email"
+                  required
+                  autoComplete="username"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="Admin email"
+                  aria-label="Admin email"
+                  className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                />
+                <label htmlFor="admin-password">Password</label>
+                <input id="admin-password"
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="Password"
+                  aria-label="Admin password"
+                  className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                />
+                <button
+                  type="submit"
+                  disabled={authBusy || isCloudAdmin === null || !auth}
+                  className="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {authBusy ? "Signing in…" : "Sign in"}
+                </button>
+                {authError && (
+                  <p
+                    role="alert"
+                    className="text-xs font-semibold text-red-700 "
+                  >
+                    {authError}
+                  </p>
+                )}
+              </form>
+              <div className="mt-3 flex items-center gap-3 text-[11px] font-semibold text-slate-400">
+                <span className="h-px flex-1 bg-slate-200" />
+                OR
+                <span className="h-px flex-1 bg-slate-200" />
+              </div>
+              <button
+                type="button"
+                onClick={handleGoogleAdminSignIn}
+                disabled={authBusy || isCloudAdmin === null || !auth}
+                className="mt-3 w-full rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-60 inline-flex items-center justify-center gap-2"
+              >
+                <i className="fa-brands fa-google" />
+                Sign in with Google
+              </button>
           </section>
         )}
       </main>

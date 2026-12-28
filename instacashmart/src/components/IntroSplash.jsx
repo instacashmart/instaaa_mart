@@ -1,125 +1,58 @@
 import { useEffect, useState } from "react";
-import logoImg from "../assets/logo.png";
-
-const INTRO_SEEN_KEY = "cn-intro-seen";
-
-const INTRO_DURATION = 5000;
-
-const INTRO_EXIT_DURATION = 1000;
-
-const INTRO_PARTICLES = Array.from(
-  {
-    length: 16,
-  },
-  (A, e) => {
-    const t = e >= 12;
-    return {
-      left: 34 + ((e * 23) % 33),
-      top: 18 + ((e * 41) % 62),
-      size: t ? 6 + (e % 3) * 2 : 1.5 + (e % 3),
-      blur: t ? 3 : 0,
-      delay: 1.2 + ((e * 7) % 10) / 10,
-      float: 6 + ((e * 11) % 5),
-      drift: ((e * 13) % 24) - 12,
-    };
-  },
-);
-
-function shouldPlayIntro() {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return false;
-  }
-  try {
-    return !sessionStorage.getItem(INTRO_SEEN_KEY);
-  } catch {
-    return true;
-  }
-}
+import logo from "../assets/logo.png";
 
 export function IntroSplash() {
-  const [A, setA] = useState(() => {
-    if (shouldPlayIntro()) {
-      return "play";
-    }
-    return "done";
+  const [phase, setPhase] = useState(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return "done";
+    try {
+      if (sessionStorage.getItem("cn-intro-seen")) return "done";
+    } catch { /* Storage is optional. */ }
+    return "show";
   });
-  const t = A === "done";
   useEffect(() => {
-    if (t) {
-      return;
-    }
-    const document_documentElement = document.documentElement;
-    document_documentElement.classList.add("intro-playing");
-    document.body.classList.add("overflow-hidden");
+    if (phase === "done") return;
+    try { sessionStorage.setItem("cn-intro-seen", "1"); } catch {}
+    const exit = () => setPhase("fade");
+    const timer = setTimeout(phase === "show" ? exit : () => setPhase("done"),
+      phase === "show" ? 2010 : 360);
+    const escape = e => { if (e.key === "Escape") exit(); };
+    window.addEventListener("keydown", escape);
     return () => {
-      document_documentElement.classList.remove("intro-playing");
-      document.body.classList.remove("overflow-hidden");
+      clearTimeout(timer);
+      window.removeEventListener("keydown", escape);
     };
-  }, [t]);
-  useEffect(() => {
-    if (A === "play") {
-      try {
-        sessionStorage.setItem(INTRO_SEEN_KEY, "1");
-      } catch {}
-      const r = setTimeout(() => setA("exit"), INTRO_DURATION);
-      return () => clearTimeout(r);
-    }
-    if (A === "exit") {
-      const r = setTimeout(() => setA("done"), INTRO_EXIT_DURATION);
-      return () => clearTimeout(r);
-    }
-  }, [A]);
-  useEffect(() => {
-    if (A !== "play") {
-      return;
-    }
-    const r = (a) => ["Escape", "Enter", " "].includes(a.key) && setA("exit");
-    document.addEventListener("keydown", r);
-    return () => document.removeEventListener("keydown", r);
-  }, [A]);
-  if (t) {
-    return null;
-  }
+  }, [phase]);
+  if (phase === "done") return null;
   return (
-    <div
-      className={`intro ${A === "exit" ? "intro-exit" : ""}`}
-      role="presentation"
-      onClick={() => setA("exit")}
-    >
-      <div className="intro-stage">
-        <span className="intro-haze" aria-hidden="true" />
-        <span className="intro-beam" aria-hidden="true">
-          <span />
-        </span>
-        <span className="intro-pool" aria-hidden="true" />
-        <span className="intro-streak" aria-hidden="true" />
-        <div className="intro-dust" aria-hidden="true">
-          {INTRO_PARTICLES.map((r, a) => (
-            <span
-              key={a}
-              style={{
-                left: `${r.left}%`,
-                top: `${r.top}%`,
-                width: r.size,
-                height: r.size,
-                filter: r.blur ? `blur(${r.blur}px)` : undefined,
-                "--drift": `${r.drift}px`,
-                animationDelay: `${r.delay}s, ${r.delay}s`,
-                animationDuration: `1.2s, ${r.float}s`,
-              }}
-            />
-          ))}
-        </div>
-        <div className="intro-lockup">
-          <div className="intro-mark-wrap">
-            <span className="intro-mark intro-logo">
-              <img src={logoImg} alt="InstaCashMart" />
-            </span>
-            <span className="intro-mark-shadow" aria-hidden="true" />
-          </div>
-          <p className="intro-sub">Instant Re-Commerce</p>
-        </div>
-      </div>
-    </div>
+    <button type="button" autoFocus aria-label="Skip InstaCashMart introduction" className={"welcome " + phase} onClick={() => setPhase("fade")}>
+      <span className="launch" aria-hidden="true">
+        <svg viewBox="0 0 300 240" fill="none">
+          <defs>
+            <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+              <stop stopColor="#c7ff9f"/><stop offset=".52" stopColor="#19cf84"/><stop offset="1" stopColor="#00755b"/>
+            </linearGradient>
+            <linearGradient id="gold" x2=".65" y2="1">
+              <stop stopColor="#fff5bb"/><stop offset=".6" stopColor="#ffcf54"/><stop offset="1" stopColor="#ee9423"/>
+            </linearGradient>
+          </defs>
+          <g className="launch-phone">
+            <rect x="105" y="38" width="90" height="162" rx="22" fill="#053f33"/>
+            <rect x="109" y="40" width="85" height="156" rx="20" fill="url(#glass)" stroke="#fff" strokeWidth="2"/>
+            <rect x="138" y="47" width="27" height="7" rx="4" fill="#053f33"/>
+            <path d="M133 117l13 13 26-29" stroke="white" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round"/>
+          </g>
+          <path className="launch-trail" pathLength="1" d="M191 80C331 30 272 120 152 157S-27 177 90 105" stroke="#00b272" strokeWidth="4" strokeLinecap="round"/>
+          <g className="launch-coin">
+            <circle cx="150" cy="120" r="49" fill="#cf761a"/>
+            <circle cx="150" cy="117" r="48" fill="url(#gold)" stroke="#fff6c2" strokeWidth="3"/>
+            <circle cx="150" cy="117" r="39" stroke="#dd9224" strokeWidth="2"/>
+            <path d="M134 96h32m-32 14h32m-22-14c21 0 20 26-9 26l22 20" stroke="#92500e" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/>
+          </g>
+          <path className="launch-flare" d="M207 48q0 20 19 20-19 0-19 20 0-20-19-20 19 0 19-20M91 143q0 12 13 12-13 0-13 13 0-13-13-13 13 0 13-12" fill="#009664"/>
+        </svg>
+        <img src={logo} alt="" fetchPriority="high" />
+      </span>
+      <span className="skip">Skip →</span>
+    </button>
   );
 }

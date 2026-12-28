@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { BackToHome } from "../components/BackToHome";
 import { SectionHeading } from "../components/SectionHeading";
+import { signInCustomerWithGoogle } from "../firebase";
 import { store } from "../lib/store";
 
 const FEEDBACK_TOPICS = [
@@ -52,6 +53,7 @@ export function FeedbackPage() {
     }
     const j = store.newId("FB");
     try {
+      await signInCustomerWithGoogle();
       await store.addAndWait("feedback", {
         id: j,
         createdAt: new Date().toISOString(),

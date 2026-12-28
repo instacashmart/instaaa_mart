@@ -1,11 +1,7 @@
+import { modelImage } from "../../data/sellModels";
 import { useNavigate } from "react-router-dom";
-import { ProductThumb } from "../ProductThumb";
 import { useApp } from "../../context/AppContext";
-import {
-  categoryLabel,
-  productMatches,
-  searchTokens,
-} from "../../data/accessories";
+import { findSellBrand, sellModelPath } from "../../data/sellBrands";
 import { searchModels } from "../../data/sellCatalog";
 import {
   useVehicles,
@@ -15,37 +11,11 @@ import {
 } from "../../data/vehicles";
 import { formatPrice, formatPriceShort } from "../../lib/format";
 
-const POPULAR_SEARCHES = [
-  "Charger",
-  "iPhone case",
-  "Earbuds",
-  "Power bank",
-  "Screen guard",
-  "Cable",
-];
-
+// Shown before anything is typed: popular phones and laptops to sell, priced live.
 const QUICK_SELL_DEVICES = [
-  {
-    brand: "Apple",
-    model: "iPhone 15 Pro Max",
-    label: "iPhone 15 Pro Max",
-    price: 84000,
-    icon: "fa-brands fa-apple",
-  },
-  {
-    brand: "Samsung",
-    model: "Galaxy S24 Ultra",
-    label: "Samsung Galaxy S24 Ultra",
-    price: 78500,
-    icon: "fa-solid fa-mobile-screen",
-  },
-  {
-    brand: "Apple",
-    model: 'MacBook Air M2 13"',
-    label: 'MacBook Air M2 13"',
-    price: 59000,
-    icon: "fa-solid fa-laptop",
-  },
+  "Apple iPhone 15 Pro Max",
+  "Samsung Galaxy S24 Ultra",
+  'MacBook Air M2 13"',
 ];
 
 const SuggestionHeading = ({ children }) => (
@@ -54,80 +24,98 @@ const SuggestionHeading = ({ children }) => (
   </div>
 );
 
-function useSearchActions(onDone) {
-  const { goToStore } = useApp();
-  const t = useNavigate();
+// The best catalog model for a search: an exact name (with or without the brand),
+// then a name starting with the text, then any name containing it.
+function bestModel(query) {
+  const q = query.trim().toLowerCase();
+  const all = searchModels(q);
+  return (
+    all.find((m) => {
+      const n = m.name.toLowerCase();
+      return n === q || n === `${m.brand.toLowerCase()} ${q}`;
+    }) ||
+    all.find((m) => {
+      const n = m.name.toLowerCase();
+      return n.startsWith(q) || n.startsWith(`${m.brand.toLowerCase()} ${q}`);
+    }) ||
+    all[0] ||
+    null
+  );
+}
+
+// Where a model's sell page is: its model page, or the sell form when its brand has no page.
+export function modelUrl(m) {
+  const brand = findSellBrand(m.category, m.brand);
+  return brand
+    ? sellModelPath(m.category, brand, m.name)
+    : `/sell?${new URLSearchParams({ cat: m.category, brand: m.brand, model: m.name })}`;
+}
+
+const vehicleUrl = (r) =>
+  `/bikes-cars?${new URLSearchParams({
+    ...(r.type === "car" && {
+      type: "car",
+    }),
+    q: `${r.brand} ${r.model}`,
+  })}#listings`;
+
+/**
+ * Search across models to sell and bikes/cars for sale. `go(text)` opens the best
+ * match: a model's sell page, else the matching bike/car listings, else a message.
+ */
+export function useSellSearch() {
+  const navigate = useNavigate();
+  const { showToast } = useApp();
+  const vehicles = useVehicles();
   return {
-    pickProduct: (r) => {
-      onDone();
-      goToStore({
-        category: "all",
-        query: r.name,
-      });
+    vehicles,
+    go: (text) => {
+      const q = (text || "").trim();
+      if (!q) {
+        showToast("Type a phone, laptop, bike or car to search");
+        return;
+      }
+      const m = bestModel(q);
+      if (m) {
+        navigate(modelUrl(m));
+        return;
+      }
+      const v = vehicles.find((w) => vehicleMatches(w, q));
+      if (v) {
+        navigate(vehicleUrl(v));
+        return;
+      }
+      showToast(`No match for "${q}". Try a phone, laptop or bike name.`);
     },
-    pickTerm: (query) => {
-      onDone();
-      goToStore({
-        category: "all",
-        query,
-      });
-    },
-    pickDevice: (query) => {
-      onDone();
-      goToStore({
-        category: "all",
-        query,
-      });
-    },
-    pickVehicle: (r) => {
-      onDone();
-      t(
-        `/bikes-cars?${new URLSearchParams({
-          ...(r.type === "car" && {
-            type: "car",
-          }),
-          q: `${r.brand} ${r.model}`,
-        })}#listings`,
-      );
-    },
+    openModel: (m) => navigate(modelUrl(m)),
+    openVehicle: (v) => navigate(vehicleUrl(v)),
   };
 }
 
 export function SearchSuggestions({ query, onDone }) {
-  const { catalog } = useApp();
-  const r = useVehicles();
-  const { pickProduct, pickTerm, pickDevice, pickVehicle } =
-    useSearchActions(onDone);
+  const { vehicles, openModel, openVehicle } = useSellSearch();
   const P = query.trim();
+  const pick = (fn) => (item) => {
+    onDone();
+    fn(item);
+  };
   if (!P) {
+    const quick = QUICK_SELL_DEVICES.map(bestModel).filter(Boolean);
     return (
       <>
-        <SuggestionHeading>Popular in store</SuggestionHeading>
-        <div className="flex flex-wrap gap-2 px-3 pb-2">
-          {POPULAR_SEARCHES.map((w) => (
-            <button
-              key={w}
-              type="button"
-              onClick={() => pickTerm(w)}
-              className="px-3 py-1.5 rounded-full border border-slate-300 hover:border-slate-900 text-xs font-semibold text-slate-800 transition"
-            >
-              {w}
-            </button>
-          ))}
-        </div>
         <SuggestionHeading>Sell yours</SuggestionHeading>
-        {QUICK_SELL_DEVICES.map((w) => (
+        {quick.map((w) => (
           <button
-            key={w.label}
+            key={w.name}
             type="button"
-            onClick={() => pickDevice(`${w.brand} ${w.model}`)}
-            className="w-full flex items-center justify-between p-2 hover:bg-slate-50 rounded-xl text-left text-xs transition"
+            onClick={() => pick(openModel)(w)}
+            className="w-full flex items-center justify-between gap-3 p-2 hover:bg-slate-50 rounded-xl text-left text-xs transition"
           >
-            <span className="font-medium text-slate-800">
-              <i className={`${w.icon} text-slate-400 mr-2`} />
-              {w.label}
+            <span className="result-device">
+                <img src={modelImage(w.category, w.name, w.brand)} alt="" />
+                {w.name}
             </span>
-            <span className="text-brand-600 font-bold">
+            <span className="shrink-0 text-brand-600 font-bold">
               Up to {formatPrice(w.price)}
             </span>
           </button>
@@ -135,46 +123,35 @@ export function SearchSuggestions({ query, onDone }) {
       </>
     );
   }
-  const x = searchTokens(P.toLowerCase());
-  const c = catalog.filter((w) => productMatches(w, x));
   const l = searchModels(P);
-  const j = r.filter((w) => vehicleMatches(w, P));
-  if (!c.length && !l.length && !j.length) {
+  const j = vehicles.filter((w) => vehicleMatches(w, P));
+  if (!l.length && !j.length) {
     return (
       <div className="p-3 text-xs text-slate-400 text-center">
-        No match found. Try "charger", "case", "iPhone", "earbuds"...
+        No match found. Try "iPhone", "Galaxy", "MacBook", "Activa"...
       </div>
     );
   }
   return (
     <>
-      {c.length > 0 && (
+      {l.length > 0 && (
         <>
           <SuggestionHeading>
-            Shop • {c.length} {c.length === 1 ? "product" : "products"}
+            Sell • {l.length} {l.length === 1 ? "model" : "models"}
           </SuggestionHeading>
-          {c.slice(0, 5).map((w) => (
+          {l.slice(0, 5).map((w) => (
             <button
-              key={w.id}
+              key={`${w.category}/${w.name}`}
               type="button"
-              onClick={() => pickProduct(w)}
-              className="w-full flex items-center gap-3 p-2 hover:bg-slate-50 rounded-xl text-left text-xs transition"
+              onClick={() => pick(openModel)(w)}
+              className="w-full flex items-center justify-between gap-3 p-2 hover:bg-slate-50 rounded-xl text-left text-xs transition"
             >
-              <ProductThumb
-                product={w}
-                boxClass="w-9 h-9 shrink-0 rounded-lg"
-                iconClass="text-sm"
-              />
-              <span className="flex-1 min-w-0">
-                <span className="block font-semibold text-slate-900 truncate">
-                  {w.name}
-                </span>
-                <span className="block text-slate-400">
-                  in {categoryLabel(w.category)}
-                </span>
+              <span className="result-device">
+                <img src={modelImage(w.category, w.name, w.brand)} alt="" />
+                {w.name}
               </span>
-              <span className="shrink-0 font-bold text-slate-900">
-                {formatPrice(w.price)}
+              <span className="shrink-0 text-brand-600 font-bold">
+                Up to {formatPrice(w.price)}
               </span>
             </button>
           ))}
@@ -189,7 +166,7 @@ export function SearchSuggestions({ query, onDone }) {
             <button
               key={w.id}
               type="button"
-              onClick={() => pickVehicle(w)}
+              onClick={() => pick(openVehicle)(w)}
               className="w-full flex items-center gap-3 p-2 hover:bg-slate-50 rounded-xl text-left text-xs transition"
             >
               <img
@@ -213,27 +190,6 @@ export function SearchSuggestions({ query, onDone }) {
               </span>
               <span className="shrink-0 font-bold text-slate-900">
                 {formatPriceShort(w.price)}
-              </span>
-            </button>
-          ))}
-        </>
-      )}
-      {l.length > 0 && (
-        <>
-          <SuggestionHeading>Devices</SuggestionHeading>
-          {l.slice(0, 3).map((w) => (
-            <button
-              key={w.name}
-              type="button"
-              onClick={() => pickDevice(w.name)}
-              className="w-full flex items-center justify-between p-2 hover:bg-slate-50 rounded-xl text-left text-xs transition"
-            >
-              <span className="font-medium text-slate-800">
-                <i className="fa-solid fa-bolt text-brand-500 mr-2 text-[10px]" />
-                {w.name}
-              </span>
-              <span className="text-brand-600 font-bold">
-                Up to {formatPrice(w.price)}
               </span>
             </button>
           ))}

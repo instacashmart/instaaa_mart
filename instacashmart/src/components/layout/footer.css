@@ -1,0 +1,74 @@
+/* Keep the fixed mobile dock clear of the last row of links. */
+.site-footer {
+  margin-top: 48px;
+  color: #e8f6ee;
+  background: #092c23;
+  border-radius: 32px 32px 0 0;
+  padding: 32px clamp(18px, 4vw, 56px) 18px;
+}
+.foot-wrap {max-width: 1200px; margin: auto}
+.foot-banner {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  border-radius: 22px;
+  padding: 24px 32px;
+  background: #e2faed;
+  color: #092c23;
+}
+.foot-banner svg {flex: none}
+.foot-banner h2 {font-size: clamp(19px, 2.1vw, 28px); font-weight: 800; letter-spacing: -.035em; line-height: 1.2}
+.foot-banner p {color: #39594f; margin-top: 5px; font-size: 14px}
+.foot-banner a {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 48px;
+  border-radius: 24px;
+  padding: 0 24px;
+  color: white;
+  background: #006749;
+  font-size: 14px;
+  font-weight: 700;
+}
+.foot-banner a:hover {background: #004733}
+.foot-banner a span {font-size: 20px}
+.foot-main {display: grid; grid-template-columns: 1fr 2.5fr; gap: 6%; padding: 48px 0 36px}
+.foot-brand p {font-size: 14px; color: #c0d7ce; line-height: 1.7; max-width: 30ch; margin: 18px 0 12px}
+.foot-brand a {display: inline-block}
+.foot-brand .change-city {color: #94f2c0}
+.foot-main nav {display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px}
+.foot-links h3 {font-size: 15px; font-weight: 700; color: white; margin: 5px 0 14px}
+.foot-links a {display: inline-flex; align-items: center; min-height: 34px; font-size: 13px; color: #c0d7ce}
+.foot-links a:hover,.foot-meta a:hover,.foot-meta button:hover {color: #94f2c0; text-decoration: underline}
+.foot-meta {border-top: 1px solid #ffffff29; padding-top: 18px; display: flex; align-items: center; gap: 28px; color: #bfd6ce}
+.foot-meta small {font-size: 12px; margin-right: auto}
+.foot-meta a,.foot-meta button {display: inline-flex; align-items: center; min-height: 44px; gap: 8px; font-size: 12px}
+.foot-meta img {height: 16px; width: auto; filter:brightness(0) invert(1)}
+@media(max-width:1279px) {
+  .site-footer {padding-bottom: calc(110px + env(safe-area-inset-bottom))}
+}
+@media(max-width:900px) {
+  .foot-main {grid-template-columns: 1fr; gap: 24px; padding: 32px 0}
+  .foot-brand {display: flex; align-items: center; justify-content: space-between; gap: 12px}
+  .foot-brand p {display: none}
+  .foot-banner {padding: 18px; gap: 14px}
+  .foot-banner svg {width: 54px; height: auto}
+  .foot-meta {flex-wrap: wrap; gap: 6px 16px; justify-content: space-between}
+}
+@media(max-width:680px) {
+  .site-footer {padding-top: 18px; border-radius: 24px 24px 0 0; margin-top: 28px}
+  .foot-banner {display: grid; grid-template-columns: 46px 1fr; border-radius: 18px}
+  .foot-banner svg {width: 46px}
+  .foot-banner p {font-size: 13px}
+  .foot-banner a {grid-column: 1/-1; margin: 0}
+  .foot-brand img {width: min(40vw,155px); height: auto}
+  .foot-main nav {grid-template-columns: 1fr 1fr; gap: 22px 12px}
+  .foot-links h3 {font-size: 14px; margin-bottom: 6px}
+  .foot-links a {min-height: 42px}
+  .foot-links:last-child {grid-column: 1/-1; border-top: 1px solid #ffffff29; padding-top: 16px}
+  .foot-links:last-child ul {display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px}
+  .foot-meta small {width: 100%}
+}

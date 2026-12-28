@@ -38,14 +38,14 @@ export function CityModal() {
           value={r}
           onChange={(f) => setR(f.target.value)}
           autoFocus
-          placeholder="Search your city or pin code..."
+          placeholder="Search your location..."
           className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
         />
         <i className="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs" />
       </div>
       <div className="mt-5">
         <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-3">
-          Popular Metros
+          Available Locations
         </span>
         <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
           {i.length ? (
@@ -64,14 +64,7 @@ export function CityModal() {
             ))
           ) : (
             <div className="col-span-full p-4 text-xs text-slate-400 text-center">
-              Service is available in all pincodes!{" "}
-              <button
-                type="button"
-                onClick={() => setCity(n)}
-                className="font-bold text-brand-600 hover:underline"
-              >
-                Proceed with “{n}”
-              </button>
+              Sorry, our service is not available in “{n}” yet.
             </div>
           )}
         </div>

@@ -1,4 +1,7 @@
-import { useState } from "react";
+import pickupArt from "../../assets/pickup.webp";
+import { SellProgress } from "./SellProgress";
+import { LocationButton } from "../../components/LocationGate";
+import { useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { DetailRows } from "../../components/DetailRows";
 import { SimpleHeader, headerButtonClass } from "../../components/Logo";
@@ -8,29 +11,76 @@ import { sellCategory } from "../../data/sellCatalog";
 import { modelImage } from "../../data/sellModels";
 import { formatDate, formatPrice, todayISO } from "../../lib/format";
 import { store } from "../../lib/store";
-import { SELL_STEPS, deviceQuestions } from "./DeviceQuestionsPage";
+import { BookingSuccess } from "./BookingSuccess";
+import { deviceQuestions } from "./DeviceQuestionsPage";
 
-const SCREEN_BODY_ISSUES = [
-  "Broken/scratch on device screen",
-  "Dead spot/visible line and discoloration on screen",
-  "Scratch/dent on device body",
-  "Device panel missing/broken",
+// Pickup time slots; `end` is the slot's closing hour (24h) used to hide
+// slots that have already passed when the pickup date is today.
+export const TIME_SLOTS = [
+  { label: "9 AM – 12 PM", end: 12 },
+  { label: "12 PM – 3 PM", end: 15 },
+  { label: "3 PM – 6 PM", end: 18 },
+  { label: "6 PM – 9 PM", end: 21 },
 ];
+
+const CUSTOM_SLOT = "Custom";
+
+// "14:30" -> "2:30 PM"
+const formatTime = (hhmm) => {
+  const [h, m] = hhmm.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+};
+
+const SLOT_ICONS = {
+  12: "fa-sun",
+  15: "fa-cloud-sun",
+  18: "fa-cloud-sun",
+  21: "fa-moon",
+};
+
+const fieldBase =
+  "w-full bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition";
+
+// Local-date ISO string ("2026-11-14") for today + `offset` days.
+const isoInDays = (offset) => {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+function Section({ step, icon, title, children }) {
+  return (
+    <section>
+      <h2 className="flex items-center gap-2.5 mb-3">
+        <span className="w-6 h-6 rounded-full bg-brand-600 text-white text-[11px] font-bold flex items-center justify-center">
+          {step}
+        </span>
+        <span className="text-sm font-bold text-slate-900">{title}</span>
+        <i className={`fa-solid ${icon} text-xs text-slate-400`} />
+      </h2>
+      {children}
+    </section>
+  );
+}
 
 export function PickupPage() {
   const [A] = useSearchParams();
   const e = useNavigate();
+  const submitLock = useRef(false);
   const t = (K) => (A.get(K) || "").trim();
+  const [schedule, setSchedule] = useState(false);
   const [r, setR] = useState("");
   const [expectedPrice, setExpectedPrice] = useState("");
   const [n, setN] = useState("");
   const [f, setF] = useState(todayISO);
+  const [slot, setSlot] = useState("");
+  const [customFrom, setCustomFrom] = useState("");
+  const [customTo, setCustomTo] = useState("");
   const [x, setX] = useState(null);
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
-  const [issues, setIssues] = useState([]);
-  const { user } = useApp();
+  const { user, city } = useApp();
   const l = t("cat");
   const j = sellCategory(l);
   const w = [t("storage"), t("ram") && `${t("ram")} RAM`]
@@ -45,24 +95,72 @@ export function PickupPage() {
     ["Variant / Colour", t("variant")],
     ["Condition", t("condition")],
     ["Accessories", t("accessories") || "None"],
+    ["Battery", t("battery")],
     ...deviceQuestions(l).map((q) => [q.label, t(q.key)]),
+    ["Screen & body issues", t("screenBody") || "None"],
     ["Functional problems", t("problems") || "None"],
-  ].filter(([K, R]) => R || K === "Variant / Colour");
+    ["Estimated price", t("estimate") && formatPrice(t("estimate"))],
+  ].filter(([, R]) => R);
   const u = `/sell${l ? `?cat=${encodeURIComponent(l)}` : ""}`;
+  const isToday = f === todayISO();
+  const nowHour = new Date().getHours();
+  const slotPassed = (s) => isToday && nowHour >= s.end - 1;
+  const nextDays = Array.from({ length: 7 }, (_, i) => isoInDays(i));
   const H = async (K) => {
     K.preventDefault();
-    if (saving) {
+    if (!schedule) {
+      setSchedule(true);
+      window.scrollTo(0, 0);
       return;
     }
+    if (saving || submitLock.current) {
+      return;
+    }
+    let finalSlot = slot;
+    if (slot === CUSTOM_SLOT) {
+      if (!customFrom || !customTo) {
+        setSaveError(
+          "Please enter both start and end time for your custom slot.",
+        );
+        return;
+      }
+      if (customFrom >= customTo) {
+        setSaveError("Custom slot end time must be after the start time.");
+        return;
+      }
+      const now = new Date();
+      const nowHHMM = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      if (isToday && customFrom <= nowHHMM) {
+        setSaveError(
+          "Custom slot start time must be later than the current time.",
+        );
+        return;
+      }
+      finalSlot = `${formatTime(customFrom)} – ${formatTime(customTo)}`;
+    } else {
+      const chosen = TIME_SLOTS.find((s) => s.label === slot);
+      if (!chosen || slotPassed(chosen)) {
+        setSaveError("Please select an available pickup time slot.");
+        return;
+      }
+    }
+    submitLock.current = true;
     setSaveError("");
     setSaving(true);
     // Orders are placed by a signed-in customer: ask for Google sign-in first.
     // The popup opens before any other await so browsers don't block it.
     let customer = user;
-    if (!customer) {
+    if (!customer?.providerData?.some((provider) => provider.providerId === "google.com")) {
       setSigningIn(true);
       try {
         customer = (await signInWithGoogle()).user;
+        if (
+          !customer.providerData.some(
+            (provider) => provider.providerId === "google.com",
+          )
+        ) {
+          throw new Error("Please sign in with Google to confirm your pickup.");
+        }
       } catch (error) {
         setSaveError(
           error.code === "auth/popup-closed-by-user" ||
@@ -72,13 +170,14 @@ export function PickupPage() {
         );
         setSigningIn(false);
         setSaving(false);
+        submitLock.current = false;
         return;
       }
       setSigningIn(false);
     }
     const R = store.newId("CN");
     try {
-      await store.addAndWait("sell", {
+      const booking = {
         id: R,
         createdAt: new Date().toISOString(),
         category: l,
@@ -87,37 +186,53 @@ export function PickupPage() {
         ram: t("ram"),
         variant: t("variant"),
         condition: t("condition"),
-        screenBodyIssues: issues.join(", ") || "None",
+        screenBodyIssues: t("screenBody") || "None",
         functionalProblems: t("problems") || "None",
-        ...Object.fromEntries(
-          deviceQuestions(l).map((q) => [q.key, t(q.key)]),
-        ),
+        ...Object.fromEntries(deviceQuestions(l).map((q) => [q.key, t(q.key)])),
         accessories: t("accessories"),
+        battery: t("battery"),
+        // The "Base price" the customer saw (listed price of their variant).
+        // Older links without it showed the quote there, so fall back to that.
+        basePrice: Number(t("basePrice")) || Number(t("price")) || 0,
         quote: Number(t("price")) || 0,
+        estimatedPrice: Number(t("estimate")) || 0,
+        deduction: Number(t("deduction")) || 0,
+        deductions: t("deductions") || "",
         expectedPrice: Number(expectedPrice),
+        location: city,
         address: r.trim(),
         phone: n,
         date: f,
+        timeSlot: finalSlot,
         status: "New",
         userId: customer.uid,
-        userEmail: customer.email || "",
-        userName: customer.displayName || "",
-      });
+        authProvider: "google.com",
+        customerName: customer.displayName || "",
+        customerEmail: customer.email || "",
+      };
+      await store.addAndWait("sell", booking);
     } catch (error) {
       setSaveError(error.message);
       setSaving(false);
+      submitLock.current = false;
       return;
     }
     setSaving(false);
     setX({
       id: R,
+      location: city,
+      address: r.trim(),
       date: f,
+      timeSlot: finalSlot,
     });
     window.scrollTo({
       top: 0,
       behavior: "smooth",
     });
   };
+  const estimate = Number(t("estimate")) || 0;
+  const detailRows = rows.filter(([K]) => K !== "Estimated price");
+  const dateLabel = (iso, opts) => formatDate(iso, opts);
   return (
     <>
       <SimpleHeader
@@ -125,7 +240,7 @@ export function PickupPage() {
           <Link
             to={u}
             onClick={(K) => {
-              if (window.history.length > 1) {
+              if (window.history.state?.idx > 0) {
                 K.preventDefault();
                 e(-1);
               }
@@ -137,136 +252,89 @@ export function PickupPage() {
           </Link>
         }
       />
-      <main className="max-w-3xl mx-3 sm:mx-4 md:mx-auto mt-4 mb-10 space-y-4">
+      <main className="flow space-y-4">
         <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">
-            Step {SELL_STEPS} of {SELL_STEPS}
-          </span>
-          <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 mt-2">
-            Review Your Item
+          <SellProgress step={4} />
+          <img className="pickup-scene" src={pickupArt} alt="" />
+          <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 mt-4">
+            {x ? "Pickup Confirmed" : "Schedule pickup"}
           </h1>
-          <div className="flex items-center gap-4 mt-4">
-            <div className="w-20 h-20 shrink-0 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-800 text-3xl overflow-hidden">
-              {modelImage(l, t("model"), t("brand")) ||
-              (j != null && j.image) ? (
-                <img
-                  src={modelImage(l, t("model"), t("brand")) || j.image}
-                  alt={t("model")}
-                  className="w-full h-full object-contain p-1.5"
-                />
-              ) : (
-                <i className={`fa-solid ${j?.icon || "fa-mobile-screen"}`} />
-              )}
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            {x
+              ? "Everything's set. Here are your pickup details."
+              : schedule ? "Choose a time and enter the price you expect." : "Check your estimate and enter your contact details."}
+          </p>
+          <div hidden={schedule && !x} className="mt-5 rounded-2xl border border-slate-200 overflow-hidden">
+            <div className="p-4 flex items-center gap-4">
+              <div className="w-20 h-20 shrink-0 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-800 text-3xl overflow-hidden">
+                {modelImage(l, t("model"), t("brand")) ||
+                (j != null && j.image) ? (
+                  <img
+                    src={modelImage(l, t("model"), t("brand")) || j.image}
+                    alt={t("model")}
+                    className="w-full h-full object-contain p-1.5"
+                  />
+                ) : (
+                  <i className={`fa-solid ${j?.icon || "fa-mobile-screen"}`} />
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                {j?.label && (
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    {j.label}
+                  </span>
+                )}
+                <h2 className="text-sm sm:text-base font-bold text-slate-900 break-words leading-snug">
+                  {F}
+                </h2>
+                {t("condition") && (
+                  <span className="inline-block mt-1 text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
+                    {t("condition")}
+                  </span>
+                )}
+              </div>
             </div>
-            <div className="min-w-0">
-              <h2 className="text-base font-bold text-slate-900 break-words">
-                {F}
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">{t("condition")}</p>
-            </div>
+            {estimate > 0 && (
+              <div className="flex items-center justify-between gap-3 px-4 py-3 bg-brand-50 border-t border-brand-100">
+                <span className="text-xs font-semibold text-slate-700">
+                  <i className="fa-solid fa-tag text-brand-600 mr-1.5" />
+                  Estimated price
+                </span>
+                <span className="text-lg font-extrabold text-brand-700">
+                  {formatPrice(estimate)}
+                </span>
+              </div>
+            )}
+            <details className="group border-t border-slate-100">
+              <summary className="flex items-center justify-between cursor-pointer list-none px-4 py-3 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                <span>
+                  <i className="fa-solid fa-list-check text-slate-400 mr-1.5" />
+                  View device details
+                </span>
+                <i className="fa-solid fa-chevron-down text-[10px] text-slate-400 transition group-open:rotate-180" />
+              </summary>
+              <DetailRows
+                rows={detailRows}
+                className="px-4 pb-4 pt-1 space-y-2 text-xs text-slate-600"
+              />
+            </details>
           </div>
-          <DetailRows
-            rows={rows}
-            className="mt-5 pt-4 border-t border-slate-100 space-y-2 text-sm text-slate-600"
-          />
         </section>
         {x ? (
-          <section className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
-            <div className="w-16 h-16 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center text-3xl mx-auto mb-4">
-              <i className="fa-solid fa-check" />
-            </div>
-            <h2 className="text-xl font-extrabold text-slate-900">
-              Pickup Confirmed!
-            </h2>
-            <p className="text-sm text-slate-500 mt-2">
-              Order reference:{" "}
-              <strong className="text-brand-700 font-mono font-bold">
-                {x.id}
-              </strong>
-            </p>
-            <p className="text-sm text-slate-600 mt-1">
-              We'll come to pick up your item on{" "}
-              <strong className="text-slate-900">
-                {formatDate(x.date, {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
-              </strong>
-              .
-            </p>
-            <p className="text-xs text-slate-500 mt-3">
-              Save your order reference to track the pickup anytime from{" "}
-              <strong>Track Pickup</strong> on the home page.
-            </p>
-            <div className="mt-6 flex justify-center gap-3">
-              <Link
-                to="/"
-                className="inline-block px-5 py-2.5 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-slate-800 transition"
-              >
-                Back to Home
-              </Link>
-              <Link
-                to={`/track?id=${encodeURIComponent(x.id)}`}
-                className="inline-block px-5 py-2.5 bg-brand-50 text-brand-700 border border-brand-200 text-xs font-bold rounded-xl hover:bg-brand-100 transition"
-              >
-                Track this order
-              </Link>
-            </div>
-          </section>
+          <BookingSuccess
+            booking={x}
+            estimate={estimate}
+          />
         ) : (
           <form
             onSubmit={H}
-            className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4"
+            className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-7"
           >
-            <fieldset className="rounded-2xl border border-slate-200 p-4 sm:p-5">
-              <legend className="sr-only">Screen & body condition</legend>
-              <span className="text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full">
-                Quick condition check
-              </span>
-              <h2 className="text-base font-bold text-slate-900 mt-3">
-                Screen & body condition
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Select every visible issue that applies. This helps us prepare a
-                fair pickup quote.
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
-                {SCREEN_BODY_ISSUES.map((issue) => {
-                  const on = issues.includes(issue);
-                  return (
-                    <label
-                      key={issue}
-                      className={`cursor-pointer flex items-center gap-2.5 p-3 rounded-xl border text-xs font-semibold transition ${on ? "border-brand-600 bg-brand-50/40 text-slate-900" : "border-slate-200 bg-white text-slate-700 hover:border-brand-500"}`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={on}
-                        onChange={() =>
-                          setIssues((list) =>
-                            on
-                              ? list.filter((x) => x !== issue)
-                              : [...list, issue],
-                          )
-                        }
-                        className="shrink-0 rounded border-slate-300 accent-brand-600"
-                      />
-                      <span>{issue}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
-            <h2 className="text-base font-bold text-slate-900">
-              Pickup Address & Availability
-            </h2>
-            <div>
-              <label
-                htmlFor="addressInput"
-                className="block text-xs font-bold text-slate-700 mb-1"
-              >
-                Address *
+            {!schedule ? <>
+            <Section step={1} icon="fa-location-dot" title="Pickup address">
+              <div className="pickup-city">Pickup city <LocationButton /></div>
+              <label htmlFor="addressInput" className="sr-only">
+                Address
               </label>
               <textarea
                 id="addressInput"
@@ -274,42 +342,18 @@ export function PickupPage() {
                 rows={3}
                 value={r}
                 onChange={(K) => setR(K.target.value)}
-                placeholder="House/Flat No, Building, Street, Area, Landmark, City, Pincode"
-                className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"
+                placeholder="House/Flat No, Building, Street, Area, Landmark, Pincode"
+                className={`${fieldBase} px-3.5 py-2.5 resize-none`}
               />
-            </div>
-            <div>
-              <label
-                htmlFor="expectedPriceInput"
-                className="block text-xs font-bold text-slate-700 mb-1"
-              >
-                Expected Price (₹) *
-              </label>
-              <input
-                id="expectedPriceInput"
-                type="number"
-                inputMode="numeric"
-                min="1"
-                step="1"
-                required
-                value={expectedPrice}
-                onChange={(K) => setExpectedPrice(K.target.value)}
-                placeholder="Enter the price you expect"
-                className="w-full sm:w-64 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-              />
-              <p className="text-[11px] text-slate-400 mt-1">
-                Your expected amount:{" "}
-                {expectedPrice ? formatPrice(Number(expectedPrice)) : "—"}
-              </p>
-            </div>
-            <div>
+            </Section>
+            <Section step={2} icon="fa-phone" title="Contact number">
               <label
                 htmlFor="phoneInput"
-                className="block text-xs font-bold text-slate-700 mb-1"
+                className="block text-xs font-semibold text-slate-600 mb-1.5"
               >
-                Mobile Number *
+                Mobile number <span className="text-red-500">*</span>
               </label>
-              <div className="flex w-full sm:w-64 rounded-xl border border-slate-300 bg-white focus-within:ring-2 focus-within:ring-brand-500 overflow-hidden">
+              <div className="flex w-full sm:w-72 rounded-xl border border-slate-300 bg-white focus-within:ring-2 focus-within:ring-brand-500 focus-within:border-brand-500 overflow-hidden transition">
                 <span className="px-3 flex items-center bg-slate-50 border-r border-slate-300 text-sm font-semibold text-slate-600">
                   +91
                 </span>
@@ -330,51 +374,257 @@ export function PickupPage() {
                   className="flex-1 min-w-0 px-3.5 py-2.5 text-sm focus:outline-none"
                 />
               </div>
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-[11px] text-slate-400 mt-1.5">
                 Our pickup executive will call this number before arriving.
               </p>
-            </div>
-            <div>
-              <label
-                htmlFor="dateInput"
-                className="block text-xs font-bold text-slate-700 mb-1"
-              >
-                Date of Availability *
-              </label>
-              <input
-                id="dateInput"
-                type="date"
-                required
-                min={todayISO()}
-                value={f}
-                onChange={(K) => setF(K.target.value)}
-                className="w-full sm:w-64 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-              />
-              <p className="text-[11px] text-slate-400 mt-1">
-                Pick the day you'll be available for the doorstep pickup.
-              </p>
-            </div>
-            <button
-              type="submit"
-              disabled={saving}
-              className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm py-3.5 rounded-xl shadow-lg shadow-brand-500/20 transition flex items-center justify-center gap-2"
-            >
-              <span>
-                {signingIn ? "Signing in…" : saving ? "Saving…" : "Confirm"}
-              </span>
-              <i className="fa-solid fa-circle-check" />
+            </Section>
+            <button type="submit" className="primary w-full">Choose pickup time →</button>
+            </> : <>
+            <button type="button" className="edit-contact" disabled={saving}
+              onClick={() => { setSchedule(false); setSaveError(""); window.scrollTo(0, 0); }}>
+              ← Edit address and phone number
             </button>
-            {!user && (
-              <p className="text-[11px] text-slate-500 text-center -mt-2">
-                <i className="fa-brands fa-google mr-1" />
-                You'll be asked to sign in with Google to confirm your pickup.
+            <Section
+              step={1}
+              icon="fa-calendar-days"
+              title="Pickup date & time"
+            >
+              <p className="text-xs font-semibold text-slate-600 mb-2">
+                Choose a date <span className="text-red-500">*</span>
               </p>
-            )}
+              <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+                {nextDays.map((iso, i) => {
+                  const on = f === iso;
+                  return (
+                    <button
+                      key={iso}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => {
+                        setF(iso);
+                        setSlot("");
+                      }}
+                      className={`shrink-0 w-[4.5rem] py-2.5 rounded-xl border text-center transition ${on ? "border-brand-600 bg-brand-600 text-white shadow-sm" : "border-slate-200 bg-white text-slate-700 hover:border-brand-500"}`}
+                    >
+                      <span
+                        className={`block text-[10px] font-semibold uppercase ${on ? "text-white/80" : "text-slate-400"}`}
+                      >
+                        {i === 0
+                          ? "Today"
+                          : i === 1
+                            ? "Tmrw"
+                            : dateLabel(iso, { weekday: "short" })}
+                      </span>
+                      <span className="block text-lg font-extrabold leading-tight">
+                        {dateLabel(iso, { day: "numeric" })}
+                      </span>
+                      <span
+                        className={`block text-[10px] font-semibold ${on ? "text-white/80" : "text-slate-500"}`}
+                      >
+                        {dateLabel(iso, { month: "short" })}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-2 flex items-center gap-2">
+                <label
+                  htmlFor="dateInput"
+                  className="text-[11px] font-semibold text-slate-500"
+                >
+                  Or pick another date:
+                </label>
+                <input
+                  id="dateInput"
+                  type="date"
+                  required
+                  min={todayISO()}
+                  value={f}
+                  onChange={(K) => {
+                    setF(K.target.value);
+                    setSlot("");
+                  }}
+                  className="px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-brand-500"
+                />
+              </div>
+              <fieldset className="mt-5">
+                <legend className="text-xs font-semibold text-slate-600 mb-2">
+                  Choose a time slot <span className="text-red-500">*</span>
+                </legend>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {TIME_SLOTS.map((s) => {
+                    const passed = slotPassed(s);
+                    const on = slot === s.label;
+                    return (
+                      <label
+                        key={s.label}
+                        className={`relative flex items-center gap-2.5 px-3 py-3 rounded-xl border text-xs font-semibold transition ${
+                          passed
+                            ? "cursor-not-allowed border-slate-200 bg-slate-50 text-slate-300"
+                            : on
+                              ? "cursor-pointer border-brand-600 bg-brand-50 text-brand-800 ring-1 ring-brand-600"
+                              : "cursor-pointer border-slate-200 bg-white text-slate-700 hover:border-brand-500"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="timeSlot"
+                          value={s.label}
+                          checked={on}
+                          disabled={passed}
+                          onChange={() => setSlot(s.label)}
+                          className="sr-only"
+                        />
+                        <span
+                          className={`w-8 h-8 shrink-0 rounded-lg flex items-center justify-center ${passed ? "bg-slate-100" : on ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-500"}`}
+                        >
+                          <i
+                            className={`fa-solid ${SLOT_ICONS[s.end] || "fa-clock"} text-[11px]`}
+                          />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block">{s.label}</span>
+                          {passed && (
+                            <span className="block text-[10px] font-medium">
+                              Not available
+                            </span>
+                          )}
+                        </span>
+                      </label>
+                    );
+                  })}
+                  <label
+                    className={`cursor-pointer flex items-center gap-2.5 px-3 py-3 rounded-xl border text-xs font-semibold transition ${
+                      slot === CUSTOM_SLOT
+                        ? "border-brand-600 bg-brand-50 text-brand-800 ring-1 ring-brand-600"
+                        : "border-dashed border-slate-300 bg-white text-slate-700 hover:border-brand-500"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="timeSlot"
+                      value={CUSTOM_SLOT}
+                      checked={slot === CUSTOM_SLOT}
+                      onChange={() => setSlot(CUSTOM_SLOT)}
+                      className="sr-only"
+                    />
+                    <span
+                      className={`w-8 h-8 shrink-0 rounded-lg flex items-center justify-center ${slot === CUSTOM_SLOT ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-500"}`}
+                    >
+                      <i className="fa-solid fa-sliders text-[11px]" />
+                    </span>
+                    Custom time
+                  </label>
+                </div>
+                {slot === CUSTOM_SLOT && (
+                  <div className="flex flex-wrap items-end gap-3 mt-3 p-3 rounded-xl border border-brand-200 bg-brand-50/40">
+                    <div>
+                      <label
+                        htmlFor="customFromInput"
+                        className="block text-[11px] font-bold text-slate-600 mb-1"
+                      >
+                        From *
+                      </label>
+                      <input
+                        id="customFromInput"
+                        type="time"
+                        required
+                        value={customFrom}
+                        onChange={(K) => setCustomFrom(K.target.value)}
+                        className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="customToInput"
+                        className="block text-[11px] font-bold text-slate-600 mb-1"
+                      >
+                        To *
+                      </label>
+                      <input
+                        id="customToInput"
+                        type="time"
+                        required
+                        min={customFrom || undefined}
+                        value={customTo}
+                        onChange={(K) => setCustomTo(K.target.value)}
+                        className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                      />
+                    </div>
+                  </div>
+                )}
+              </fieldset>
+            </Section>
+            <Section
+              step={2}
+              icon="fa-indian-rupee-sign"
+              title="Your expected price"
+            >
+              <label
+                htmlFor="expectedPriceInput"
+                className="block text-xs font-semibold text-slate-600 mb-1.5"
+              >
+                How much do you expect? <span className="text-red-500">*</span>
+              </label>
+              <div className="flex w-full sm:w-72 rounded-xl border border-slate-300 bg-white focus-within:ring-2 focus-within:ring-brand-500 focus-within:border-brand-500 overflow-hidden transition">
+                <span className="px-3.5 flex items-center bg-slate-50 border-r border-slate-300 text-sm font-semibold text-slate-600">
+                  ₹
+                </span>
+                <input
+                  id="expectedPriceInput"
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  step="1"
+                  required
+                  value={expectedPrice}
+                  onChange={(K) => setExpectedPrice(K.target.value)}
+                  placeholder="Enter the price you expect"
+                  className="flex-1 min-w-0 px-3.5 py-2.5 text-sm focus:outline-none"
+                />
+              </div>
+              <p className="text-[11px] text-slate-400 mt-1.5">
+                {expectedPrice
+                  ? `You expect ${formatPrice(Number(expectedPrice))}`
+                  : "This helps our team prepare a fair final offer."}
+                {estimate > 0 && ` • Our estimate: ${formatPrice(estimate)}`}
+              </p>
+            </Section>
             {saveError && (
-              <p role="alert" className="text-xs font-semibold text-red-700">
+              <p
+                role="alert"
+                className="flex items-center gap-2 text-xs font-semibold text-red-700 bg-red-50 border border-red-100 rounded-xl px-3 py-2.5"
+              >
+                <i className="fa-solid fa-circle-exclamation" />
                 {saveError}
               </p>
             )}
+            <div className="pt-1 space-y-3">
+              <button
+                type="submit"
+                disabled={saving}
+                className="w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-70 disabled:cursor-wait text-white font-bold text-sm py-3.5 rounded-xl shadow-lg shadow-brand-500/20 transition flex items-center justify-center gap-2"
+              >
+                {saving ? (
+                  <>
+                    <i className="fa-solid fa-spinner fa-spin" />
+                    {signingIn ? "Signing in…" : "Confirming…"}
+                  </>
+                ) : (
+                  <>
+                    Confirm Pickup
+                    <i className="fa-solid fa-arrow-right text-xs" />
+                  </>
+                )}
+              </button>
+              {!user && (
+                <p className="text-[11px] text-slate-500 text-center">
+                  <i className="fa-brands fa-google mr-1" />
+                  You'll be asked to sign in with Google to confirm your pickup.
+                </p>
+              )}
+            </div>
+            </>}
           </form>
         )}
       </main>

@@ -1,7 +1,8 @@
+import { modelImage } from "../../data/sellModels";
 import { useEffect, useState } from "react";
 import { fieldClass } from "./FieldLabel";
 
-export function ModelPicker({ models, selected, onSelect, onCustom }) {
+export function ModelPicker({ category, brand, models, selected, onSelect, onCustom }) {
   const [a, setA] = useState(selected?.name || "");
   const [i, setI] = useState(false);
   const [P, setP] = useState(0);
@@ -51,7 +52,7 @@ export function ModelPicker({ models, selected, onSelect, onCustom }) {
         aria-autocomplete="list"
         autoComplete="off"
         value={a}
-        placeholder="Type your model, e.g. iPhone 15 Pro"
+        placeholder="Search by model name"
         onChange={(H) => {
           setA(H.target.value);
           setP(0);
@@ -83,7 +84,8 @@ export function ModelPicker({ models, selected, onSelect, onCustom }) {
               onMouseEnter={() => setP(R)}
               className={`px-4 py-2.5 text-sm font-semibold cursor-pointer flex items-center justify-between ${R === P ? "bg-brand-50 text-brand-700" : "text-slate-700"}`}
             >
-              <span>{m.name}</span>
+              <img src={modelImage(category, m.name, brand)} loading="lazy" alt="" />
+              <span className="flex-1">{m.name}</span>
               {selected?.name === m.name && (
                 <i className="fa-solid fa-check text-xs text-brand-600" />
               )}

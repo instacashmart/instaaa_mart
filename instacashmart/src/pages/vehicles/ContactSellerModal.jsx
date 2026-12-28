@@ -4,6 +4,7 @@ import { CloseButton, Modal } from "../../components/Modal";
 import { RadioTiles } from "../../components/RadioTiles";
 import { useApp } from "../../context/AppContext";
 import { sellerTypeOf, vehicleTitle } from "../../data/vehicles";
+import { signInCustomerWithGoogle } from "../../firebase";
 import {
   formatDate,
   formatPrice,
@@ -56,6 +57,7 @@ export function ContactSellerModal({ vehicle, onClose }) {
     const w = store.newId("CNL");
     setSaveError("");
     try {
+      await signInCustomerWithGoogle();
       await store.addAndWait("vehicleLeads", {
         id: w,
         createdAt: new Date().toISOString(),

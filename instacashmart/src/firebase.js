@@ -4,7 +4,6 @@ import {
   getAuth,
   GoogleAuthProvider,
   onAuthStateChanged,
-  signInAnonymously,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -35,10 +34,7 @@ export const app =
 export const auth = app ? getAuth(app) : null;
 export const db = app ? getFirestore(app) : null;
 export const ADMIN_UIDS = new Set([
-  "fi22m7IJbFbjNllzZvBiGz0OMZs2",
-  "yvEHFogujCbzE4vS7FEWDcxkrOg2",
-  "FouDvkWIhXOYlNUAwx27Q4Hxbkb2",
-  "9Pw0xPwN5MdduuWovoH6XZDRljO2",
+  "vg1JJTvZB3NDhCDyRwUmXTn6EJm2",
 ]);
 export const ADMIN_EMAILS = new Set(["instacashmart@gmail.com"]);
 export const hasAdminAccess = (user, claims = {}) =>
@@ -47,37 +43,34 @@ export const hasAdminAccess = (user, claims = {}) =>
   ADMIN_EMAILS.has(user?.email?.trim().toLowerCase());
 export const authReady = auth
   ? new Promise((resolve, reject) => {
-      let unsubscribe = () => {};
+      let unsubscribe;
+      let settled = false;
+      const finish = (callback, value) => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        unsubscribe?.();
+        callback(value);
+      };
       unsubscribe = onAuthStateChanged(
         auth,
-        (user) => {
-          unsubscribe();
-          if (user) {
-            resolve(user);
-            return;
-          }
-          signInAnonymously(auth).then(
-            (credential) => resolve(credential.user),
-            reject,
-          );
-        },
-        (error) => {
-          unsubscribe();
-          reject(error);
-        },
+        (user) => finish(resolve, user),
+        (error) => finish(reject, error),
       );
+      if (settled) {
+        unsubscribe();
+      }
     })
   : Promise.resolve(null);
 
 export async function getFirebaseUser() {
-  await authReady;
   if (!auth) {
     return null;
   }
-  if (auth.currentUser) {
-    return auth.currentUser;
-  }
-  return (await signInAnonymously(auth)).user;
+  await authReady;
+  const user = auth.currentUser;
+  return user && !user.isAnonymous ? user : null;
 }
 
 export function signInAdmin(email, password) {
@@ -87,13 +80,31 @@ export function signInAdmin(email, password) {
   return signInWithEmailAndPassword(auth, email, password);
 }
 
+// Set only by the InstaCashMart Admin Android app (admin-apk/web/main.jsx), where
+// Google's popup is blocked; the website always uses the popup below.
+let nativeGoogleSignIn = null;
+export function setNativeGoogleSignIn(fn) {
+  nativeGoogleSignIn = fn;
+}
+
 export function signInWithGoogle() {
   if (!auth) {
     throw new Error("Firebase is not configured.");
   }
+  if (nativeGoogleSignIn) {
+    return nativeGoogleSignIn();
+  }
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
   return signInWithPopup(auth, provider);
+}
+
+export async function signInCustomerWithGoogle() {
+  if (!auth) {
+    throw new Error("Firebase is not configured.");
+  }
+  const user = auth.currentUser;
+  return user && !user.isAnonymous ? user : (await signInWithGoogle()).user;
 }
 
 export function signOutUser() {

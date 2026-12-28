@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
-import { SHOP_CATEGORIES } from "../data/accessories";
 
 export const isVehiclePath = (A) => /^\/(bikes-cars|bikes|cars)(\/|$)/.test(A);
 
@@ -21,11 +20,6 @@ const SWIPE_TABS = [
     label: "Bikes & Cars",
     to: "/bikes-cars",
   },
-  ...SHOP_CATEGORIES.map((A) => ({
-    key: A.key,
-    label: A.label,
-    to: `/accessories?cat=${encodeURIComponent(A.key)}`,
-  })),
 ];
 
 function swipeTabIndex(pathname, search) {
@@ -37,14 +31,6 @@ function swipeTabIndex(pathname, search) {
   }
   if (isVehiclePath(pathname)) {
     return 2;
-  }
-  if (pathname === "/accessories") {
-    const t = new URLSearchParams(search).get("cat");
-    const r = SWIPE_TABS.findIndex((a) => a.key === t);
-    if (r > 0) {
-      return r;
-    }
-    return 0;
   }
   return -1;
 }

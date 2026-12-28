@@ -78,9 +78,6 @@ export function BrandPage() {
               <p className="text-sm text-slate-500 mt-1">{e.tagline}</p>
               <div className="flex flex-wrap gap-2 mt-4">
                 <span className="px-3 py-1.5 rounded-full bg-slate-100 text-xs font-bold text-slate-700">
-                  {r.length} models
-                </span>
-                <span className="px-3 py-1.5 rounded-full bg-slate-100 text-xs font-bold text-slate-700">
                   {t.length} device {t.length === 1 ? "type" : "types"}
                 </span>
               </div>
@@ -123,7 +120,7 @@ export function BrandPage() {
                   {i.models.length}
                 </span>
               </h2>
-              <div className="reveal-group grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
+              <div className="brand-products reveal-group grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 mt-4">
                 {i.models.map((P) => (
                   <div
                     key={P.name}
@@ -138,7 +135,7 @@ export function BrandPage() {
                       />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-bold text-slate-900 truncate">
+                      <p className="text-base font-bold text-slate-900 break-words">
                         {P.name}
                       </p>
                     </div>

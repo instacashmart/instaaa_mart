@@ -93,7 +93,7 @@ export function VehicleModelPage({ type }) {
               src={m.image || e.image}
               alt={`${n.name} ${m.name}`}
               className={
-                m.image ? "w-full h-full object-cover" : "w-3/4 h-3/4 object-contain"
+                "w-full h-full object-contain p-2"
               }
             />
           </div>

@@ -1,3 +1,6 @@
+import reviewVikram from "../assets/models/oneplus-9.png";
+import reviewPooja from "../assets/models/dell-inspiron-15-core-i5.jpg";
+import reviewArjun from "../assets/models/apple-iphone-13-pro-max.png";
 import phoneImg from "../assets/categories/phone.webp";
 import laptopImg from "../assets/categories/laptop.webp";
 import tabletImg from "../assets/categories/tablet.webp";
@@ -12,60 +15,58 @@ import dataSecurityImg from "../assets/why-us/data-security.jpg";
 import noObligationImg from "../assets/why-us/no-obligation.jpg";
 import eWasteImg from "../assets/why-us/e-waste.jpg";
 
+// The only locations we serve. Visitors must be within radiusKm to enter.
 export const CITIES = [
   {
-    name: "Bengaluru",
-    icon: "fa-building",
-  },
-  {
-    name: "Mumbai",
-    icon: "fa-city",
-  },
-  {
-    name: "Delhi NCR",
-    icon: "fa-landmark",
-  },
-  {
-    name: "Hyderabad",
-    icon: "fa-archway",
-  },
-  {
     name: "Chennai",
-    icon: "fa-bridge",
+    icon: "fa-city",
+    lat: 13.0827,
+    lng: 80.2707,
+    radiusKm: 40,
   },
   {
-    name: "Pune",
-    icon: "fa-tree",
+    name: "Pondicherry",
+    icon: "fa-umbrella-beach",
+    lat: 11.9416,
+    lng: 79.8083,
+    radiusKm: 20,
   },
   {
-    name: "Kolkata",
-    icon: "fa-monument",
-  },
-  {
-    name: "Ahmedabad",
-    icon: "fa-store",
-  },
-  {
-    name: "Jaipur",
-    icon: "fa-chess-rook",
-  },
-  {
-    name: "Chandigarh",
-    icon: "fa-compass",
-  },
-  {
-    name: "Kochi",
+    name: "Cuddalore",
     icon: "fa-ship",
+    lat: 11.748,
+    lng: 79.7714,
+    radiusKm: 20,
   },
   {
-    name: "Lucknow",
-    icon: "fa-crown",
+    name: "Villupuram",
+    icon: "fa-train",
+    lat: 11.9401,
+    lng: 79.4861,
+    radiusKm: 20,
+  },
+  {
+    name: "Tindivanam",
+    icon: "fa-road",
+    lat: 12.234,
+    lng: 79.6553,
+    radiusKm: 20,
+  },
+  {
+    name: "Tiruvarur",
+    icon: "fa-place-of-worship",
+    lat: 10.7726,
+    lng: 79.6368,
+    radiusKm: 20,
+  },
+  {
+    name: "Kumbakonam",
+    icon: "fa-gopuram",
+    lat: 10.9617,
+    lng: 79.3881,
+    radiusKm: 20,
   },
 ];
-
-export const SUPPORT_PHONE = "1800-267-4488";
-
-export const SUPPORT_PHONE_HREF = "tel:18002674488";
 
 export const FAQS = [
   {
@@ -74,7 +75,7 @@ export const FAQS = [
   },
   {
     q: "Do I have to pay any fee for doorstep pickup?",
-    a: "No, never! Doorstep pickup and evaluation is 100% free across all 120+ supported cities in India. There are absolutely no hidden deductions or convenience charges.",
+    a: "No, never! Doorstep pickup and evaluation is 100% free in Chennai, Pondicherry, Cuddalore, Villupuram, Tindivanam, Tiruvarur and Kumbakonam. There are absolutely no hidden deductions or convenience charges.",
   },
   {
     q: "When and how do I receive my payment?",
@@ -322,7 +323,9 @@ export const TESTIMONIALS = [
     initials: "AR",
     avatarClass: "bg-brand-100 text-brand-700",
     name: "Arjun Raghavan",
-    meta: "Bengaluru • Sold iPhone 13 Pro",
+    product: "iPhone 13 Pro Max",
+    photo: reviewArjun,
+    meta: "Bengaluru • Sold iPhone 13 Pro Max",
     amount: "₹42,500",
     text: '"Sold my iPhone 13 Pro Max. Within 3 hours of placing the order, the agent Rohit arrived at my Indiranagar flat, verified the phone, and transferred ₹42,500 via UPI right into my account. Unbelievably smooth!"',
   },
@@ -330,6 +333,8 @@ export const TESTIMONIALS = [
     initials: "PS",
     avatarClass: "bg-slate-100 text-slate-900",
     name: "Pooja Sharma",
+    product: "Dell Inspiron 15",
+    photo: reviewPooja,
     meta: "Gurugram • Sold Dell Inspiron",
     amount: "₹31,200",
     text: '"Local shops were offering me barely ₹22k for my Dell Inspiron 15 with a weak battery. InstaCashMart gave me ₹31,200 and picked it up directly from my office in Cyber City without charging a single rupee."',
@@ -338,6 +343,8 @@ export const TESTIMONIALS = [
     initials: "VK",
     avatarClass: "bg-slate-100 text-slate-900",
     name: "Vikram Kulkarni",
+    product: "OnePlus 9",
+    photo: reviewVikram,
     meta: "Pune • Sold OnePlus 9",
     amount: "₹19,800",
     text: '"I was paranoid about private data on my old OnePlus 9. The executive showed me their automated diagnostic wipe certificate software and deleted everything before leaving. Total peace of mind!"',

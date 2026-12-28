@@ -6,6 +6,9 @@ import earbudsImg from "../assets/categories/earbuds.webp";
 import consoleImg from "../assets/categories/console.webp";
 import cameraImg from "../assets/categories/camera.webp";
 import { PHONE_LINEUP } from "./phoneLineup";
+import { PHONE_PRICES } from "./phonePrices";
+import { MISSING_PHONE_MODELS } from "./phoneMissing";
+import { ADDED_PHONE_VARIANTS } from "./phoneVariantsAdded";
 
 export const SELL_CATALOG = {
   phone: {
@@ -29,6 +32,8 @@ export const SELL_CATALOG = {
       "Asus",
       "Sony",
       "LG",
+      "Lenovo",
+      "Ai+",
       "Google",
       "Huawei",
     ],
@@ -1928,18 +1933,22 @@ export const SELL_CATALOG = {
           base: 11000,
         },
       ],
+      // 32 GB is added in front of the usual storage choices for these LG phones.
       LG: [
         {
           name: "LG Wing 5G",
           base: 9000,
+          extraStorage: ["32 GB"],
         },
         {
           name: "LG Velvet",
           base: 6500,
+          extraStorage: ["32 GB"],
         },
         {
           name: "LG G8X ThinQ",
           base: 4500,
+          extraStorage: ["32 GB"],
         },
       ],
       Google: [
@@ -6135,6 +6144,98 @@ export const SELL_CATALOG = {
 // The phone lineup (series + models) for the brands in the catalogue HTML replaces the hand-written lists.
 Object.assign(SELL_CATALOG.phone.models, PHONE_LINEUP.models);
 
+// Cashify prices (phonePrices.js): each listed phone gets that base price and its RAM/storage variant prices.
+for (const [brand, list] of Object.entries(SELL_CATALOG.phone.models)) {
+  for (const m of list) {
+    const p = PHONE_PRICES[brand]?.[m.name];
+    if (p) {
+      m.base = p.base;
+      m.cashify = true;
+      if (p.variants) {
+        m.variants = p.variants.map(([ram, storage, price]) => ({
+          ram,
+          storage,
+          price,
+        }));
+      }
+      if (p.extraStorage) {
+        m.extraStorage = p.extraStorage;
+      }
+    }
+  }
+}
+
+// Models from the missing-models price list (phoneMissing.js): each goes after the
+// last model of its series (or at the end of its brand), with its variant prices.
+for (const [brand, list] of Object.entries(MISSING_PHONE_MODELS)) {
+  const models = (SELL_CATALOG.phone.models[brand] ||= []);
+  for (const { name, series, base, variants } of list) {
+    if (models.some((m) => m.name.toLowerCase() === name.toLowerCase())) {
+      continue;
+    }
+    const m = {
+      name,
+      base,
+      cashify: true,
+      variants: variants.map(([ram, storage, price]) => ({ ram, storage, price })),
+      ...(series && { series }),
+    };
+    const at = series ? models.findLastIndex((x) => x.series === series) : -1;
+    if (at >= 0) {
+      models.splice(at + 1, 0, m);
+    } else {
+      models.push(m);
+    }
+  }
+}
+
+// RAM/storage versions added from the full variant price list (phoneVariantsAdded.js).
+// Versions are sorted by storage, then RAM; the "up to" price is the highest version.
+const sizeGB = (label) => {
+  const n = parseFloat(label) || 0;
+  return /TB/i.test(label) ? n * 1024 : n;
+};
+{
+  const byName = new Map();
+  for (const list of Object.values(SELL_CATALOG.phone.models)) {
+    for (const m of list) {
+      byName.set(m.name.toLowerCase(), m);
+    }
+  }
+  for (const [name, added] of Object.entries(ADDED_PHONE_VARIANTS)) {
+    const m = byName.get(name.toLowerCase());
+    if (!m) {
+      continue;
+    }
+    const variants = [...(m.variants || [])];
+    for (const [ram, storage, price] of added) {
+      if (!variants.some((v) => v.ram === ram && v.storage === storage)) {
+        variants.push({ ram, storage, price });
+      }
+    }
+    variants.sort(
+      (a, b) =>
+        sizeGB(a.storage) - sizeGB(b.storage) || sizeGB(a.ram) - sizeGB(b.ram),
+    );
+    m.variants = variants;
+    m.base = Math.max(...variants.map((v) => v.price));
+    m.cashify = true;
+  }
+}
+
+// The listed price of a phone's RAM/storage variant ("8 GB", "256 GB"): the exact
+// pair, else the same storage. Null when there is none. Cashify variants win over an admin price.
+export function variantPrice(model, ram, storage) {
+  const v = model?.variants;
+  if (!v?.length) {
+    return null;
+  }
+  const hit =
+    v.find((x) => x.ram === ram && x.storage === storage) ||
+    v.find((x) => x.storage === storage);
+  return hit ? hit.price : null;
+}
+
 export const SELL_CATEGORIES = [
   {
     key: "phone",
@@ -6269,21 +6370,21 @@ export const VARIANT_OPTIONS = {
 export const CONDITIONS = [
   {
     value: "flawless",
-    title: "Flawless ✨",
+    title: "Flawless",
     hint: "Like new, zero scratches",
     label: "Flawless condition",
     multiplier: 1,
   },
   {
     value: "good",
-    title: "Good 👍",
+    title: "Good",
     hint: "Minor normal signs of use",
     label: "Good condition",
     multiplier: 0.88,
   },
   {
     value: "average",
-    title: "Average ⚡",
+    title: "Average",
     hint: "Dent or scuffs on body",
     label: "Average condition",
     multiplier: 0.72,
@@ -6298,12 +6399,12 @@ export const ACCESSORY_BONUSES = [
   },
   {
     key: "charger",
-    label: "OEM Charger",
+    label: "Original charger",
     bonus: 600,
   },
   {
     key: "bill",
-    label: "Valid Bill",
+    label: "Purchase bill",
     bonus: 500,
   },
 ];
@@ -6311,8 +6412,27 @@ export const ACCESSORY_BONUSES = [
 export const QUOTE_BONUS = 1000;
 
 // Variant price factor for the chosen storage/RAM option indexes (null when not applicable).
-export function variantFactor(category, storage, ram) {
+// The storage/RAM choices for a model: its category's lists, with any extra storage
+// sizes the model has (phonePrices.js "extraStorage", e.g. Redmi 9A's 32 GB) in front.
+// The default stays the same size, so prices work out as before.
+export function variantOptions(category, model) {
   const U = VARIANT_OPTIONS[category] || {};
+  const extra = model?.extraStorage;
+  if (!extra?.length || !U.storage) {
+    return U;
+  }
+  return {
+    ...U,
+    storage: {
+      ...U.storage,
+      opts: [...extra, ...U.storage.opts],
+      def: U.storage.def + extra.length,
+    },
+  };
+}
+
+export function variantFactor(category, storage, ram, model) {
+  const U = variantOptions(category, model);
   let d = 1;
   if (U.storage) {
     d *= 1 + (storage - U.storage.def) * U.storage.step;
@@ -6355,14 +6475,16 @@ export function findModel(A, quickModel, t) {
 export function searchModels(A) {
   const e = A.toLowerCase().trim();
   const t = [];
-  for (const r of Object.values(SELL_CATALOG)) {
+  for (const [category, r] of Object.entries(SELL_CATALOG)) {
     for (const [a, n] of Object.entries(r.models)) {
       for (const i of n) {
         if (i.name.toLowerCase().includes(e)) {
           t.push({
+            category,
             brand: a,
             name: i.name,
-            price: i.base + QUOTE_BONUS,
+            // Cashify prices already include the ₹1,000 bonus.
+            price: i.cashify && !i.adminId ? i.base : i.base + QUOTE_BONUS,
           });
         }
       }

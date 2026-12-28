@@ -1,0 +1,179 @@
+#gadgets {margin:clamp(24px,3.5vw,54px) auto}
+.customer #gadgets .section-row {margin:0 0 20px}
+.customer #gadgets #category-heading {font-weight:800;line-height:1.16;letter-spacing:-.05em}
+.customer #gadgets .section-row a {font-weight:750;color:#065840;padding:0;background:none;min-height:44px}
+.customer .device-menu #gadgets {margin:22px auto}
+.category-switch {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.category-switch button {
+  min-height:46px;padding:0 11px;flex:1;border-radius:30px;font-weight:700;font-size:15px;
+  background:white;border:1px solid #dbe2de;color:#314940;letter-spacing:-.02em
+}
+.category-switch button[aria-pressed=true] {background:#073f34;border-color:#073f34;color:white;box-shadow:0 3px 9px #02342b22}
+.category-switch button[aria-pressed=true]::before {content:"";display:inline-block;width:7px;height:7px;background:#c6fc84;border-radius:50%;margin:0 7px 2px 0}
+.category-switch button:active {transform:scale(.95)}
+.device-view {
+  --hue:#d9f5e8;--halo:#b6eacd;
+  display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,4vw,62px);
+  padding:12px clamp(20px,3vw,42px) 12px 12px;border-radius:38px;
+  border:1px solid #e1e9e6;box-shadow:0 12px 42px #15333008;
+}
+.device-view[data-item=laptop],.device-view[data-item=console] {--hue:#ebe4ff;--halo:#d5c6ff}
+.device-view[data-item=tablet],.device-view[data-item=camera] {--hue:#ffebdf;--halo:#ffd0b6}
+.device-view[data-item=smartwatch],.device-view[data-item=car] {--hue:#e4f1ff;--halo:#b6d9ff}
+.device-view[data-item=earbuds] {--hue:#fff3cf;--halo:#ffe18f}
+.device-view[data-item=bike] {--hue:#d8f5f8;--halo:#ace7ee}
+.device-focus {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#ffffff80,transparent 70%),var(--hue);border-radius:28px;
+  padding:22px;transition:background-color .42s;text-align:center
+}
+.device-portrait {isolation:isolate;position:relative;display:grid;place-items:center;height:clamp(180px,17vw,244px);width:100%}
+.device-portrait:before,.device-portrait:after {content:"";position:absolute;z-index:-1;height:98%;aspect-ratio:1;border-radius:50%;background:linear-gradient(140deg,var(--halo),#ffffffb0)}
+.device-portrait:after {height:90%;background:none;border:1.5px solid #ffffffbc;transform:scaleX(1.53) scaleY(.64) rotate(-27deg)}
+.device-portrait img {position:absolute;width:100%;height:97%;object-fit:contain;filter:drop-shadow(0 11px 8px #12322727)}
+.device-summary {margin-top:12px}
+.device-summary h3 {font-size:clamp(28px,2.6vw,38px);font-weight:800;letter-spacing:-.055em;line-height:1.12}
+.device-summary p {color:#3f554e;margin:7px 0 17px;font-size:15px;font-weight:600}
+.device-summary p span+span::before {content:"· ";}
+.device-summary a {display:inline-flex;align-items:center;justify-content:center;gap:22px;background:#053d34;border-radius:32px;color:white;padding:0 25px;min-height:50px;font-weight:700}
+.device-summary svg {color:#cdff91;transition:transform .3s}
+.model-examples {min-width:0;align-self:center;padding:15px 0}
+.model-examples h3 {font-size:24px;letter-spacing:-.045em;font-weight:800;margin:0 0 10px}
+.model-examples a {display:flex;align-items:center;gap:13px;padding:14px 0;border-bottom:1px solid #e3e8e5;font-weight:700;font-size:15px}
+.model-examples img {width:54px;height:58px;object-fit:contain;transition:transform .3s}
+.model-examples strong {margin-left:auto;white-space:nowrap;color:#006545;font-size:18px;letter-spacing:-.04em;font-weight:800;text-align:right}
+.model-examples small {display:block;font-size:12px;color:#53695e;font-weight:550;letter-spacing:0}
+.model-examples span {flex:1;min-width:0;overflow-wrap:anywhere}
+.model-examples svg {flex:none;color:#45655c}
+.model-examples p {font-size:14px;color:#52625b;margin:16px 0 0}
+@media(hover:hover) {
+  .model-examples a:hover {color:#006545}
+  .model-examples a:hover img {transform:scale(1.1)}
+  .category-switch button:hover {border-color:#014132}
+  .device-summary a:hover svg {transform:translateX(5px)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .device-portrait img {animation:product-arrive .46s cubic-bezier(.2,.86,.24,1) both}
+}
+@keyframes product-arrive {from {opacity:.25;transform:translateY(8px) rotate(-5deg) scale(.91)}}
+@media(max-width:930px) {
+  .category-switch {display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .category-switch button {padding:0 3px;font-size:14px;min-height:44px}
+  .device-view {grid-template-columns:1fr 1fr;gap:18px;padding:9px 17px 9px 9px}
+  .model-examples a {gap:6px;font-size:14px}
+  .model-examples img {width:42px}
+  .model-examples strong {font-size:16px}
+}
+@media(max-width:730px) {
+  .customer #gadgets .section-row {margin:0 0 10px}
+  .customer #gadgets #category-heading {font-size:clamp(17px,5.4vw,29px)}
+  .customer #gadgets .section-row a {font-size:12px;gap:4px}
+  .customer .storefront #gadgets {margin:14px auto 36px;max-width:530px}
+  .category-switch {margin:0 0 14px}
+  .device-view {display:block;padding:0;box-shadow:none;border:0}
+  .device-focus {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:9px 0;padding:14px 14px 16px}
+  .device-portrait {grid-column:2;grid-row:1;height:clamp(136px,39vw,190px)}
+  .device-portrait:after {transform:scaleX(1.1) scaleY(.63) rotate(-32deg)}
+  .device-summary {display:contents}
+  .device-summary h3,.device-summary p {grid-column:1;grid-row:1;text-align:left;padding-left:6px}
+  .device-summary h3 {font-size:clamp(19px,5.6vw,30px);align-self:center;margin:0 0 60px}
+  .device-summary p {line-height:1.5;font-size:clamp(14px,3.7vw,17px);margin:24px 0 0}
+  .device-summary p span {display:block}
+  .device-summary p span+span::before {content:none}
+  .device-summary a {grid-column:1/-1;min-height:46px;font-size:15px;gap:14px}
+  .model-examples {padding:22px 4px 0}
+  .model-examples h3 {font-size:21px;margin:0}
+  .model-examples a {gap:10px;padding:10px 0}
+  .model-examples p {font-size:13px}
+}
+@media(max-width:374px) {
+  .category-switch button {font-size:12px}
+  .category-switch button[aria-pressed=true]::before {margin:0 4px 1px 0;width:6px;height:6px}
+  .device-portrait {height:123px}
+  .device-focus {padding-inline:10px}
+  .device-summary h3,.device-summary p {padding-left:2px}
+  .customer #gadgets .section-row a {font-size:11px}
+}
+@media(max-width:500px) {
+  .storefront .cash-copy p {max-width:none;margin:15px 0 17px}
+  .storefront .cash-stage {padding-top:20px}
+  .storefront .cash-photo img {mask-image:linear-gradient(black 67%,transparent 95%)}
+}
+
+/* Homepage shortcuts lead directly to brand selection. */
+.customer .storefront #gadgets {max-width:none;margin:clamp(24px,3.3vw,50px) auto 0}
+.storefront #gadgets .section-row a svg {
+  background:#e7f5ef;border-radius:50%;width:30px;height:30px;padding:7px
+}
+.showcase {
+  display:grid;grid-template-columns:repeat(24,minmax(0,1fr));
+  grid-auto-rows:clamp(112px,10.7vw,150px);gap:clamp(10px,1vw,15px)
+}
+.showcase a {
+  grid-column:span 3;position:relative;isolation:isolate;overflow:hidden;
+  display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;
+  gap:7px;padding:12px 6px 14px;border-radius:23px;color:#14212c;
+  background:linear-gradient(135deg,#ffffff52,transparent 70%),var(--tile);
+  box-shadow:inset 0 0 0 1px #15233205;
+  font-size:clamp(14px,1.16vw,17px);font-weight:780;letter-spacing:-.035em;line-height:1.18;
+}
+.showcase a:nth-child(n+3):nth-child(-n+5) {grid-column:span 4}
+.showcase [data-item=tablet] {--tile:#ffe6d9}
+.showcase [data-item=smartwatch] {--tile:#dcefff}
+.showcase [data-item=earbuds] {--tile:#ffefc6}
+.showcase [data-item=console] {--tile:#e7e6ff}
+.showcase [data-item=camera] {--tile:#f4e6dd}
+.showcase [data-item=bike] {--tile:#daf3eb}
+.showcase [data-item=car] {--tile:#e6edf9}
+.showcase img {
+  width:100%;height:0;flex:1;min-height:0;object-fit:contain;
+  filter:drop-shadow(0 5px 4px #11263220);transition:transform .4s var(--motion)
+}
+.showcase .feature-category {
+  grid-column:span 6;grid-row:span 2;flex-direction:row;justify-content:space-between;
+  align-items:flex-start;padding:clamp(14px,1.45vw,22px);border-radius:28px;
+  background:#c7ebd6;color:#10392d;font-size:clamp(22px,2.1vw,30px);letter-spacing:-.05em
+}
+/* Both featured photos share one source, with the seam just outside each crop. */
+.feature-category:before {
+  content:"";position:absolute;inset:0;z-index:-1;transform-origin:50% 72%;
+  background:url("../../assets/showcase.webp") left bottom / 200.5% 100% no-repeat;
+  transition:transform .55s var(--motion)
+}
+.showcase [data-item=laptop] {background:#e1cafa;color:#271d3c}
+.feature-category[data-item=laptop]:before {background-position:right bottom}
+.feature-category svg {
+  flex:none;background:#ffffffde;border-radius:50%;width:clamp(30px,3vw,42px);height:auto;
+  padding:8px;box-shadow:0 2px 6px #15142b08;transition:transform .38s var(--motion),background .24s
+}
+@media (hover:hover) {
+  .showcase a:hover {transform:translateY(-3px);box-shadow:0 10px 20px #183b2b13}
+  .showcase a:hover img {transform:scale(1.06) rotate(-3deg)}
+  .feature-category:hover:before {transform:scale(1.045)}
+  .feature-category:hover svg {transform:rotate(45deg);background:white}
+}
+.customer .showcase a:active {transform:scale(.96);transition-duration:.09s}
+@media(max-width:940px) {
+  .showcase {grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:auto;gap:clamp(9px,2.6vw,16px)}
+  .showcase .feature-category {
+    grid-column:span 3;grid-row:auto;aspect-ratio:1.06;padding:clamp(12px,3.5vw,22px);
+    border-radius:clamp(19px,5.3vw,30px);font-size:clamp(19px,5.25vw,32px)
+  }
+  .feature-category svg {width:clamp(27px,7.6vw,40px);padding:7px}
+  .showcase a {border-radius:19px;font-size:clamp(13px,3.45vw,18px)}
+  .showcase a:nth-child(n+3):nth-child(-n+5) {grid-column:span 2;height:clamp(100px,29vw,164px)}
+  .showcase a:nth-child(n+6) {
+    grid-column:span 3;flex-direction:row;gap:5px;height:clamp(74px,21vw,136px);
+    padding:9px 9px 9px 14px;font-size:clamp(14px,3.74vw,21px)
+  }
+  .showcase a:nth-child(n+6) img {width:0;height:100%;min-width:0}
+}
+@media(max-width:730px) {
+  .customer .storefront #gadgets {margin:18px auto 0}
+  .customer .storefront #gadgets #category-heading {font-size:clamp(17px,5.2vw,28px)}
+  .storefront #gadgets .section-row a svg {width:25px;height:25px;padding:6px}
+}
+@media(max-width:370px) {
+  .showcase a {font-size:12px}
+  .showcase a:nth-child(n+6) {font-size:13px;padding-inline:10px 6px}
+}

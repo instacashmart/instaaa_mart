@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ProductReview } from "./ProductReviewList";
 import { RATING_LABELS, productKey } from "./productReviews";
+import { signInCustomerWithGoogle } from "../../firebase";
 import { store, useStoreList } from "../../lib/store";
 
 export function ReviewForm({ product, orderId, defaultName = "" }) {
@@ -30,6 +31,7 @@ export function ReviewForm({ product, orderId, defaultName = "" }) {
       return;
     }
     try {
+      await signInCustomerWithGoogle();
       await store.addAndWait("reviews", {
         id: store.newId("RV"),
         createdAt: new Date().toISOString(),

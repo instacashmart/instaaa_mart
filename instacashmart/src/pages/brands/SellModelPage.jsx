@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { BackToHome } from "../../components/BackToHome";
 import { BrandLogo } from "../../components/BrandLogo";
 import { Breadcrumbs } from "../../components/Breadcrumbs";
@@ -15,9 +19,14 @@ import {
   seriesModels,
   seriesSlug,
 } from "../../data/sellBrands";
-import { VARIANT_OPTIONS } from "../../data/sellCatalog";
+import {
+  variantOptions,
+  quotePrice,
+  variantFactor,
+} from "../../data/sellCatalog";
+import { formatPrice } from "../../lib/format";
 import { modelImage, useAdminModels } from "../../data/sellModels";
-import { HOW_IT_WORKS_STEPS } from "../../data/site";
+import { SellingSteps } from "../../components/SellingSteps";
 
 // A catalog model by slug, or the model the user typed under "Others" (matched to the catalog when it exists).
 function findModelOrTyped(category, r, slug, typed) {
@@ -45,7 +54,8 @@ export function SellModelPage({ category }) {
   const [search] = useSearchParams();
   const r = resolveSellBrand(category, brand, search);
   const m = r && findModelOrTyped(category, r, model, search.get("model"));
-  const variants = VARIANT_OPTIONS[category] || {};
+  // This model's storage/RAM choices (some phones add sizes, e.g. Redmi 9A's 32 GB).
+  const variants = variantOptions(category, m) || {};
   // RAM first, then storage, like the variant names on phone boxes ("8 GB / 128 GB").
   const pickers = [
     ["ram", "RAM"],
@@ -54,23 +64,43 @@ export function SellModelPage({ category }) {
   const defaults = () =>
     Object.fromEntries(pickers.map(([key]) => [key, variants[key].def]));
   const [picked, setPicked] = useState(defaults);
+  // Phones with Cashify prices: their own RAM/storage variants, each with its base price.
+  const listed = m?.variants?.length ? m.variants : null;
+  const [variantIdx, setVariantIdx] = useState(0);
   useEffect(() => {
     if (m) {
       document.title = `Sell Old ${m.name} Online at Best Price | InstaCashMart`;
     }
     setPicked(defaults());
+    setVariantIdx(0);
   }, [m?.name, category]);
+  const variant = listed ? listed[variantIdx] || listed[0] : null;
+  // Base price for the popup, worked out like step 1 of the sell form: the chosen
+  // variant's Cashify price, the model's Cashify price, else the catalog base for the
+  // picked RAM/storage. 0 for a typed-in model with no price (goes straight on).
+  const shownPrice = !m?.base
+    ? 0
+    : variant
+      ? variant.price
+      : m.cashify && !m.adminId
+        ? m.base
+        : quotePrice(
+            m.base,
+            variantFactor(category, picked.storage, picked.ram, m),
+            1,
+            0,
+          );
   if (!m) {
     return (
       <main>
         <BackToHome />
-        <section className="max-w-7xl mx-3 sm:mx-4 xl:mx-auto mt-4 rounded-2xl border border-slate-200 bg-white p-10 text-center">
+        <section className="max-w-7xl mx-3 sm:mx-4 xl:mx-auto mt-4 rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] p-10 text-center">
           <p className="text-lg font-extrabold text-slate-900">
             Model not found
           </p>
           <Link
             to={r ? sellBrandPath(category, r) : e.path}
-            className="inline-block mt-5 px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold"
+            className="inline-block mt-5 px-5 py-2.5 rounded-full bg-slate-900 hover:bg-brand-600 text-white text-xs font-bold shadow-sm transition"
           >
             {r ? `All ${r.name} models` : `All ${e.noun} brands`}
           </Link>
@@ -83,9 +113,11 @@ export function SellModelPage({ category }) {
     ...(m.typed
       ? { brand: OTHER_BRAND, otherBrand: r.name, otherModel: m.typed }
       : { brand: r.key, model: m.name }),
-    ...Object.fromEntries(
-      pickers.map(([key]) => [key, variants[key].opts[picked[key]]]),
-    ),
+    ...(variant
+      ? { ram: variant.ram, storage: variant.storage }
+      : Object.fromEntries(
+          pickers.map(([key]) => [key, variants[key].opts[picked[key]]]),
+        )),
   })}`;
   const others = brandModels(category, r.key).filter((w) => w.name !== m.name);
   // The series this model belongs to, so the breadcrumb can lead back to its model list.
@@ -95,9 +127,13 @@ export function SellModelPage({ category }) {
     ),
   );
   return (
-    <main>
+    <main key={m.name}>
       <BackToHome />
-      <section className="reveal max-w-7xl mx-3 sm:mx-4 xl:mx-auto mt-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
+      <section className="reveal relative overflow-hidden max-w-7xl mx-3 sm:mx-4 xl:mx-auto mt-4 rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] p-5 sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-brand-200/30 blur-3xl"
+        />
         <Breadcrumbs
           items={
             r.series && category !== "phone"
@@ -123,34 +159,112 @@ export function SellModelPage({ category }) {
                 ]
           }
         />
-        <div className="grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-6 md:gap-10 mt-5">
-          <div className="rounded-2xl border border-slate-200 bg-white flex items-center justify-center p-6 h-64 sm:h-80">
+        <div className="relative grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-6 md:gap-10 mt-5">
+          <div
+            className="mp-rise mp-stage group relative overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-b from-slate-50 via-white to-brand-50/40 flex items-center justify-center p-6 sm:p-8 h-64 sm:h-80"
+            style={{ "--d": "0.05s" }}
+          >
+            <span className="mp-glow" aria-hidden="true" />
+            <span className="mp-ring" aria-hidden="true" />
+            <span
+              className="mp-spark"
+              style={{ "--x": "18%", "--y": "22%", "--t": "0s" }}
+              aria-hidden="true"
+            />
+            <span
+              className="mp-spark"
+              style={{ "--x": "80%", "--y": "30%", "--t": "0.8s" }}
+              aria-hidden="true"
+            />
+            <span
+              className="mp-spark"
+              style={{ "--x": "72%", "--y": "78%", "--t": "1.6s" }}
+              aria-hidden="true"
+            />
+            <span
+              className="mp-spark"
+              style={{ "--x": "24%", "--y": "70%", "--t": "2.2s" }}
+              aria-hidden="true"
+            />
             <img
               src={modelImage(category, m.name, r.key)}
               alt={m.name}
-              className="max-w-full max-h-full object-contain"
+              className="mp-float relative max-w-full max-h-full object-contain drop-shadow-xl transition duration-500 group-hover:scale-105"
             />
           </div>
           <div className="min-w-0">
-            <span className="inline-flex h-8 items-center">
+            <span
+              className="mp-rise inline-flex h-10 items-center rounded-xl bg-white border border-slate-100 shadow-xs px-3"
+              style={{ "--d": "0.15s" }}
+            >
               <BrandLogo brand={r} />
             </span>
-            <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-              Sell Old {m.name}
+            <h1
+              className="mp-rise mt-3 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900"
+              style={{ "--d": "0.25s" }}
+            >
+              {m.name}
             </h1>
             {seriesLabel && (
-              <p className="mt-1 text-xs sm:text-sm text-slate-500">
+              <p
+                className="mp-rise mt-2 inline-flex text-xs font-semibold text-brand-700 bg-brand-50 border border-brand-100 px-2.5 py-0.5 rounded-full"
+                style={{ "--d": "0.32s" }}
+              >
                 {seriesLabel.replace(/\s*\(.*\)$/, "")} series
               </p>
             )}
-            {pickers.length > 0 && (
-              <p className="mt-5 text-sm font-bold text-slate-900">
+            {listed && (
+              <div className="mp-rise mt-6" style={{ "--d": "0.38s" }}>
+                <p className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                  <span
+                    aria-hidden="true"
+                    className="w-1 h-4 rounded-full bg-brand-500"
+                  />
+                  Choose your variant
+                </p>
+                <p className="mt-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  RAM / Storage
+                </p>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {listed.map((v, idx) => {
+                    const on = v === variant;
+                    return (
+                      <button
+                        key={`${v.ram}/${v.storage}`}
+                        type="button"
+                        style={{ "--d": `${0.45 + idx * 0.05}s` }}
+                        onClick={() => setVariantIdx(idx)}
+                        aria-pressed={on}
+                        className={`mp-pop px-4 py-2 rounded-xl border text-sm text-left transition hover:-translate-y-0.5 ${on ? "mp-select border-brand-600 bg-brand-50/60 text-brand-800 ring-1 ring-brand-600" : "border-slate-200 bg-white text-slate-700 hover:border-brand-500"}`}
+                      >
+                        <span className={on ? "font-bold" : ""}>
+                          {[v.ram, v.storage].filter(Boolean).join(" / ")}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            {!listed && pickers.length > 0 && (
+              <p
+                className="mp-rise mt-6 flex items-center gap-2 text-sm font-bold text-slate-900"
+                style={{ "--d": "0.38s" }}
+              >
+                <span
+                  aria-hidden="true"
+                  className="w-1 h-4 rounded-full bg-brand-500"
+                />
                 Choose your variant
               </p>
             )}
-            {pickers.map(([key, label]) => (
-              <div key={key} className="mt-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            {!listed && pickers.map(([key, label], row) => (
+              <div
+                key={key}
+                className="mp-rise mt-3"
+                style={{ "--d": `${0.45 + row * 0.1}s` }}
+              >
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                   {label}
                 </p>
                 <div className="flex flex-wrap gap-2 mt-2">
@@ -158,9 +272,10 @@ export function SellModelPage({ category }) {
                     <button
                       key={o}
                       type="button"
+                      style={{ "--d": `${0.5 + row * 0.1 + idx * 0.05}s` }}
                       onClick={() => setPicked((p) => ({ ...p, [key]: idx }))}
                       aria-pressed={idx === picked[key]}
-                      className={`px-4 py-2 rounded-xl border text-sm transition ${idx === picked[key] ? "border-brand-600 bg-brand-50/40 font-bold text-slate-900" : "border-slate-200 text-slate-700 hover:border-slate-400"}`}
+                      className={`mp-pop px-4 py-2 rounded-xl border text-sm transition hover:-translate-y-0.5 ${idx === picked[key] ? "mp-select border-brand-600 bg-brand-50/60 font-bold text-brand-800 ring-1 ring-brand-600" : "border-slate-200 bg-white text-slate-700 hover:border-brand-500"}`}
                     >
                       {o}
                     </button>
@@ -168,87 +283,55 @@ export function SellModelPage({ category }) {
                 </div>
               </div>
             ))}
-            {pickers.length > 1 && (
-              <p className="mt-3 text-xs text-slate-500">
-                Selected:{" "}
-                <span className="font-bold text-slate-900">
-                  {pickers
-                    .map(([key]) => variants[key].opts[picked[key]])
-                    .join(" / ")}
-                </span>
-              </p>
-            )}
-            <p className="mt-4 text-sm text-slate-500">
-              Answer a few quick questions about its condition to get your exact
-              price.
-            </p>
+            <div className="base-quote" aria-live="polite">
+              {shownPrice > 0 && <div><span>Base price</span><strong>{formatPrice(shownPrice)}</strong></div>}
+              <p>{shownPrice > 0 ? "Your estimate depends on the condition and included accessories." : "We’ll confirm the price after checking your device."}</p>
+            </div>
             <Link
               to={quoteUrl}
-              className="mt-4 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition"
+              className="mp-rise mp-cta relative overflow-hidden mt-4 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-lg shadow-brand-500/25 hover:-translate-y-0.5 transition"
+              style={{ "--d": "0.8s" }}
             >
-              Get Exact Value <i className="fa-solid fa-arrow-right text-xs" />
+              Continue to details{" "}
+              <i className="mp-arrow fa-solid fa-arrow-right text-xs" />
             </Link>
           </div>
         </div>
       </section>
-      <section
-        className="reveal max-w-7xl mx-3 sm:mx-4 xl:mx-auto mt-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
-        aria-label="How it works"
-      >
-        <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
-          How selling works
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
-          {HOW_IT_WORKS_STEPS.map((s, idx) => (
-            <div
-              key={s.title}
-              className="flex gap-3 p-4 rounded-xl border border-slate-200"
-            >
-              <span
-                className={`w-10 h-10 shrink-0 rounded-xl flex items-center justify-center ${s.iconClass}`}
-              >
-                <i className={`fa-solid ${s.icon}`} />
-              </span>
-              <div>
-                <p className="text-sm font-bold text-slate-900">
-                  {idx + 1}. {s.title}
-                </p>
-                <p className="text-xs text-slate-500 mt-0.5 line-clamp-3">
-                  {s.text}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      <SellingSteps />
       {others.length > 0 && (
         <section
-          className="reveal max-w-7xl mx-3 sm:mx-4 xl:mx-auto mt-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
+          className="reveal max-w-7xl mx-3 sm:mx-4 xl:mx-auto mt-4 mb-10 rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] p-5 sm:p-6"
           aria-label={`More ${r.name} models`}
         >
           <div className="flex items-center justify-between gap-3 mb-4">
-            <h2 className="text-sm font-extrabold text-slate-900">
+            <h2 className="flex items-center gap-2 text-sm sm:text-base font-extrabold text-slate-900">
+              <span
+                aria-hidden="true"
+                className="w-1 h-5 rounded-full bg-brand-500"
+              />
               More {r.name} models
             </h2>
             <Link
               to={sellBrandPath(category, r)}
-              className="text-xs font-bold text-brand-700 hover:text-brand-800"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-900 hover:bg-brand-600 text-xs font-bold text-white shadow-sm transition"
             >
               All models <i className="fa-solid fa-arrow-right text-[10px]" />
             </Link>
           </div>
-          <div className="flex gap-3 overflow-x-auto custom-scrollbar pb-2">
-            {others.map((w) => (
+          <div className="flex gap-3 overflow-x-auto custom-scrollbar pt-1 pb-3 -mx-1 px-1">
+            {others.map((w, idx) => (
               <Link
                 key={w.name}
                 to={sellModelPath(category, r, w.name)}
-                className="shrink-0 w-36 flex flex-col items-center text-center p-3 rounded-xl border border-slate-200 hover:border-brand-500 bg-white transition"
+                style={{ "--d": `${1.1 + Math.min(idx, 10) * 0.06}s` }}
+                className="mp-rise group shrink-0 w-36 flex flex-col items-center text-center p-3 rounded-2xl border border-slate-200/80 hover:border-brand-500 bg-white transition hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/70 duration-300"
               >
                 <img
                   src={modelImage(category, w.name, r.key)}
                   alt={w.name}
                   loading="lazy"
-                  className="h-20 w-full object-contain"
+                  className="related-model h-20 w-full object-contain rounded-xl bg-gradient-to-b from-slate-50 to-white p-1.5 transition duration-300 group-hover:scale-105"
                 />
                 <span className="mt-2 text-xs font-semibold text-slate-900 line-clamp-2">
                   {w.name}

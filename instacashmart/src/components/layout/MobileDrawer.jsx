@@ -1,165 +1,95 @@
+import { useEffect, useRef } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Logo } from "../Logo";
+import asteroicLogo from "../../assets/logos/asteroic.png";
 import { SearchSuggestions } from "./SearchSuggestions";
 import { useApp } from "../../context/AppContext";
-import { SUPPORT_PHONE, SUPPORT_PHONE_HREF } from "../../data/site";
+import { NavIcon } from "./NavIcon";
 
-const DRAWER_LINKS = [
-  {
-    to: "/",
-    label: "Home",
-    icon: "fa-house",
-    end: true,
-  },
-  {
-    to: "/sell",
-    label: "Sell Your Item",
-    icon: "fa-hand-holding-dollar",
-  },
-  {
-    to: "/accessories",
-    label: "Buy Accessories",
-    icon: "fa-bag-shopping",
-  },
-  {
-    to: "/bikes-cars",
-    label: "Buy Bikes & Cars",
-    icon: "fa-car-side",
-    end: true,
-  },
-  {
-    to: "/bikes-cars/sell",
-    label: "Sell Bike or Car",
-    icon: "fa-motorcycle",
-  },
-  {
-    to: "/brands",
-    label: "All Brands",
-    icon: "fa-certificate",
-  },
-  {
-    to: "/track",
-    label: "Track Order",
-    icon: "fa-truck-fast",
-  },
-  {
-    to: "/how-it-works",
-    label: "How It Works",
-    icon: "fa-list-check",
-  },
-  {
-    to: "/faqs",
-    label: "FAQs",
-    icon: "fa-circle-question",
-  },
-  {
-    to: "/reviews",
-    label: "Customer Reviews",
-    icon: "fa-star",
-  },
-  {
-    to: "/feedback",
-    label: "Feedback",
-    icon: "fa-comment-dots",
-  },
+const sections = [
+  [
+    ["/", "Home", "home"],
+    ["/devices", "Sell your item", "sell"],
+    ["/track", "Track pickup", "track"],
+    ["/brands", "All brands", "brands"],
+  ],
+  [
+    ["/bikes-cars", "Buy bikes & cars", "car"],
+    ["/bikes-cars/sell", "Sell a bike or car", "key"],
+  ],
+  [
+    ["/how-it-works", "How it works", "guide"],
+    ["/faqs", "FAQs", "help"],
+    ["/reviews", "Customer reviews", "reviews"],
+    ["/feedback", "Give feedback", "feedback"],
+  ]
 ];
 
 export function MobileDrawer({ open, onClose }) {
   const { market, setMarketQuery } = useApp();
-  const i = (P) =>
-    `flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold transition hover:bg-brand-50 hover:text-brand-700 ${P ? "bg-brand-50 text-brand-700" : "text-slate-800"}`;
-  const FComponent = (P) => (
-    <>
-      <span className="w-8 h-8 rounded-lg bg-slate-100 text-brand-600 flex items-center justify-center text-xs">
-        <i className={`fa-solid ${P.icon}`} />
-      </span>
-      <span className="flex-1">{P.label}</span>
-      <i className="fa-solid fa-chevron-right text-[10px] text-slate-400" />
-    </>
-  );
+  const closeButton = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const trigger = document.querySelector(".drawer-toggle");
+    closeButton.current.focus({ preventScroll: true });
+    return () => trigger?.focus({ preventScroll: true });
+  }, [open]);
+
+  function keepFocus(event) {
+    if (event.key !== "Tab") return;
+    const items = event.currentTarget.querySelectorAll("button:not(:disabled), input, a[href]");
+    const first = items[0], last = items[items.length - 1];
+    if (event.shiftKey && event.target === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && event.target === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
   return (
     <>
-      {open && (
-        <div
-          onClick={onClose}
-          className="xl:hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-xs"
-        />
-      )}
-      <aside
-        aria-label="Menu"
-        aria-hidden={!open}
-        inert={open ? undefined : ""}
-        className={`xl:hidden fixed top-0 right-0 z-[70] h-full w-80 max-w-[85vw] bg-white shadow-2xl flex flex-col transition-transform duration-300 ease-out ${open ? "" : "translate-x-full"}`}
-      >
-        <div className="flex items-center justify-between px-5 h-16 bg-slate-900 text-white shrink-0">
+      {open && <div onClick={onClose} className="xl:hidden fixed inset-0 z-[60] bg-slate-900/45 backdrop-blur-sm" />}
+      <aside role="dialog" aria-modal={open || undefined} aria-label="Menu"
+        aria-hidden={!open} inert={open ? undefined : ""} onKeyDown={keepFocus}
+        className={"menu-panel xl:hidden fixed top-0 right-0 z-[70] bg-white flex flex-col transition-transform duration-300 " + (open ? "" : "translate-x-full")}>
+        <header>
           <Logo className="h-8" />
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close menu"
-            className="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center"
-          >
-            <i className="fa-solid fa-xmark text-lg" />
+          <button ref={closeButton} type="button" onClick={onClose} aria-label="Close menu">
+            <NavIcon name="close"/>
           </button>
-        </div>
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
-          <div className="relative">
-            <input
-              type="text"
-              value={market.query}
-              onChange={(P) => setMarketQuery(P.target.value)}
-              placeholder="Search chargers, cases, earbuds..."
-              aria-label="Search"
-              className="w-full pl-9 pr-4 py-2.5 text-sm bg-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500"
-            />
-            <i className="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs" />
-          </div>
+        </header>
+        <div className="menu-scroll">
+          <label className="menu-find">
+            <NavIcon name="search"/>
+            <input type="search" value={market.query} onChange={event => setMarketQuery(event.target.value)}
+              placeholder="Search devices or vehicles" aria-label="Search devices or vehicles" />
+          </label>
           {market.query.trim() && (
-            <div className="bg-white rounded-xl border border-slate-200 shadow-lg p-1 space-y-1">
+            <div className="bg-white rounded-xl border border-slate-200 p-1 space-y-1">
               <SearchSuggestions query={market.query} onDone={onClose} />
             </div>
           )}
-          <nav className="space-y-1">
-            {DRAWER_LINKS.map((P) => {
-              if (P.plain) {
-                return (
-                  <Link
-                    key={P.to}
-                    to={P.to}
-                    onClick={onClose}
-                    className={i(false)}
-                  >
-                    {FComponent(P)}
-                  </Link>
-                );
-              }
-              return (
-                <NavLink
-                  key={P.to}
-                  to={P.to}
-                  end={P.end}
-                  onClick={onClose}
-                  className={({ isActive }) => i(isActive)}
-                >
-                  {FComponent(P)}
-                </NavLink>
-              );
-            })}
+          <nav aria-label="Site menu">
+            {sections.map(group => (
+              <div className="menu-group" key={group[0][0]}>
+                {group.map(([to, label, icon]) => (
+                  <NavLink key={to} to={to} end onClick={onClose}>
+                    <span className="menu-glyph" data-kind={icon}><NavIcon name={icon}/></span>
+                    {label}
+                    <NavIcon name="next"/>
+                  </NavLink>
+                ))}
+              </div>
+            ))}
           </nav>
         </div>
-        <div className="px-5 py-4 border-t border-slate-200 space-y-2 shrink-0">
-          <Link
-            to="/sell"
-            onClick={onClose}
-            className="flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm py-3 rounded-xl transition"
-          >
-            Sell Your Item <i className="fa-solid fa-arrow-right text-xs" />
-          </Link>
-          <a
-            href={SUPPORT_PHONE_HREF}
-            className="flex items-center justify-center gap-2 text-xs font-semibold text-slate-600 py-1.5"
-          >
-            <i className="fa-solid fa-headset text-brand-600" /> {SUPPORT_PHONE}
+        <div className="menu-foot">
+          <Link to="/devices" onClick={onClose}>Sell your item <NavIcon name="arrow"/></Link>
+          <a href="https://asteroic.com" target="_blank" rel="noopener noreferrer">
+            Powered by <img src={asteroicLogo} alt="" /> <strong>Asteroic</strong>
           </a>
         </div>
       </aside>

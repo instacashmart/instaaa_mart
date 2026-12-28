@@ -1,13 +1,7 @@
-node_modules
-dist
-.DS_Store
-*.local
+node_modules/
+dist/
 .env
 .env.*
 !.env.example
-
-# raw downloads for scripts/phone-images.py
-/phone-images/
-
-.vercel
-.env*
+.vercel/
+*.log

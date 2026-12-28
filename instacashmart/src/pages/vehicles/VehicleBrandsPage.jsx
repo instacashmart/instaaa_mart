@@ -65,9 +65,6 @@ export function VehicleBrandsPage({ type }) {
               </p>
               <div className="flex flex-wrap gap-2 mt-4">
                 <span className="px-3 py-1.5 rounded-full bg-slate-100 text-xs font-bold text-slate-700">
-                  {n.length} brands
-                </span>
-                <span className="px-3 py-1.5 rounded-full bg-slate-100 text-xs font-bold text-slate-700">
                   {i.length} for sale
                 </span>
               </div>
@@ -111,7 +108,7 @@ export function VehicleBrandsPage({ type }) {
         aria-label={`${e.short} brands`}
       >
         {x.length ? (
-          <div className="reveal-group grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+          <div className="logo-grid reveal-group grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
             {x.map((c) => (
               <Link
                 key={c.key}

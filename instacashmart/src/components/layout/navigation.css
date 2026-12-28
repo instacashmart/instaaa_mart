@@ -1,0 +1,71 @@
+/* Shared two-tone symbols retain their outline without an icon font. */
+.nav-art {flex:none}
+.nav-art .wash {fill:currentColor;fill-opacity:.14}
+.nav-art[data-icon=track] .wash {fill:var(--pin,#13ae85);fill-opacity:.32}
+.app-row .track-link {display:inline-flex;align-items:center;gap:6px}
+.app-row :is(.track-link,.account-link) .nav-art {width:19px;height:19px}
+.customer .kinetic a .nav-art {fill:none;width:25px;height:25px}
+.customer .kinetic .nav-art[data-icon=track] {--pin:#baff8a}
+.customer .kinetic [aria-current] .nav-art[data-icon=track] {--pin:#14835f}
+.customer .kinetic a[aria-current] .nav-art {transform:none}
+.customer .kinetic a[aria-current] .nav-art .wash {fill-opacity:.28}
+.customer .kinetic a[aria-current][href="/track"] .nav-art {animation:none}
+@media(prefers-reduced-motion:no-preference){
+  .kinetic [aria-current] .pin-head {animation:pin-arrive .5s var(--motion) both}
+  .kinetic [aria-current] .pin-shadow {transform-origin:center;animation:pin-locate .48s ease-out both}
+}
+@keyframes pin-arrive {0%{transform:translateY(-3px)}45%{transform:translateY(2px)}75%{transform:translateY(-1px)}}
+@keyframes pin-locate {0%{opacity:.15;scale:.6 1}60%{scale:1.1 1}}
+.customer .menu-panel {
+  height:100dvh;width:min(365px,92vw);padding-top:env(safe-area-inset-top);
+  color:#122c25;visibility:visible;
+}
+.menu-panel>header {display:flex;align-items:center;justify-content:space-between;padding:12px 18px 12px 22px}
+.menu-panel>header img {height:34px;width:auto}
+.menu-panel>header button {display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#eef3f1}
+.menu-panel>header .nav-art {width:20px}
+.menu-scroll {overflow-y:auto;overscroll-behavior:contain;flex:1;padding:0 14px 8px}
+.menu-find {display:flex;gap:10px;align-items:center;border-radius:18px;background:#f1f5f4;color:#51655d;padding:0 13px;margin:2px 4px 11px}
+.menu-find .nav-art {width:21px}
+.menu-find input {width:100%;min-width:0;background:none;font:inherit;font-size:16px;color:#132e26;height:48px}
+.menu-find input::placeholder {font-size:14px;color:#53665e}
+.menu-find:focus-within {box-shadow:0 0 0 2px #008258}
+.customer .menu-find input:focus-visible {outline:0}
+.menu-group+.menu-group {border-top:1px solid #e2ebe7;margin-top:8px;padding-top:8px}
+.menu-panel nav a {display:flex;align-items:center;gap:13px;padding:7px 10px;font-size:15px;font-weight:700;letter-spacing:-.015em}
+.menu-panel nav a[aria-current] {background:#e4f8ed;color:#00553c}
+.menu-panel nav a>.nav-art {margin-left:auto;color:#72837c;width:16px}
+.menu-panel nav a[aria-current]>.nav-art {color:#006646}
+.menu-glyph {display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:13px;background:#dcf5e8;color:#006848}
+.menu-glyph[data-kind=sell],.menu-glyph[data-kind=reviews] {background:#fff0cc;color:#935004}
+.menu-glyph[data-kind=track],.menu-glyph[data-kind=car],.menu-glyph[data-kind=help] {background:#e2efff;color:#165bad;--pin:#458df1}
+.menu-glyph[data-kind=brands],.menu-glyph[data-kind=guide] {background:#efe9ff;color:#6844b2}
+.menu-glyph[data-kind=key] {background:#ffe9df;color:#aa4118}
+.menu-glyph .nav-art {width:23px;height:23px;transition:transform .28s var(--motion)}
+.menu-panel nav a[aria-current] .menu-glyph {background:#fff}
+.menu-panel nav a:active {transform:scale(.98);background:#e7f7ee}
+.menu-panel nav a:active .menu-glyph .nav-art {transform:scale(.9)}
+@media(hover:hover) {
+  .menu-panel nav a:hover {background:#edf8f3}
+  .menu-panel nav a:hover .menu-glyph .nav-art {transform:scale(1.09)}
+}
+.menu-foot {padding:12px 18px max(11px,env(safe-area-inset-bottom));border-top:1px solid #e2ebe7}
+.menu-foot a {display:flex;align-items:center;justify-content:center;gap:10px}
+.menu-foot a:first-child {height:48px;border-radius:25px;background:#063e33;color:#fff;font-size:15px;font-weight:750}
+.menu-foot .nav-art {width:19px;color:#cdff91}
+.menu-foot a:last-child {gap:5px;font-size:11px;color:#586861;padding-top:11px}
+.menu-foot img {max-height:15px;max-width:90px}
+@media(max-height:770px){
+  .menu-panel>header {padding-block:7px}
+  .menu-panel nav a {padding-block:5px}
+  .menu-group+.menu-group {margin-top:5px;padding-top:5px}
+  .menu-foot {padding-top:9px}
+}
+@media(max-height:740px){
+  .menu-foot a:first-child {display:none}
+  .menu-foot a:last-child {padding-top:0}
+}
+@media(max-height:620px){
+  .menu-panel>header {padding-block:4px}
+
+}

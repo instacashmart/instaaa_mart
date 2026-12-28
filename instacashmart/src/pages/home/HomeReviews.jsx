@@ -1,52 +1,61 @@
 import { Link } from "react-router-dom";
-import { SectionHeading } from "../../components/SectionHeading";
-import { SellerReviewCard } from "../../components/reviews/SellerReviewCard";
 import { useSellerReviews } from "../../components/reviews/sellerReviews";
-import { homeSectionClass } from "./sectionClass";
+import conversation from "../../assets/conversation.webp";
+import "./stories.css";
+
+function Stars({ rating }) {
+  if (!rating) return null;
+  return (
+    <span role="img" aria-label={rating + " out of 5 stars"} className="story-stars">
+      {[1, 2, 3, 4, 5].map(n => (
+        <svg key={n} viewBox="0 0 20 20" aria-hidden="true" fill={n <= rating ? "#ffb323" : "#dee3eb"}>
+          <path d="M9 2q1-2 2 0l2.1 4.2 4.7.7q2.1.3.6 1.8L15 12l.8 4.8q.3 2-1.5 1L10 15.6l-4.3 2.2q-1.8 1-1.5-1L5 12 1.6 8.7q-1.5-1.5.6-1.8l4.7-.7Z"/>
+        </svg>
+      ))}
+    </span>
+  );
+}
+
+function SellerStory({ review }) {
+  const { name, initials, meta, text, product, photo, badge, rating } = review;
+  return (
+    <article className="seller-story">
+      <header>
+        <span className="monogram" aria-hidden="true">{initials}</span>
+        <div><h3>{name}</h3><p>{product ? meta.split(" • ")[0] : meta}</p></div>
+        <Stars rating={rating}/>
+      </header>
+      <blockquote>{text.replace(/^"|"$/g, "")}</blockquote>
+      {product && (
+        <div className="sale-stub">
+          <img src={photo} alt="" loading="lazy" />
+          <span>{product}</span>
+          <strong><small>Sold for</small>{badge}</strong>
+        </div>
+      )}
+    </article>
+  );
+}
 
 export function HomeReviews() {
-  const A = useSellerReviews();
+  const reviews = useSellerReviews();
   return (
-    <section
-      id="reviews"
-      className={`${homeSectionClass} reveal py-8 lg:py-10`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading
-          eyebrow="Seller Reviews"
-          title="Over 42,000+ Happy Sellers in India"
-        >
-          <div className="flex items-center gap-1 text-amber-500 mt-2">
-            <i className="fa-solid fa-star" />
-            <i className="fa-solid fa-star" />
-            <i className="fa-solid fa-star" />
-            <i className="fa-solid fa-star" />
-            <i className="fa-solid fa-star-half-stroke" />
-            <span className="text-xs font-bold text-slate-700 ml-1">
-              4.9 / 5 Overall Satisfaction
-            </span>
-          </div>
-        </SectionHeading>
-        <div className="reveal-group grid grid-cols-1 md:grid-cols-3 gap-4">
-          {A.slice(0, 3).map((e) => (
-            <SellerReviewCard key={e.key} review={e} />
-          ))}
-        </div>
-        <p className="mt-5 text-center text-xs text-slate-500">
-          <Link
-            to="/reviews"
-            className="font-bold text-brand-700 hover:text-brand-800"
-          >
-            See all {A.length} reviews
-          </Link>{" "}
-          or{" "}
-          <Link
-            to="/feedback"
-            className="font-bold text-slate-900 hover:text-brand-700"
-          >
-            share your experience
-          </Link>
-        </p>
+    <section id="reviews" className="stories" aria-labelledby="story-title">
+      <header>
+        <img src={conversation} loading="lazy" alt="" />
+        <h2 id="story-title">What sellers say</h2>
+      </header>
+      <div className="story-grid">
+        {reviews.slice(0, 3).map(review => <SellerStory key={review.key} review={review}/>)}
+      </div>
+      <div className="story-actions">
+        <Link to="/reviews">All {reviews.length} reviews <span aria-hidden="true">↗</span></Link>
+        <Link to="/feedback">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+            <path d="m4 15 12-12q1-1 2 0l3 3q1 1 0 2L9 20l-6 1Z M14 5l5 5"/>
+          </svg>
+          Write a review
+        </Link>
       </div>
     </section>
   );

@@ -1,82 +1,137 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import "./showcase.css";
+
 import { sellCategoryPath } from "../../data/sellBrands";
-import { SELL_CATEGORIES } from "../../data/sellCatalog";
-import {
-  VEHICLE_TYPES,
-  vehicleTypePath,
-} from "../../data/vehicles";
+import { SELL_CATEGORIES, SELL_CATALOG } from "../../data/sellCatalog";
+import { VEHICLE_TYPES, VEHICLE_PRICES, vehicleTypePath } from "../../data/vehicles";
+
+import { DeviceSearch } from "../../components/layout/Header";
+import { PricePreview } from "./PricePreview";
+import cash from "../../assets/cash.webp";
 
 export function SellCategoryGrid() {
   return (
-    <section
-      className="max-w-7xl mx-3 sm:mx-4 xl:mx-auto mt-6"
-      aria-label="Sell your item"
-    >
-      <div
-        id="gadgets"
-        className="reveal bg-white rounded-2xl p-5 sm:p-8 border border-slate-200"
-      >
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
-          <div className="min-w-0">
-            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 flex flex-wrap items-center gap-2">
-              <span>Sell Your Item</span>
-              <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">
-                Instant estimate
-              </span>
-            </h2>
-            <p className="text-sm text-slate-500 mt-1">
-              Pick any device below to calculate its maximum buyback price
-            </p>
-          </div>
-          <Link
-            to="/brands"
-            className="self-start sm:self-auto shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-brand-200 bg-brand-50 hover:bg-brand-100 text-xs font-bold text-brand-700 transition"
-          >
-            <span>View All Brands</span>
-            <i className="fa-solid fa-arrow-right text-[10px]" />
-          </Link>
+    <>
+      <section className="cash-stage">
+        <svg className="signal-lines" aria-hidden="true" viewBox="0 0 600 360" preserveAspectRatio="none">
+          {[0,1,2,3,4,5].map(i => <path key={i} transform={"translate(0," + (i * 11) + ")"}
+            d="M-10 236C175 408 272 347 355 128S582 -44 637 87" />)}
+        </svg>
+        <div className="cash-copy">
+          <h1>Sell your tech.<br/><em>Get paid.
+            <svg aria-hidden="true" viewBox="0 0 220 18" fill="none">
+              <path d="M3 14Q91 -1 216 8" pathLength="1" stroke="currentColor" strokeWidth="5" strokeLinecap="round"/>
+            </svg>
+          </em></h1>
+          <p>Free home pickup</p>
         </div>
-        <div className="reveal-group grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-3 sm:gap-4">
-          {SELL_CATEGORIES.map((t, r) => (
-            <Link
-              key={t.key}
-              to={sellCategoryPath(t.key)}
-              className={`group p-4 rounded-2xl text-center hover:border-brand-500 hover:shadow-md transition flex flex-col items-center ${r === 0 ? "border-2 border-brand-500 bg-brand-50/40" : "border border-slate-200 bg-slate-50/60 hover:bg-brand-50/30"} ${t.key === "camera" ? "col-span-2 sm:col-span-1" : ""}`}
-            >
-              {t.image ? (
-                <img
-                  src={t.image}
-                  alt={`Sell your ${t.short.toLowerCase()}`}
-                  className="w-20 h-20 object-contain group-hover:scale-110 transition mb-3"
-                />
-              ) : (
-                <div className="w-20 h-20 rounded-2xl bg-white shadow-2xs border border-slate-200/80 flex items-center justify-center text-slate-700 group-hover:text-brand-600 group-hover:scale-110 transition mb-3">
-                  <i className={`fa-solid ${t.icon} text-3xl`} />
-                </div>
-              )}
-              <span className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-brand-600 transition">
-                {t.tile}
-              </span>
-            </Link>
-          ))}
-          {VEHICLE_TYPES.map((t) => (
-            <Link
-              key={t.key}
-              to={vehicleTypePath(t.key)}
-              className="group p-4 rounded-2xl text-center border border-slate-200 bg-slate-50/60 hover:bg-brand-50/30 hover:border-brand-500 hover:shadow-md transition flex flex-col items-center"
-            >
-              <img
-                src={t.tileImage || t.image}
-                alt={`Buy or sell ${t.tile.toLowerCase()}`}
-                className="w-20 h-20 object-contain group-hover:scale-110 transition mb-3"
-              />
-              <span className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-brand-600 transition">
-                {t.tile}
-              </span>
-            </Link>
-          ))}
+        <div className="cash-photo" aria-hidden="true">
+          <img src={cash} alt="" fetchPriority="high" />
         </div>
+        <DeviceSearch />
+      </section>
+      <HomeCategories />
+    </>
+  );
+}
+
+const choices = [
+  ...SELL_CATEGORIES.map(item => ({ ...item, to: sellCategoryPath(item.key) })),
+  ...VEHICLE_TYPES.map(item => ({ ...item, to: vehicleTypePath(item.key) })),
+];
+
+function Arrow() {
+  return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 19 19 5M6 5h13v13" />
+    </svg>
+  );
+}
+
+function HomeCategories() {
+  return (
+    <section id="gadgets" aria-labelledby="category-heading">
+      <div className="section-row">
+        <h2 id="category-heading">What are you selling?</h2>
+        <Link to="/brands">All brands <Arrow /></Link>
       </div>
+      <nav className="showcase" aria-labelledby="category-heading">
+        {choices.map(item => {
+          const featured = item.key === "phone" || item.key === "laptop";
+          return (
+            <Link key={item.key} to={item.to} data-item={item.key}
+              className={featured ? "feature-category" : undefined}>
+              <span>{item.tile.replace(/^Sell /, "")}</span>
+              {featured ? <Arrow /> : <img src={item.tileImage || item.image} alt="" />}
+            </Link>
+          );
+        })}
+      </nav>
+    </section>
+  );
+}
+
+export function Categories({ heading: Heading = "h2", children }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const current = choices.find(item => item.key === location.state?.selling) || choices[0];
+  const { key, short, to } = current;
+  const vehicles = VEHICLE_PRICES[key];
+  const catalogue = vehicles || SELL_CATALOG[key].models;
+  const brands = Object.keys(catalogue).filter(name => Object.keys(catalogue[name]).length);
+
+  function select(item) {
+    const preview = document.getElementById("selected-item");
+    const action = preview.querySelector(".device-summary a");
+    if (action.getBoundingClientRect().bottom > window.innerHeight - 100) {
+      const group = document.querySelector(".category-switch");
+      window.scrollBy({
+        top: Math.min(group.getBoundingClientRect().top - 82,
+          action.getBoundingClientRect().bottom - window.innerHeight + 125),
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
+      });
+    }
+    if (item.key === key) return;
+    navigate(location.pathname + location.search + location.hash, {
+      replace: true, state: { ...location.state, selling: item.key }
+    });
+  }
+
+  return (
+    <section id="gadgets" aria-labelledby="category-heading">
+      <div className="section-row">
+        <Heading id="category-heading">What are you selling?</Heading>
+        <Link to="/brands">All brands <Arrow /></Link>
+      </div>
+      <div role="group" aria-labelledby="category-heading" className="category-switch">
+        {choices.map(item => (
+          <button type="button" key={item.key} aria-pressed={item.key === key}
+            onClick={() => select(item)} aria-controls="selected-item">
+            <img src={item.tileImage || item.image} alt="" />
+            {item.short}
+          </button>
+        ))}
+      </div>
+      <div id="selected-item" data-item={key} className="device-view">
+        <div className="device-focus">
+          <div className="device-portrait" key={key}>
+            <img src={current.tileImage || current.image} alt="" />
+          </div>
+          <div className="device-summary" aria-live="polite" aria-atomic="true">
+            <h3>{key === "bike" ? "Bikes & scooters" : short}</h3>
+            <p>{vehicles ? "Find your vehicle or list it for sale" : "Choose your model for an estimate"}</p>
+            <Link to={to} aria-label={"Choose a brand for your " + short.toLowerCase()}>
+              Choose brand
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 12h16m-7-7 7 7-7 7"/>
+              </svg>
+            </Link>
+          </div>
+        </div>
+        <PricePreview category={key} brands={brands} vehicles={vehicles} />
+      </div>
+      {!vehicles && children}
     </section>
   );
 }

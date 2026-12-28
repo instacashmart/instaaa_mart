@@ -32,11 +32,11 @@ export function AccessoryCard({
   const seller = sellerOf(product);
   const { count } = useProductReviews(product);
   return (
-    <article className="group bg-white rounded-2xl border border-slate-200 hover:border-slate-300 hover:shadow-xl transition duration-300 flex flex-col overflow-hidden">
+    <article className="group bg-white rounded-2xl border border-slate-200 hover:border-brand-500 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-slate-200/80 transition duration-300 flex flex-col overflow-hidden">
       <div className="relative aspect-square bg-slate-100 overflow-hidden">
         <ProductThumb
           product={product}
-          boxClass="w-full h-full group-hover:scale-105 transition duration-500"
+          boxClass="w-full h-full group-hover:scale-110 group-hover:rotate-1 transition duration-700"
           iconClass="text-5xl sm:text-6xl"
         />
         <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/95 text-slate-900 shadow-xs">
@@ -45,7 +45,7 @@ export function AccessoryCard({
           />
           {product.grade}
         </span>
-        <span className="absolute top-2.5 right-2.5 text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-600 text-white">
+        <span className="bp-deal absolute top-2.5 right-2.5 text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-600 text-white shadow-sm">
           {discountPercent(product)}% off
         </span>
       </div>
@@ -59,7 +59,8 @@ export function AccessoryCard({
         <p className="text-xs text-slate-500 mt-1 truncate">{product.specs}</p>
         <p className="mt-2 flex items-center gap-1.5">
           <span className="inline-flex items-center gap-1 text-[11px] font-bold text-white bg-brand-700 px-1.5 py-0.5 rounded">
-            {product.rating} <i className="fa-solid fa-star text-[9px]" />
+            {product.rating}{" "}
+            <i className="fa-solid fa-star text-[9px] group-hover:animate-spin [animation-iteration-count:1]" />
           </span>
           <button
             type="button"
@@ -98,8 +99,9 @@ export function AccessoryCard({
           <button
             type="button"
             onClick={onBuy}
-            className="flex-1 py-2.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition"
+            className="bp-buy relative overflow-hidden flex-1 py-2.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-sm shadow-brand-500/20 transition"
           >
+            <i className="bp-cart fa-solid fa-cart-shopping text-xs mr-1.5" />
             Buy Now
           </button>
           <button
@@ -108,7 +110,7 @@ export function AccessoryCard({
             aria-pressed={inCompare}
             aria-label={inCompare ? "Remove from compare" : "Add to compare"}
             title={inCompare ? "Remove from compare" : "Compare"}
-            className={`w-10 h-10 shrink-0 rounded-full border text-sm transition ${inCompare ? "bg-slate-900 border-slate-900 text-white" : "border-slate-300 text-slate-900 hover:border-slate-900"}`}
+            className={`${inCompare ? "bp-toggle-on" : "bp-toggle-off"} w-10 h-10 shrink-0 rounded-full border text-sm transition hover:rotate-12 ${inCompare ? "bg-slate-900 border-slate-900 text-white" : "border-slate-300 text-slate-900 hover:border-slate-900"}`}
           >
             <i
               className={`fa-solid ${inCompare ? "fa-check" : "fa-code-compare"}`}

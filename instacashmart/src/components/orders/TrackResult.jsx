@@ -40,7 +40,7 @@ export function TrackResult({ query }) {
             weekday: "short",
             day: "numeric",
             month: "short",
-          })}`
+          })}${item.timeSlot ? `, ${item.timeSlot}` : ""}`
         : "Sell pickup"
       : `${formatPrice(item.price)} • Accessory order`;
   return (

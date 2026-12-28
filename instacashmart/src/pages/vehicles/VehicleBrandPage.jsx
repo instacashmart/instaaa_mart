@@ -78,9 +78,6 @@ export function VehicleBrandPage({ type }) {
               <span className="px-3 py-1.5 rounded-full bg-slate-100 text-xs font-bold text-slate-700">
                 {c.length} for sale
               </span>
-              <span className="px-3 py-1.5 rounded-full bg-slate-100 text-xs font-bold text-slate-700">
-                {w.length} models
-              </span>
             </div>
           </div>
           <Link
@@ -110,7 +107,7 @@ export function VehicleBrandPage({ type }) {
           className="max-w-7xl mx-3 sm:mx-4 xl:mx-auto mt-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
           aria-label={`${n.name} models`}
         >
-          <ModelChooser
+          <ModelChooser vehicle
             key={n.key}
             brand={n.name}
             models={w.map((H) => ({

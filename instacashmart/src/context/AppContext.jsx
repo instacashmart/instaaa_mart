@@ -7,19 +7,31 @@ import {
   useRef,
   useState,
 } from "react";
-import { useNavigate } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
 import {
   ACCESSORY_CATEGORIES,
   makeProduct,
 } from "../data/accessories";
+import { CITIES } from "../data/site";
 import { auth, signInWithGoogle, signOutUser } from "../firebase";
 import { useFirestoreErrors, useStoreList } from "../lib/store";
 
 const AppContext = createContext(null);
 
+// Kept for the browser session, like the opening animation.
+const LOCATION_KEY = "cn-location";
+
+// The chosen service location, or "" until the visitor picks one.
+function savedLocation() {
+  try {
+    const name = sessionStorage.getItem(LOCATION_KEY);
+    return CITIES.some((city) => city.name === name) ? name : "";
+  } catch {
+    return "";
+  }
+}
+
 export function AppProvider({ children }) {
-  const e = useNavigate();
   const [toast, setToast] = useState({
     message: "",
     visible: false,
@@ -41,7 +53,7 @@ export function AppProvider({ children }) {
     );
   }, []);
   useFirestoreErrors(showToast);
-  const [i, setI] = useState("Bengaluru");
+  const [i, setI] = useState(savedLocation);
   const [user, setUser] = useState(null);
   useEffect(() => {
     if (!auth) {
@@ -65,10 +77,12 @@ export function AppProvider({ children }) {
   const setCity = useCallback(
     (V) => {
       setI(V);
+      try {
+        sessionStorage.setItem(LOCATION_KEY, V);
+      } catch {}
       setModal(null);
-      showToast(`Pickup location set to ${V}`);
     },
-    [showToast],
+    [],
   );
   const login = useCallback(
     async () => {
@@ -143,25 +157,6 @@ export function AppProvider({ children }) {
       })),
     [],
   );
-  const goToStore = useCallback(
-    (V = {}) => {
-      const Z = {
-        ...d,
-        ...V,
-      };
-      setD(Z);
-      const st = new URLSearchParams();
-      if (Z.category !== "all") {
-        st.set("cat", Z.category);
-      }
-      if (Z.query.trim()) {
-        st.set("q", Z.query.trim());
-      }
-      const ue = st.toString();
-      e(`/accessories${ue ? `?${ue}` : ""}#trending-devices`);
-    },
-    [d, e],
-  );
   const J = {
     toast,
     showToast,
@@ -182,7 +177,6 @@ export function AppProvider({ children }) {
     setMarket: setD,
     setMarketCategory,
     setMarketQuery,
-    goToStore,
   };
   return <AppContext.Provider value={J}>{children}</AppContext.Provider>;
 }

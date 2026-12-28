@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { BackToHome } from "../components/BackToHome";
-import { HOW_IT_WORKS_STEPS } from "../data/site";
+import { SellingSteps } from "../components/SellingSteps";
 
 export function HowItWorksPage() {
   return (
@@ -11,45 +11,11 @@ export function HowItWorksPage() {
         className="reveal max-w-7xl mx-3 sm:mx-4 xl:mx-auto mt-4 rounded-2xl border border-slate-200 bg-white py-8 lg:py-10"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-6">
-            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">
-              Super Simple Process
-            </span>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-2">
-              Sell Your Gadget in Just 4 Easy Steps
-            </h1>
-            <p className="text-sm text-slate-600 mt-2">
-              From valuation to cash in your bank account in as little as 2
-              hours!
-            </p>
-          </div>
-          <div className="reveal-group grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {HOW_IT_WORKS_STEPS.map((A, e) => (
-              <div
-                key={A.title}
-                className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:shadow-md hover:border-brand-500 transition relative group"
-              >
-                <div
-                  className={`w-12 h-12 rounded-xl ${A.iconClass} flex items-center justify-center text-xl font-bold mb-4 group-hover:scale-110 transition`}
-                >
-                  <i className={`fa-solid ${A.icon}`} />
-                </div>
-                <span className="absolute top-5 right-5 text-3xl font-extrabold text-slate-100 group-hover:text-brand-100 transition">
-                  {String(e + 1).padStart(2, "0")}
-                </span>
-                <h2 className="text-base font-bold text-slate-900 mb-1">
-                  {A.title}
-                </h2>
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  {A.text}
-                </p>
-              </div>
-            ))}
-          </div>
+          <SellingSteps heading="h1" />
           <div className="reveal mt-4 bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center text-xl shrink-0">
-                <i className="fa-solid fa-shield-cat" />
+                <i className="fa-solid fa-shield-halved" />
               </div>
               <div>
                 <h2 className="text-sm font-bold text-slate-900">

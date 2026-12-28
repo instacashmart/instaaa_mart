@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { BackToHome } from "../components/BackToHome";
 import { useApp } from "../context/AppContext";
 import { store, useStoreList } from "../lib/store";
 
@@ -159,227 +160,241 @@ export function ProfilePage() {
 
   if (!user) {
     return (
-      <main className="mx-auto my-8 min-h-[50vh] max-w-3xl px-4 sm:my-12">
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 text-center sm:p-10">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-2xl text-brand-600">
-            <i className="fa-solid fa-user" />
-          </div>
-          <h1 className="mt-4 text-2xl font-extrabold text-slate-900">
-            Your Profile
-          </h1>
-          <p className="mt-2 text-sm text-slate-500">
-            Sign in with Google to view your profile and order history.
-          </p>
-          <button
-            type="button"
-            onClick={handleSignIn}
-            disabled={isSigningIn}
-            className="mt-6 rounded-xl bg-brand-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-700 disabled:opacity-60"
-          >
-            {isSigningIn ? "Connecting..." : "Continue with Google"}
-          </button>
-        </section>
-      </main>
+      <>
+        <BackToHome />
+        <main className="mx-auto mt-4 mb-8 min-h-[50vh] max-w-3xl px-4 sm:mb-12">
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 text-center sm:p-10">
+            <div className="profile-scene" aria-hidden="true">
+              <span className="part" style={{backgroundPosition:"0% 100%"}} />
+              <span className="part" style={{backgroundPosition:"0% 66.666%"}} />
+              <span className="part" style={{backgroundPosition:"100% 100%"}} />
+            </div>
+            <h1 className="mt-4 text-2xl font-extrabold text-slate-900">
+              Your Profile
+            </h1>
+            <p className="mt-2 text-sm text-slate-500">
+              Sign in with Google to view your profile and order history.
+            </p>
+            <button
+              type="button"
+              onClick={handleSignIn}
+              disabled={isSigningIn}
+              className="mt-6 rounded-xl bg-brand-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-700 disabled:opacity-60"
+            >
+              {isSigningIn ? "Connecting..." : "Continue with Google"}
+            </button>
+          </section>
+        </main>
+      </>
     );
   }
 
   return (
-    <main className="mx-auto my-6 max-w-5xl space-y-6 px-4 pb-10 sm:my-10">
-      <section className="flex flex-wrap items-center gap-4">
-        {user.photoURL ? (
-          <img
-            src={user.photoURL}
-            alt=""
-            className="h-16 w-16 rounded-full object-cover"
-          />
-        ) : (
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-600 text-2xl font-bold text-white">
-            {(user.displayName || user.email || "U").charAt(0).toUpperCase()}
-          </div>
-        )}
-        <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
-            Your Profile
-          </h1>
-          <p className="truncate text-sm text-slate-500">{user.email}</p>
-        </div>
-        <button
-          type="button"
-          onClick={handleSignOut}
-          disabled={isSigningOut}
-          className="rounded-xl border border-brand-200 px-4 py-2 text-sm font-bold text-brand-700 transition hover:bg-brand-50 disabled:opacity-60"
-        >
-          {isSigningOut ? "Please wait..." : "Sign out"}
-        </button>
-      </section>
-
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
-              Contact & Pickup Details
-            </p>
-            {!isEditing && (
-              <>
-                <h2 className="mt-3 text-xl font-extrabold text-slate-900">
-                  {details.name || "Add your contact name"}
-                </h2>
-                <div className="mt-3 space-y-1 text-sm text-slate-600">
-                  <p>{details.phone || "Phone number not added"}</p>
-                  <p className="whitespace-pre-wrap">
-                    {details.address || "Pickup address not added"}
-                  </p>
-                </div>
-              </>
-            )}
-          </div>
-          {!isEditing && (
-            <button
-              type="button"
-              onClick={() => setIsEditing(true)}
-              className="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700"
-            >
-              Edit Profile
-            </button>
+    <>
+      <BackToHome />
+      <main className="mx-auto mt-4 mb-6 max-w-5xl space-y-6 px-4 pb-10 sm:mb-10">
+        <section className="flex flex-wrap items-center gap-4">
+          {user.photoURL ? (
+            <img
+              src={user.photoURL}
+              alt=""
+              className="h-16 w-16 rounded-full object-cover"
+            />
+          ) : (
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-600 text-2xl font-bold text-white">
+              {(user.displayName || user.email || "U").charAt(0).toUpperCase()}
+            </div>
           )}
-        </div>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+              Your Profile
+            </h1>
+            <p className="truncate text-sm text-slate-500">{user.email}</p>
+          </div>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            disabled={isSigningOut}
+            className="rounded-xl border border-brand-200 px-4 py-2 text-sm font-bold text-brand-700 transition hover:bg-brand-50 disabled:opacity-60"
+          >
+            {isSigningOut ? "Please wait..." : "Sign out"}
+          </button>
+        </section>
 
-        {isEditing && (
-          <form onSubmit={handleSave} className="mt-5 space-y-4">
-            <label className="block text-sm font-semibold text-slate-700">
-              Contact name
-              <input
-                type="text"
-                autoComplete="name"
-                value={details.name}
-                onChange={(event) =>
-                  setDetails((previous) => ({
-                    ...previous,
-                    name: event.target.value,
-                  }))
-                }
-                className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-normal text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
-                required
-              />
-            </label>
-            <label className="block text-sm font-semibold text-slate-700">
-              Phone number
-              <input
-                type="tel"
-                autoComplete="tel"
-                value={details.phone}
-                onChange={(event) =>
-                  setDetails((previous) => ({
-                    ...previous,
-                    phone: event.target.value,
-                  }))
-                }
-                className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-normal text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
-              />
-            </label>
-            <label className="block text-sm font-semibold text-slate-700">
-              Pickup address
-              <textarea
-                autoComplete="street-address"
-                rows={3}
-                value={details.address}
-                onChange={(event) =>
-                  setDetails((previous) => ({
-                    ...previous,
-                    address: event.target.value,
-                  }))
-                }
-                className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-normal text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
-              />
-            </label>
-            <div className="flex gap-3">
-              <button
-                type="submit"
-                disabled={isSaving}
-                className="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700 disabled:opacity-60"
-              >
-                {isSaving ? "Saving..." : "Save Profile"}
-              </button>
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
+                Contact & Pickup Details
+              </p>
+              {!isEditing && (
+                <>
+                  <h2 className="mt-3 text-xl font-extrabold text-slate-900">
+                    {details.name || "Add your contact name"}
+                  </h2>
+                  <div className="mt-3 space-y-1 text-sm text-slate-600">
+                    <p>{details.phone || "Phone number not added"}</p>
+                    <p className="whitespace-pre-wrap">
+                      {details.address || "Pickup address not added"}
+                    </p>
+                  </div>
+                </>
+              )}
+            </div>
+            {!isEditing && (
               <button
                 type="button"
-                onClick={() => setIsEditing(false)}
-                className="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                onClick={() => setIsEditing(true)}
+                className="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700"
               >
-                Cancel
+                Edit Profile
               </button>
+            )}
+          </div>
+
+          {isEditing && (
+            <form onSubmit={handleSave} className="mt-5 space-y-4">
+              <label className="block text-sm font-semibold text-slate-700">
+                Contact name
+                <input
+                  type="text"
+                  autoComplete="name"
+                  value={details.name}
+                  onChange={(event) =>
+                    setDetails((previous) => ({
+                      ...previous,
+                      name: event.target.value,
+                    }))
+                  }
+                  className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-normal text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                  required
+                />
+              </label>
+              <label className="block text-sm font-semibold text-slate-700">
+                Phone number
+                <input
+                  type="tel"
+                  autoComplete="tel"
+                  value={details.phone}
+                  onChange={(event) =>
+                    setDetails((previous) => ({
+                      ...previous,
+                      phone: event.target.value,
+                    }))
+                  }
+                  className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-normal text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                />
+              </label>
+              <label className="block text-sm font-semibold text-slate-700">
+                Pickup address
+                <textarea
+                  autoComplete="street-address"
+                  rows={3}
+                  value={details.address}
+                  onChange={(event) =>
+                    setDetails((previous) => ({
+                      ...previous,
+                      address: event.target.value,
+                    }))
+                  }
+                  className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-normal text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                />
+              </label>
+              <div className="flex gap-3">
+                <button
+                  type="submit"
+                  disabled={isSaving}
+                  className="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700 disabled:opacity-60"
+                >
+                  {isSaving ? "Saving..." : "Save Profile"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(false)}
+                  className="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+              </div>
+              <p className="text-xs text-slate-400">
+                Contact and pickup details are saved in this browser.
+              </p>
+            </form>
+          )}
+        </section>
+
+        <section className="grid gap-3 sm:grid-cols-2">
+          <a
+            href="#cancelled-history"
+            className="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-brand-300"
+          >
+            <span className="block text-sm font-bold text-slate-900">
+              Cancelled History ({cancelledOrders.length})
+            </span>
+            <span className="mt-1 block text-xs font-semibold text-brand-700">
+              View cancelled orders{" "}
+              <i className="fa-solid fa-arrow-right ml-1" />
+            </span>
+          </a>
+          <a
+            href="#successful-history"
+            className="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-brand-300"
+          >
+            <span className="block text-sm font-bold text-slate-900">
+              Successful History ({successfulOrders.length})
+            </span>
+            <span className="mt-1 block text-xs font-semibold text-brand-700">
+              View completed orders{" "}
+              <i className="fa-solid fa-arrow-right ml-1" />
+            </span>
+          </a>
+        </section>
+
+        <section>
+          <h2 className="mb-3 text-xl font-extrabold text-slate-900">
+            Sell Requests & Shop Orders
+          </h2>
+          {orders.length ? (
+            <div className="space-y-2">
+              {orders.map(({ item, type }) => (
+                <ProfileOrder
+                  key={`${type}-${item.id}`}
+                  item={item}
+                  type={type}
+                />
+              ))}
             </div>
-            <p className="text-xs text-slate-400">
-              Contact and pickup details are saved in this browser.
-            </p>
-          </form>
-        )}
-      </section>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-8 text-center">
+              <p className="text-sm font-bold text-slate-800">
+                No requests or orders yet
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                Your sell pickups and shop orders will appear here.
+              </p>
+              <Link
+                to="/devices"
+                className="mt-4 inline-flex rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700"
+              >
+                Explore devices
+              </Link>
+            </div>
+          )}
+        </section>
 
-      <section className="grid gap-3 sm:grid-cols-2">
-        <a
-          href="#cancelled-history"
-          className="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-brand-300"
-        >
-          <span className="block text-sm font-bold text-slate-900">
-            Cancelled History ({cancelledOrders.length})
-          </span>
-          <span className="mt-1 block text-xs font-semibold text-brand-700">
-            View cancelled orders <i className="fa-solid fa-arrow-right ml-1" />
-          </span>
-        </a>
-        <a
-          href="#successful-history"
-          className="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-brand-300"
-        >
-          <span className="block text-sm font-bold text-slate-900">
-            Successful History ({successfulOrders.length})
-          </span>
-          <span className="mt-1 block text-xs font-semibold text-brand-700">
-            View completed orders <i className="fa-solid fa-arrow-right ml-1" />
-          </span>
-        </a>
-      </section>
-
-      <section>
-        <h2 className="mb-3 text-xl font-extrabold text-slate-900">
-          Sell Requests & Shop Orders
-        </h2>
-        {orders.length ? (
-          <div className="space-y-2">
-            {orders.map(({ item, type }) => (
-              <ProfileOrder key={`${type}-${item.id}`} item={item} type={type} />
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-8 text-center">
-            <p className="text-sm font-bold text-slate-800">
-              No requests or orders yet
-            </p>
-            <p className="mt-1 text-xs text-slate-500">
-              Your sell pickups and shop orders will appear here.
-            </p>
-            <Link
-              to="/devices"
-              className="mt-4 inline-flex rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700"
-            >
-              Explore devices
-            </Link>
-          </div>
-        )}
-      </section>
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <OrderHistory
-          id="cancelled-history"
-          title="Cancelled History"
-          orders={cancelledOrders.map(({ item, type }) => ({ item, type }))}
-        />
-        <OrderHistory
-          id="successful-history"
-          title="Successful History"
-          orders={successfulOrders.map(({ item, type }) => ({ item, type }))}
-        />
-      </div>
-    </main>
+        <div className="grid gap-6 md:grid-cols-2">
+          <OrderHistory
+            id="cancelled-history"
+            title="Cancelled History"
+            orders={cancelledOrders.map(({ item, type }) => ({ item, type }))}
+          />
+          <OrderHistory
+            id="successful-history"
+            title="Successful History"
+            orders={successfulOrders.map(({ item, type }) => ({ item, type }))}
+          />
+        </div>
+      </main>
+    </>
   );
 }

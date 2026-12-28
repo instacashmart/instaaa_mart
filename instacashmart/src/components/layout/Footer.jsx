@@ -1,159 +1,89 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../Logo";
+import { LocationButton } from "../LocationGate";
+import asteroicLogo from "../../assets/logos/asteroic.png";
 import { sellCategoryPath } from "../../data/sellBrands";
-import { SUPPORT_PHONE } from "../../data/site";
+import "./footer.css";
 
-const FOOTER_SELL_LINKS = [
-  ["phone", "Sell Old Phone"],
-  ["laptop", "Sell Old Laptop"],
-  ["tablet", "Sell Old Tablet"],
-  ["smartwatch", "Sell Smartwatch"],
-  ["earbuds", "Sell Earbuds"],
-  ["console", "Sell Gaming Console"],
+const sections = [
+  ["Sell a device", [
+    ["Phones", sellCategoryPath("phone")],
+    ["Laptops", sellCategoryPath("laptop")],
+    ["Tablets", sellCategoryPath("tablet")],
+    ["Smartwatches", sellCategoryPath("smartwatch")],
+    ["Earbuds", sellCategoryPath("earbuds")],
+    ["Gaming consoles", sellCategoryPath("console")],
+    ["Cameras", sellCategoryPath("camera")],
+  ]],
+  ["Explore", [
+    ["Browse brands", "/brands"],
+    ["Sell a bike or car", "/bikes-cars/sell"],
+    ["Shop bikes and cars", "/bikes-cars"],
+    ["How it works", "/how-it-works"],
+    ["Why InstaCashMart", "/#why-us"],
+    ["Seller reviews", "/reviews"],
+  ]],
+  ["Help and account", [
+    ["Track a pickup", "/track"],
+    ["My profile", "/profile"],
+    ["Frequently asked questions", "/faqs"],
+    ["Share feedback", "/feedback"],
+    ["Admin panel", "/admin"],
+  ]],
 ];
 
-const FOOTER_COMPANY_LINKS = [
-  ["/how-it-works", "How it Works"],
-  ["/#why-us", "Why InstaCashMart"],
-  ["/faqs", "FAQs & Help"],
-  ["/reviews", "Customer Reviews"],
-  ["/feedback", "Feedback"],
-  ["/admin", "Admin Panel"],
-  ["/", "Become a Pickup Rider"],
-  ["/", "Corporate Bulk Buyback"],
-];
-
-const SOCIAL_ICONS = [
-  "fa-x-twitter",
-  "fa-facebook-f",
-  "fa-instagram",
-  "fa-linkedin-in",
-];
-
-const LEGAL_LINKS = [
-  "Terms of Service",
-  "Privacy Policy",
-  "Buyback Policy",
-  "E-Waste Compliance",
-];
+function FooterLinks({ title, links }) {
+  return (
+    <div className="foot-links">
+      <h3>{title}</h3>
+      <ul>
+        {links.map(([label, path]) => (
+          <li key={path}><Link to={path}>{label}</Link></li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export function Footer() {
+  const { pathname } = useLocation();
   return (
-    <footer className="mt-6 bg-dark-900 text-slate-300 pt-16 pb-24 xl:pb-12 border-t border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="reveal-group grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-slate-800">
-          <div className="lg:col-span-2 space-y-4">
-            <Link to="/" className="inline-flex">
-              <Logo className="h-12" />
-            </Link>
-            <p className="text-xs text-slate-400 max-w-sm leading-relaxed">
-              InstaCashMart is India's premier instant electronics trade-in and
-              re-commerce network. Enabling consumers to monetize old tech
-              safely while championing circular electronics recycling.
-            </p>
-            <div className="flex items-center gap-3 pt-2">
-              {SOCIAL_ICONS.map((A) => (
-                <a
-                  key={A}
-                  href="#"
-                  aria-label={A.replace("fa-", "")}
-                  className="w-9 h-9 rounded-full bg-slate-800 hover:bg-brand-600 text-slate-300 hover:text-white flex items-center justify-center transition text-xs"
-                >
-                  <i className={`fa-brands ${A}`} />
-                </a>
-              ))}
-            </div>
-          </div>
+    <footer className="site-footer">
+      <div className="foot-wrap">
+        {pathname !== "/track" && <div className="foot-banner">
+          <svg viewBox="0 0 80 72" aria-hidden="true" width="80" height="72">
+            <path d="M6 29 35 15l29 14-29 15Z" fill="#a9ecc4"/>
+            <path d="m6 29 29 15v26L6 55Z" fill="#51cf91"/>
+            <path d="M35 44 64 29v26L35 70Z" fill="#198b63"/>
+            <path d="m17 24 8-4 29 14v13l-8 4V38Z" fill="#ffefb4"/>
+            <path d="M58 42C52 35 41 25 41 17a17 17 0 1 1 34 0c0 8-11 18-17 25Z" fill="#004d39" stroke="#e2faed" strokeWidth="3"/>
+            <circle cx="58" cy="17" r="6" fill="#e2faed"/>
+          </svg>
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-4">
-              Sell Gadgets
-            </h4>
-            <ul className="space-y-2.5 text-xs text-slate-400">
-              {FOOTER_SELL_LINKS.map(([A, e]) => (
-                <li key={A}>
-                  <Link
-                    to={sellCategoryPath(A)}
-                    className="hover:text-brand-400 transition"
-                  >
-                    {e}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link
-                  to="/bikes-cars/sell"
-                  className="hover:text-brand-400 transition"
-                >
-                  Sell Bike or Car
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/bikes-cars"
-                  className="hover:text-brand-400 transition"
-                >
-                  Buy Used Bikes & Cars
-                </Link>
-              </li>
-            </ul>
+            <h2>Already booked a pickup?</h2>
+            <p>Check the status with your order ID.</p>
           </div>
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-4">
-              Company
-            </h4>
-            <ul className="space-y-2.5 text-xs text-slate-400">
-              {FOOTER_COMPANY_LINKS.map(([A, e]) => (
-                <li key={e}>
-                  <Link to={A} className="hover:text-brand-400 transition">
-                    {e}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          <Link to="/track">Track my pickup <span aria-hidden="true">→</span></Link>
+        </div>}
+        <div className="foot-main">
+          <div className="foot-brand">
+            <Link to="/"><Logo className="h-11" /></Link>
+            <p>Free doorstep pickup for your used devices. Get paid after inspection.</p>
+            <LocationButton />
           </div>
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-4">
-              Contact & Support
-            </h4>
-            <div className="space-y-3 text-xs text-slate-400">
-              <p className="flex items-center gap-2">
-                <i className="fa-solid fa-phone text-brand-400" />
-                <span>{SUPPORT_PHONE} (Toll Free)</span>
-              </p>
-              <p className="flex items-center gap-2">
-                <i className="fa-solid fa-envelope text-brand-400" />
-                <span>support@instacashmart.in</span>
-              </p>
-              <p className="flex items-center gap-2">
-                <i className="fa-solid fa-clock text-brand-400" />
-                <span>Mon - Sun: 9:00 AM - 9:00 PM</span>
-              </p>
-            </div>
-          </div>
+          <nav aria-label="Footer">
+            {sections.map(([title, links]) => <FooterLinks key={title} title={title} links={links} />)}
+          </nav>
         </div>
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-4">
-          <p>
-            © 2026 InstaCashMart Technologies Pvt. Ltd. All rights reserved.
-          </p>
-          <div className="flex flex-wrap justify-center items-center gap-x-5 gap-y-2">
-            {LEGAL_LINKS.map((A) => (
-              <Link key={A} to="/" className="hover:text-slate-300 transition">
-                {A}
-              </Link>
-            ))}
-          </div>
-        </div>
-        <p className="pt-6 text-center text-sm font-bold text-slate-400">
-          Powered by{" "}
-          <a
-            href="https://asteroic.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-extrabold text-white hover:text-brand-400 transition"
-          >
-            asteroic
+        <div className="foot-meta">
+          <small>© {new Date().getFullYear()} InstaCashMart Technologies Pvt. Ltd.</small>
+          <a href="https://asteroic.com" target="_blank" rel="noopener noreferrer">
+            Powered by <img src={asteroicLogo} alt="" /> <strong>Asteroic</strong>
           </a>
-        </p>
+          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>
+            Back to top ↑
+          </button>
+        </div>
       </div>
     </footer>
   );

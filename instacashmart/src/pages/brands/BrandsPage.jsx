@@ -52,9 +52,6 @@ export function BrandsPage() {
                       <h2 className="text-base font-extrabold text-slate-900 group-hover:text-brand-700 transition">
                         {A.label}
                       </h2>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        {e.length} brands
-                      </p>
                     </div>
                   </div>
                   <div
@@ -69,14 +66,9 @@ export function BrandsPage() {
                         <BrandLogo brand={r} />
                       </span>
                     ))}
-                    {e.length > BRANDS_PREVIEW_COUNT && (
-                      <span className="shrink-0 text-[11px] font-bold text-slate-500 px-1">
-                        +{e.length - BRANDS_PREVIEW_COUNT}
-                      </span>
-                    )}
                   </div>
                   <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-brand-700">
-                    View all {e.length} brands{" "}
+                    View all brands{" "}
                     <i className="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-0.5 transition" />
                   </span>
                 </Link>

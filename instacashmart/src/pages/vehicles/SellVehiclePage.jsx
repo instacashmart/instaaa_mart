@@ -1,8 +1,10 @@
-import { useRef, useState } from "react";
+import { ProductArt } from "../../components/ProductArt";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { BackToHome } from "../../components/BackToHome";
 import { RadioTiles } from "../../components/RadioTiles";
 import { useApp } from "../../context/AppContext";
+import { signInWithGoogle } from "../../firebase";
 import {
   FUEL_TYPES,
   OWNER_OPTIONS,
@@ -110,9 +112,14 @@ export function SellVehiclePage() {
     phone: user?.mobile || "",
     ...vehicleFormFromParams(r),
   }));
+  // The location may be picked after this page has already loaded.
+  useEffect(() => {
+    setA((h) => (h.city ? h : { ...h, city }));
+  }, [city]);
   const [i, setI] = useState(null);
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
   const PRef = useRef(null);
   const x = (U) => (B) =>
     setA((h) => ({
@@ -143,6 +150,8 @@ export function SellVehiclePage() {
     owners: a.owners,
   });
   const u = vehicleType(a.type);
+  const firstCell = a.type === "car" ? 0 : 4;
+  const art = cell => <ProductArt category="vehicles" cell={cell} />;
   const H = (U) =>
     setA((B) => ({
       ...B,
@@ -169,9 +178,32 @@ export function SellVehiclePage() {
   };
   const R = async (U) => {
     U.preventDefault();
+    if (saving) {
+      return;
+    }
     if (!w || !F) {
       showToast("Please choose the brand and model");
       return;
+    }
+    setSaveError("");
+    setSaving(true);
+    let customer = user;
+    if (!customer) {
+      setSigningIn(true);
+      try {
+        customer = (await signInWithGoogle()).user;
+      } catch (error) {
+        setSaveError(
+          error.code === "auth/popup-closed-by-user" ||
+            error.code === "auth/cancelled-popup-request"
+            ? "Please sign in with Google to submit your listing."
+            : error.message || "Google sign-in failed. Please try again.",
+        );
+        setSigningIn(false);
+        setSaving(false);
+        return;
+      }
+      setSigningIn(false);
     }
     const h = {
       id: store.newId("CNV"),
@@ -194,9 +226,10 @@ export function SellVehiclePage() {
       sellerType: "owner",
       sellerName: a.name.trim(),
       phone: a.phone.trim(),
+      userId: customer.uid,
+      userEmail: customer.email || "",
+      userName: customer.displayName || "",
     };
-    setSaving(true);
-    setSaveError("");
     try {
       await store.addAndWait("vehicles", h);
     } catch (error) {
@@ -265,17 +298,18 @@ export function SellVehiclePage() {
       <BackToHome />
       <div className="max-w-7xl mx-3 sm:mx-4 xl:mx-auto mt-4 grid lg:grid-cols-3 gap-4 items-start">
         <form
-          onSubmit={R}
+          aria-label="Vehicle listing" onSubmit={R}
           className="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 space-y-5"
         >
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
-              Sell Your Bike or Car
+              Sell your bike or car
             </h1>
             <p className="text-sm text-slate-500 mt-1">
               Get an instant price estimate and submit your listing for review
             </p>
           </div>
+          <h2>{art(firstCell)}{u.short} details</h2>
           <div>
             <span className={sellLabelClass}>What are you selling? *</span>
             <RadioTiles
@@ -288,9 +322,7 @@ export function SellVehiclePage() {
                 value: U.key,
                 content: (
                   <>
-                    <i
-                      className={`fa-solid ${U.icon} text-xl text-brand-600 block mb-1`}
-                    />
+                    <img className="vehicle-choice" src={U.tileImage} alt="" />
                     {U.label}
                   </>
                 ),
@@ -403,7 +435,7 @@ export function SellVehiclePage() {
               />
             </div>
             <div>
-              <label htmlFor="vYear" className={sellLabelClass}>
+              <label htmlFor="vYear" className={sellLabelClass}>{art(11)}
                 Year *
               </label>
               <select
@@ -422,7 +454,7 @@ export function SellVehiclePage() {
               </select>
             </div>
             <div>
-              <label htmlFor="vKm" className={sellLabelClass}>
+              <label htmlFor="vKm" className={sellLabelClass}>{art(firstCell + 2)}
                 Kms driven *
               </label>
               <input
@@ -439,7 +471,7 @@ export function SellVehiclePage() {
             </div>
           </div>
           <div>
-            <span className={sellLabelClass}>Fuel *</span>
+            <span className={sellLabelClass}>{art(9)}Fuel *</span>
             <RadioTiles
               name="vFuel"
               columns="grid-cols-4"
@@ -454,7 +486,7 @@ export function SellVehiclePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <span className={sellLabelClass}>
-                {a.type === "car" ? "Transmission *" : "Gears *"}
+                {art(10)}{a.type === "car" ? "Transmission *" : "Gears *"}
               </span>
               <RadioTiles
                 name="vTransmission"
@@ -473,7 +505,7 @@ export function SellVehiclePage() {
               />
             </div>
             <div>
-              <span className={sellLabelClass}>Ownership *</span>
+              <span className={sellLabelClass}>{art(8)}Ownership *</span>
               <RadioTiles
                 name="vOwners"
                 value={a.owners}
@@ -485,9 +517,10 @@ export function SellVehiclePage() {
               />
             </div>
           </div>
+          <h2>{art(13)}Price and location</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="vCity" className={sellLabelClass}>
+              <label htmlFor="vCity" className={sellLabelClass}>{art(12)}
                 City *
               </label>
               <input
@@ -496,12 +529,12 @@ export function SellVehiclePage() {
                 required
                 value={a.city}
                 onChange={x("city")}
-                placeholder="e.g. Bengaluru"
+                placeholder="e.g. Chennai"
                 className={sellInputClass}
               />
             </div>
             <div>
-              <label htmlFor="vPrice" className={sellLabelClass}>
+              <label htmlFor="vPrice" className={sellLabelClass}>{art(13)}
                 Your asking price (₹) *
               </label>
               <input
@@ -529,19 +562,23 @@ export function SellVehiclePage() {
           </div>
           <div>
             <label htmlFor="vDesc" className={sellLabelClass}>
-              Description
+              Vehicle condition and service history
             </label>
+            <div className="vehicle-hints" id="vehicle-tips">
+              <div>{art(firstCell + 1)}<span>{a.type === "car" ? "Dents, paint and scratches" : "Tank and panel scratches"}</span></div>
+              <div>{art(firstCell + 3)}<span>{a.type === "car" ? "Engine, brakes and AC" : "Engine, brakes and chain"}</span></div>
+            </div>
             <textarea
-              id="vDesc"
+              id="vDesc" aria-describedby="vehicle-tips"
               rows={3}
               value={a.description}
               onChange={x("description")}
-              placeholder="Service history, insurance validity, new tyres, any scratches..."
+              placeholder="Describe any damage, repairs or mechanical issues…"
               className={sellInputClass}
             />
           </div>
           <div>
-            <span className={sellLabelClass}>Photo</span>
+            <span className={sellLabelClass}>{art(14)}Photo</span>
             <div className="flex items-center gap-3">
               {a.image ? (
                 <img
@@ -585,7 +622,8 @@ export function SellVehiclePage() {
               )}
             </div>
           </div>
-          <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <h2>{art(15)}Contact details</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor="vName" className={sellLabelClass}>
                 Your name *
@@ -627,9 +665,21 @@ export function SellVehiclePage() {
             disabled={saving}
             className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm py-3.5 rounded-xl shadow-lg shadow-brand-500/20 transition flex items-center justify-center gap-2"
           >
-            <span>{saving ? "Saving…" : "Post Listing"}</span>
+            <span>
+              {signingIn
+                ? "Signing in…"
+                : saving
+                  ? "Saving…"
+                  : "Confirm & Post Listing"}
+            </span>
             <i className="fa-solid fa-arrow-right" />
           </button>
+          {!user && (
+            <p className="text-[11px] text-slate-500 text-center -mt-2">
+              <i className="fa-brands fa-google mr-1" />
+              You'll be asked to sign in with Google before your listing is submitted.
+            </p>
+          )}
         </form>
         <aside className="lg:sticky lg:top-44 space-y-4">
           <div className="rounded-2xl bg-dark-900 text-white p-5 sm:p-6">

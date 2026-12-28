@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { SimpleHeader, headerButtonClass } from "../../components/Logo";
+import { YesNoList } from "./YesNoList";
 
 // Step 2 of the sell flow: quick Yes/No checks, carried to the pickup page in the URL.
 const Q = {
   calls: {
     label: "Calls working",
     question: "Are you able to make and receive calls?",
-    hint: "Check your device for cellular network connectivity issues.",
+    hint: "Try a call with your SIM card.",
   },
   powerOn: {
     label: "Powers on & works",
@@ -76,8 +77,9 @@ const Q = {
   },
   gstBill: {
     label: "GST bill with same IMEI/serial",
-    question: "Do you have a GST valid bill with the same IMEI / serial number?",
-    hint: "Make sure your bill has the device IMEI or serial number mentioned on it.",
+    question:
+      "Do you have a GST invoice matching this device?",
+    hint: "Check the IMEI or serial number on the invoice.",
   },
 };
 
@@ -92,27 +94,36 @@ const BY_CATEGORY = {
   camera: ["powerOn", "lens", "shutter", "warranty", "gstBill"],
 };
 
+const basics = {
+  phone: "Calls and touchscreen",
+  tablet: "Power and touchscreen",
+  laptop: "Power, display and keyboard",
+  smartwatch: "Power, touch and battery",
+  earbuds: "Sound and charging",
+  console: "Power, controller and games",
+  camera: "Power, lens and focus",
+};
+
 const withKey = (key) => ({ key, ...Q[key] });
 export const deviceQuestions = (category) =>
   (BY_CATEGORY[category] || ["powerOn", "warranty", "gstBill"]).map(withKey);
 // Every check, for showing answers on orders of any device type.
 export const ALL_DEVICE_QUESTIONS = Object.keys(Q).map(withKey);
 
-export const SELL_STEPS = 4;
 
 export function DeviceQuestionsPage() {
   const [params] = useSearchParams();
+  const location = useLocation();
   const navigate = useNavigate();
   const questions = deviceQuestions(params.get("cat"));
   const [answers, setAnswers] = useState(() =>
-    Object.fromEntries(
+    location.state?.checks || Object.fromEntries(
       questions.map(({ key }) => [key, params.get(key) || ""]),
     ),
   );
   useEffect(() => {
     document.title = "Tell us more about your device | InstaCashMart";
   }, []);
-  const done = questions.every(({ key }) => answers[key]);
   const next = () => {
     const q = new URLSearchParams(params);
     for (const { key } of questions) {
@@ -129,7 +140,7 @@ export function DeviceQuestionsPage() {
           <Link
             to={back}
             onClick={(ev) => {
-              if (window.history.length > 1) {
+              if (window.history.state?.idx > 0) {
                 ev.preventDefault();
                 navigate(-1);
               }
@@ -141,68 +152,18 @@ export function DeviceQuestionsPage() {
           </Link>
         }
       />
-      <main className="max-w-3xl mx-3 sm:mx-4 md:mx-auto mt-4 mb-10">
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">
-            Step 2 of {SELL_STEPS}
-          </span>
-          <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 mt-2">
-            Tell us more about your device
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            {params.get("model") ? `${params.get("model")} • ` : ""}These answers
-            help us prepare an accurate inspection quote.
-          </p>
-          <div className="mt-5 divide-y divide-slate-100">
-            {questions.map(({ key, question, hint }) => (
-              <fieldset key={key} className="py-4 first:pt-0">
-                <legend className="text-sm font-bold text-slate-900">
-                  {question}
-                </legend>
-                <p className="text-xs text-slate-500 mt-0.5">{hint}</p>
-                <div className="flex gap-2 mt-2.5">
-                  {["Yes", "No"].map((opt) => {
-                    const on = answers[key] === opt;
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => setAnswers((a) => ({ ...a, [key]: opt }))}
-                        className={`min-w-[72px] px-5 py-2.5 rounded-xl border text-sm transition ${on ? "border-brand-600 bg-brand-50/40 font-bold text-slate-900" : "border-slate-200 text-slate-700 hover:border-slate-400"}`}
-                      >
-                        {opt}
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            ))}
-          </div>
-          <div className="flex items-center gap-3 mt-4 pt-4 border-t border-slate-100">
-            <button
-              type="button"
-              onClick={() => navigate(-1)}
-              className="px-5 py-3 rounded-xl border border-slate-200 text-sm font-bold text-slate-700 hover:border-slate-400 transition"
-            >
-              Back
-            </button>
-            <button
-              type="button"
-              disabled={!done}
-              onClick={next}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-bold transition"
-            >
-              Continue <i className="fa-solid fa-arrow-right text-xs" />
-            </button>
-          </div>
-          {!done && (
-            <p className="text-[11px] text-slate-400 mt-2">
-              Answer all {questions.length} questions to continue.
-            </p>
-          )}
-        </section>
-      </main>
+      <YesNoList category={params.get("cat") || "phone"}
+        groups={[
+          { cell: 6, title: basics[params.get("cat")] || "Power", questions: questions.slice(0, -2) },
+          { cell: 5, title: "Warranty and purchase bill", questions: questions.slice(-2) },
+        ]}
+        step={2}
+        model={params.get("model")}
+        answers={answers}
+        setAnswers={setAnswers}
+        next={next}
+        back={() => window.history.state?.idx > 0 ? navigate(-1) : navigate(back)}
+      />
     </>
   );
 }

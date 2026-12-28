@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import {
+  addDoc,
   collection,
   deleteDoc,
   doc,
   getDocs,
+  getDoc,
   onSnapshot,
   query,
   setDoc,
@@ -58,6 +60,8 @@ const PUBLIC_COLLECTIONS = new Set([
   "vehicleProducts",
 ]);
 const subscribers = new Map();
+// Lists that didn't fit in browser storage, kept for as long as the page is open.
+const memoryLists = new Map();
 const recentFirestoreErrors = new Set();
 
 function emitFirestoreError(error) {
@@ -77,21 +81,15 @@ function emitFirestoreError(error) {
 
 function firestoreErrorMessage(error) {
   if (error?.code === "auth/operation-not-allowed") {
-    return "Enable Anonymous Authentication in Firebase Console to save customer submissions.";
+    return "The required Firebase sign-in provider is not enabled.";
   }
   if (error?.code === "permission-denied") {
     return "Firestore denied this operation. Check Firebase Authentication and the deployed rules; catalog/admin writes require an admin claim.";
   }
   if (error?.code === "unauthenticated") {
-    return "Firestore needs an authenticated user. Enable Anonymous Authentication in Firebase.";
+    return "Please sign in to Firebase before submitting. The record was not saved.";
   }
   return error?.message || "Firestore could not save this change.";
-}
-
-function localWriteList(key, items) {
-  if (!writeList(key, items)) {
-    throw new Error("Browser storage is full or blocked.");
-  }
 }
 
 function preserveLocalData(key) {
@@ -143,11 +141,22 @@ async function writeRemote(key, item) {
   }
   const user = await getFirebaseUser();
   if (!user) {
-    throw new Error("Firebase is not configured. This record was not saved to Firestore.");
+    throw new Error(
+      CUSTOMER_COLLECTIONS.has(key)
+        ? "Please sign in with Google before submitting. The record was not saved."
+        : "Please sign in to Firebase before saving. The change was not saved.",
+    );
   }
   const data = await prepareDocument(key, item, user);
-  await setDoc(doc(db, key, String(item.id)), data);
-  return { ...data, id: String(item.id) };
+  let recordId;
+  if (item.id) {
+    recordId = String(item.id);
+    await setDoc(doc(db, key, recordId), data);
+  } else {
+    const ref = await addDoc(collection(db, key), data);
+    recordId = ref.id;
+  }
+  return { ...data, id: recordId };
 }
 
 async function addAndWait(key, item) {
@@ -166,12 +175,20 @@ async function addAndWait(key, item) {
     saved,
     ...readList(key).filter((entry) => entry.id !== item.id),
   ];
-  if (!writeList(key, next)) {
-    emitFirestoreError(
-      new Error("Firestore saved the record, but the browser cache could not be updated."),
-    );
-  }
+  writeList(key, next);
   return true;
+}
+
+async function removeAndWait(key, id) {
+  if (!db) {
+    throw new Error("Firebase is not configured. Nothing was deleted.");
+  }
+  try {
+    await deleteDoc(await resolveRemoteDocument(key, String(id)));
+  } catch (error) {
+    throw new Error(firestoreErrorMessage(error), { cause: error });
+  }
+  writeList(key, readList(key).filter((item) => item.id !== id));
 }
 
 async function updateAndWait(key, id, changes) {
@@ -188,11 +205,7 @@ async function updateAndWait(key, id, changes) {
   const next = readList(key).map((entry) =>
     entry.id === id ? { ...entry, ...changes } : entry,
   );
-  if (!writeList(key, next)) {
-    emitFirestoreError(
-      new Error("Firestore saved the change, but the browser cache could not be updated."),
-    );
-  }
+  writeList(key, next);
   return true;
 }
 
@@ -202,7 +215,7 @@ async function updateRemote(key, id, changes) {
   }
   const user = await getFirebaseUser();
   if (!user) {
-    throw new Error("Firebase is not configured. This record was not saved to Firestore.");
+    throw new Error("Please sign in to Firebase before saving. The change was not saved.");
   }
   const patch = { ...changes };
   if (key === "vehicles" && Object.hasOwn(patch, "status")) {
@@ -217,8 +230,23 @@ async function updateRemote(key, id, changes) {
       key === "sellModels" || key === "vehicleProducts") {
     patch.isPublished = true;
   }
-  await updateDoc(doc(db, key, String(id)), patch);
+  await updateDoc(await resolveRemoteDocument(key, String(id)), patch);
   return true;
+}
+
+async function resolveRemoteDocument(key, id) {
+  const directRef = doc(db, key, id);
+  const direct = await getDoc(directRef);
+  if (direct.exists()) {
+    return directRef;
+  }
+  const matches = await getDocs(
+    query(collection(db, key), where("id", "==", id)),
+  );
+  if (!matches.empty) {
+    return matches.docs[0].ref;
+  }
+  return directRef;
 }
 
 async function replaceRemote(key, items) {
@@ -227,7 +255,7 @@ async function replaceRemote(key, items) {
   }
   const user = await getFirebaseUser();
   if (!user) {
-    throw new Error("Firebase Authentication is not ready.");
+    throw new Error("Please sign in to Firebase before saving. The change was not saved.");
   }
   const current = await getDocs(collection(db, key));
   const batch = writeBatch(db);
@@ -281,10 +309,11 @@ function startFirestoreSubscription(key, entry) {
       if (generation !== entry.generation) {
         return;
       }
+      const isAdmin = hasAdminAccess(user, token.claims);
       const queries = firestoreQueries(
         key,
         user,
-        hasAdminAccess(user, token.claims),
+        isAdmin,
       );
       const results = new Map();
       const stops = queries.map((source, index) =>
@@ -294,12 +323,27 @@ function startFirestoreSubscription(key, entry) {
             if (generation !== entry.generation) {
               return;
             }
+            if (isAdmin) {
+              for (const record of snapshot.docs) {
+                const data = record.data();
+                const bookingId = data.id ? String(data.id) : "";
+                if (bookingId && record.id !== bookingId) {
+                  setDoc(doc(db, key, bookingId), data)
+                    .then(() => deleteDoc(record.ref))
+                    .catch((error) => emitFirestoreError(error));
+                }
+              }
+            }
             results.set(
               index,
-              snapshot.docs.map((record) => ({
-                ...record.data(),
-                id: record.id,
-              })),
+              snapshot.docs.map((record) => {
+                const data = record.data();
+                return {
+                  ...data,
+                  id: String(data.id || record.id),
+                  _firestoreId: record.id,
+                };
+              }),
             );
             const merged = new Map();
             for (const records of results.values()) {
@@ -324,12 +368,7 @@ function startFirestoreSubscription(key, entry) {
                 ),
               );
             }
-            try {
-              localWriteList(key, records);
-            } catch (error) {
-              emitFirestoreError(error);
-              return;
-            }
+            writeList(key, records);
             for (const update of entry.listeners) {
               update(records);
             }
@@ -428,6 +467,9 @@ export const ORDER_STEPS = {
 };
 
 function readList(A) {
+  if (memoryLists.has(A)) {
+    return memoryLists.get(A);
+  }
   try {
     const e = localStorage.getItem(STORAGE_KEYS[A]);
     if (e === null && A === "trending") {
@@ -446,20 +488,27 @@ function readList(A) {
   }
 }
 
+// Firestore holds the real data, so a full or blocked browser storage must not
+// stop the page from updating. Without Firestore it is a real failure.
 function writeList(A, e) {
   try {
     localStorage.setItem(STORAGE_KEYS[A], JSON.stringify(e));
-    window.dispatchEvent(new Event(CHANGE_EVENT));
-    return true;
+    memoryLists.delete(A);
   } catch {
-    return false;
+    if (!db) {
+      return false;
+    }
+    memoryLists.set(A, e);
   }
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+  return true;
 }
 
 export const store = {
   list: readList,
   addAndWait,
   updateAndWait,
+  removeAndWait,
   add(A, e) {
     const before = readList(A);
     if (!writeList(A, [e, ...before])) {
@@ -501,7 +550,7 @@ export const store = {
     }
     if (db) {
       persistInBackground(
-        async () => deleteDoc(doc(db, A, String(e))),
+        async () => deleteDoc(await resolveRemoteDocument(A, String(e))),
         () => writeList(A, before),
       );
     }
@@ -546,7 +595,7 @@ export const store = {
         async () => {
           const user = await getFirebaseUser();
           if (!user) {
-            throw new Error("Firebase Authentication is not ready.");
+            throw new Error("Please sign in to Firebase before saving. The change was not saved.");
           }
           await Promise.all(
             r.map((item, index) =>
@@ -559,17 +608,17 @@ export const store = {
     }
     return true;
   },
-  setStatus(A, e, t) {
+  async setStatusAndWait(A, e, t) {
     const r = readList(A).find((n) => n.id === e);
     if (!r) {
-      return false;
+      throw new Error(`${e} was not found. Refresh the page and try again.`);
     }
     const history = {
       New: r.createdAt,
       ...(r.history || {}),
       [t]: new Date().toISOString(),
     };
-    return this.update(A, e, {
+    return updateAndWait(A, e, {
       status: t,
       history,
     });

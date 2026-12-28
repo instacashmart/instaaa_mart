@@ -1,27 +1,34 @@
 import { OTHER_BRAND } from "../../data/sellBrands";
 import {
   SELL_CATALOG,
-  VARIANT_OPTIONS,
   findModel,
+  variantOptions,
 } from "../../data/sellCatalog";
 
-const defaultVariants = (A) => ({
-  storage: VARIANT_OPTIONS[A]?.storage?.def ?? null,
-  ram: VARIANT_OPTIONS[A]?.ram?.def ?? null,
+// The catalog model at this brand/index, or null.
+const modelAt = (A, e, t) =>
+  t == null ? null : SELL_CATALOG[A]?.models[e]?.[t] || null;
+
+const defaultVariants = (A, model) => ({
+  storage: variantOptions(A, model)?.storage?.def ?? null,
+  ram: variantOptions(A, model)?.ram?.def ?? null,
 });
 
-export const initialSelection = (A, e, t = null) => ({
-  category: A,
-  brand: e || SELL_CATALOG[A].brands[0],
-  modelIndex: t,
-  ...defaultVariants(A),
-});
+export const initialSelection = (A, e, t = null) => {
+  const brand = e || SELL_CATALOG[A].brands[0];
+  return {
+    category: A,
+    brand,
+    modelIndex: t,
+    ...defaultVariants(A, modelAt(A, brand, t)),
+  };
+};
 
 // Storage and RAM picked on the model page arrive as their labels ("128 GB").
-function variantsFromParams(A, category) {
+function variantsFromParams(A, category, model) {
   const out = {};
   for (const key of ["storage", "ram"]) {
-    const idx = VARIANT_OPTIONS[category]?.[key]?.opts.indexOf(A.get(key));
+    const idx = variantOptions(category, model)?.[key]?.opts.indexOf(A.get(key));
     if (idx >= 0) {
       out[key] = idx;
     }
@@ -46,7 +53,11 @@ export function selectionFromParams(A) {
     if (a) {
       return {
         ...initialSelection(a.category, a.brand, a.index),
-        ...variantsFromParams(A, a.category),
+        ...variantsFromParams(
+          A,
+          a.category,
+          modelAt(a.category, a.brand, a.index),
+        ),
         quickModel,
       };
     }

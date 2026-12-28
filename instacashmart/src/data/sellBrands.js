@@ -316,6 +316,22 @@ export const SELL_PAGES = {
         wide: true,
       },
       {
+        key: "Lenovo",
+        name: "Lenovo",
+        tagline: "K Note, A & Z series",
+        logo: lenovoLogo,
+        wide: true,
+      },
+      {
+        key: "Ai+",
+        name: "Ai+",
+        tagline: "NovaFlip & Pulse",
+        wordmark: {
+          text: "Ai+",
+          className: "text-black font-black tracking-tight",
+        },
+      },
+      {
         key: "Google",
         name: "Google Pixel",
         tagline: "Pixel 8 & 7 series",

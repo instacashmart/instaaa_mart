@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  formatDate,
   formatDateTime,
   formatShortDateTime,
   orderTitle,
@@ -27,15 +28,42 @@ function StatusBadge({ type, item }) {
 }
 
 export function AdminOrderCard({ type, item, rows, showToast }) {
-  const onSetStatus = (i) => {
-    store.setStatus(type, item.id, i);
-    const f = ORDER_STEPS[type].find((P) => P.status === i);
-    showToast(`${item.id}: ${f ? f.label : i}`);
+  const [busy, setBusy] = useState(false);
+  // Shows the success message only once Firestore has confirmed the change.
+  const run = async (action, successMessage) => {
+    setBusy(true);
+    try {
+      await action();
+      showToast(successMessage);
+    } catch (error) {
+      console.error(`Could not update ${item.id}:`, error);
+      showToast(`${item.id} was not changed: ${error.message}`);
+    } finally {
+      setBusy(false);
+    }
   };
+  const onSetStatus = (i) => {
+    const f = ORDER_STEPS[type].find((P) => P.status === i);
+    run(
+      () => store.setStatusAndWait(type, item.id, i),
+      `${item.id}: ${f ? f.label : i}`,
+    );
+  };
+  const onSaveNote = (note) =>
+    run(
+      () =>
+        store.updateAndWait(type, item.id, {
+          note,
+          noteAt: new Date().toISOString(),
+        }),
+      `Update saved for ${item.id}`,
+    );
   const n = () => {
     if (window.confirm(`Delete ${item.id}? This cannot be undone.`)) {
-      store.remove(type, item.id);
-      showToast(`${item.id} deleted`);
+      run(
+        () => store.removeAndWait(type, item.id),
+        `${item.id} deleted`,
+      );
     }
   };
   return (
@@ -57,19 +85,28 @@ export function AdminOrderCard({ type, item, rows, showToast }) {
           <button
             type="button"
             onClick={n}
+            disabled={busy}
             aria-label="Delete"
-            className="w-8 h-8 rounded-lg border border-slate-200 text-slate-400 hover:text-red-600 hover:border-red-300 transition"
+            className="w-8 h-8 rounded-lg border border-slate-200 text-slate-400 hover:text-red-600 hover:border-red-300 transition disabled:opacity-50"
           >
             <i className="fa-solid fa-trash-can text-xs" />
           </button>
         </div>
       </div>
+      <div className="pickup-overview">
+        <span><i className="fa-solid fa-user" />{item.customerName || "Customer"}</span>
+        {item.date && <span><i className="fa-solid fa-calendar-day" />{formatDate(item.date)} {item.timeSlot}</span>}
+        {item.location && <span><i className="fa-solid fa-location-dot" />{item.location}</span>}
+      </div>
       <OrderTracker
         type={type}
         item={item}
         onSetStatus={onSetStatus}
-        showToast={showToast}
+        onSaveNote={onSaveNote}
+        busy={busy}
       />
+      <details className="pickup-details">
+        <summary>Customer and device details</summary>
       <div className="mt-3 pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-1.5 text-xs">
         {rows
           .filter(([, i]) => i)
@@ -82,11 +119,12 @@ export function AdminOrderCard({ type, item, rows, showToast }) {
             </div>
           ))}
       </div>
+      </details>
     </article>
   );
 }
 
-function OrderTracker({ type, item, onSetStatus, showToast }) {
+function OrderTracker({ type, item, onSetStatus, onSaveNote, busy }) {
   const a = ORDER_STEPS[type];
   const disabled = item.status === "Cancelled";
   const i = Math.max(
@@ -102,13 +140,6 @@ function OrderTracker({ type, item, onSetStatus, showToast }) {
     const j = a.filter((w) => f[w.status] || w.status === "New");
     onSetStatus(j[j.length - 1].status);
   };
-  const l = () => {
-    store.update(type, item.id, {
-      note: P.trim(),
-      noteAt: new Date().toISOString(),
-    });
-    showToast(`Update saved for ${item.id}`);
-  };
   return (
     <div className="mt-3 pt-3 border-t border-slate-100">
       <div className="flex items-center justify-between gap-3 mb-3">
@@ -119,7 +150,8 @@ function OrderTracker({ type, item, onSetStatus, showToast }) {
           <button
             type="button"
             onClick={c}
-            className="text-[11px] font-bold text-brand-700 hover:text-brand-800"
+            disabled={busy}
+            className="disabled:opacity-50 text-[11px] font-bold text-brand-700 hover:text-brand-800"
           >
             Reopen order
           </button>
@@ -127,7 +159,8 @@ function OrderTracker({ type, item, onSetStatus, showToast }) {
           <button
             type="button"
             onClick={() => onSetStatus("Cancelled")}
-            className="text-[11px] font-bold text-red-600 hover:text-red-700"
+            disabled={busy}
+            className="disabled:opacity-50 text-[11px] font-bold text-red-600 hover:text-red-700"
           >
             Cancel order
           </button>
@@ -145,7 +178,7 @@ function OrderTracker({ type, item, onSetStatus, showToast }) {
               )}
               <button
                 type="button"
-                disabled={disabled}
+                disabled={disabled || busy}
                 onClick={() => onSetStatus(j.status)}
                 title={`Mark as ${j.label}`}
                 className={`relative w-full flex flex-col items-center gap-1 text-center group ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
@@ -187,8 +220,9 @@ function OrderTracker({ type, item, onSetStatus, showToast }) {
         />
         <button
           type="button"
-          onClick={l}
-          className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold"
+          onClick={() => onSaveNote(P.trim())}
+          disabled={busy}
+          className="disabled:opacity-50 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold"
         >
           Save update
         </button>

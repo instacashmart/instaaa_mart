@@ -38,6 +38,7 @@ export function TrendingDevices({ query = "" }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-4">
           <SectionHeading
+            accent
             eyebrow={query ? "Search Results" : "High Demand This Week"}
             title={
               query
@@ -50,14 +51,14 @@ export function TrendingDevices({ query = "" }) {
               Get immediate top-dollar buyback quotes for these popular models
             </p>
           </SectionHeading>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100/80 self-start sm:self-auto">
             {a.map((i) => (
               <button
                 key={i.key}
                 type="button"
                 onClick={() => setA(i.key)}
                 aria-pressed={A === i.key}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${A === i.key ? "bg-slate-900 text-white shadow-sm" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${A === i.key ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-900"}`}
               >
                 {i.label}
               </button>
@@ -65,7 +66,7 @@ export function TrendingDevices({ query = "" }) {
           </div>
         </div>
         {n.length === 0 ? (
-          <div className="py-12 text-center text-sm text-slate-400 border border-dashed border-slate-200 rounded-2xl">
+          <div className="py-12 text-center text-sm text-slate-400 border border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
             {query
               ? `No trending devices match “${query}”. Try another device name.`
               : "No trending devices found in this category."}
@@ -78,7 +79,7 @@ export function TrendingDevices({ query = "" }) {
               return (
                 <div
                   key={i.id || i.name}
-                  className="group bg-white rounded-2xl border border-slate-200 hover:border-brand-500 p-5 shadow-xs hover:shadow-lg transition-all flex flex-col justify-between h-full glow-card"
+                  className="group bg-white rounded-2xl border border-slate-200/80 hover:border-brand-500 p-4 sm:p-5 shadow-xs transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/70 duration-300 flex flex-col justify-between h-full glow-card"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3 gap-2">
@@ -93,7 +94,7 @@ export function TrendingDevices({ query = "" }) {
                         </span>
                       )}
                     </div>
-                    <div className="h-28 flex items-center justify-center p-2 mb-3 bg-slate-50/70 rounded-xl overflow-hidden group-hover:bg-brand-50/30 transition-colors">
+                    <div className="h-36 flex items-center justify-center p-3 mb-4 bg-gradient-to-b from-slate-50 to-slate-100/40 rounded-xl overflow-hidden group-hover:from-brand-50/60 group-hover:to-white transition-colors">
                       {P ? (
                         <img
                           src={P}
@@ -119,7 +120,7 @@ export function TrendingDevices({ query = "" }) {
                       <span className="text-[10px] text-slate-400 block font-medium">
                         Get Up To
                       </span>
-                      <span className="text-base font-extrabold text-brand-600">
+                      <span className="text-lg font-extrabold text-brand-600 tracking-tight">
                         {formatPrice(i.price)}
                       </span>
                     </div>
@@ -136,7 +137,7 @@ export function TrendingDevices({ query = "" }) {
                           icon: i.icon || "fa-mobile-screen",
                         })
                       }
-                      className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-brand-600 text-white font-bold text-xs transition shrink-0"
+                      className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-brand-600 text-white font-bold text-xs shadow-sm transition shrink-0"
                     >
                       Buy Now
                     </button>

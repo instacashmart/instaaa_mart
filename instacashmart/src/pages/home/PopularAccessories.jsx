@@ -29,10 +29,14 @@ export function PopularAccessories() {
         className="max-w-7xl mx-3 sm:mx-4 xl:mx-auto mt-6"
         aria-label="Popular accessories"
       >
-        <div className="reveal bg-white rounded-2xl border border-slate-200 p-5 sm:p-8">
+        <div className="reveal rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] p-5 sm:p-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
             <div>
-              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="w-1 h-6 rounded-full bg-brand-500"
+                />
                 Popular accessories
               </h2>
               <p className="text-sm text-slate-500 mt-1">
@@ -46,28 +50,28 @@ export function PopularAccessories() {
                   category: "all",
                 })
               }
-              className="self-start sm:self-auto shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-brand-200 bg-brand-50 hover:bg-brand-100 text-xs font-bold text-brand-700 transition"
+              className="self-start sm:self-auto shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900 hover:bg-brand-600 text-xs font-bold text-white shadow-sm transition"
             >
               Shop all accessories{" "}
               <i className="fa-solid fa-arrow-right text-[10px]" />
             </button>
           </div>
-          <div className="reveal-group flex gap-3 sm:gap-4 overflow-x-auto custom-scrollbar pb-2">
+          <div className="reveal-group flex gap-3 sm:gap-4 overflow-x-auto custom-scrollbar pt-1 pb-3 -mx-1 px-1">
             {r.map((a) => (
               <button
                 key={a.id}
                 type="button"
                 onClick={() => openBuy(a)}
-                className="group shrink-0 w-40 sm:w-48 text-left rounded-xl border border-slate-200 hover:border-slate-300 hover:shadow-lg transition overflow-hidden bg-white"
+                className="group shrink-0 w-40 sm:w-48 text-left rounded-2xl border border-slate-200/80 hover:border-brand-500 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/70 duration-300 overflow-hidden bg-white"
               >
-                <span className="relative block aspect-square bg-slate-100 overflow-hidden">
+                <span className="relative block aspect-square bg-gradient-to-b from-slate-50 to-slate-100 overflow-hidden">
                   <ProductThumb
                     product={a}
                     boxClass="w-full h-full group-hover:scale-105 transition duration-500"
                     iconClass="text-5xl"
                   />
                   {discountPercent(a) > 0 && (
-                    <span className="absolute top-2 left-2 text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-600 text-white">
+                    <span className="absolute top-2 left-2 text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-600 text-white shadow-sm">
                       {discountPercent(a)}% off
                     </span>
                   )}

@@ -13,6 +13,8 @@ import oppoPhone from "../assets/models/oppo-phone.jpg";
 import redmiPhone from "../assets/models/redmi-phone.jpg";
 import huaweiPhone from "../assets/models/huawei-phone.jpg";
 import applePhone from "../assets/models/apple-phone.png";
+import lenovoPhone from "../assets/models/lenovo-phone.jpg";
+import aiplusPhone from "../assets/models/aiplus-phone.png";
 
 const BUILT_IN_MODELS = Object.fromEntries(
   Object.entries(SELL_CATALOG).map(([A, e]) => [
@@ -158,6 +160,8 @@ const BRAND_PHONE_IMAGES = {
   Redmi: redmiPhone,
   Huawei: huaweiPhone,
   Apple: applePhone,
+  Lenovo: lenovoPhone,
+  "Ai+": aiplusPhone,
 };
 
 const brandPhoneImage = (A, e) => {
