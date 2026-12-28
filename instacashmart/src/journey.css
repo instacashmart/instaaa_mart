@@ -85,3 +85,9 @@
 .customer #how-it-works .selling-steps{margin-bottom:20px}
 .customer #how-it-works .selling-steps+div{background:white}
 @media(prefers-reduced-motion:reduce){.device-menu .category-switch button{transition:none;transform:none}}
+.customer .checks .binary span:before{content:none!important}
+.customer .checks .binary svg{display:none}
+.customer .checks .binary input:checked+span{background:#00734f;color:white;font-weight:800;gap:3px}
+.customer .checks .binary input:checked+span svg{display:block;flex:none}
+.customer .checks .binary label[data-result="issue"] input:checked+span{background:#bb263b}
+.customer .checks .issue-note{display:inline-flex;align-items:center;gap:5px;color:#a01930;background:#ffedf0;border-radius:16px;font-size:12px;padding:4px 9px;margin-top:6px;font-weight:700}

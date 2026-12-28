@@ -77,6 +77,7 @@ export function Footer() {
         </div>
         <div className="foot-meta">
           <small>© {new Date().getFullYear()} InstaCashMart Technologies Pvt. Ltd.</small>
+          <button type="button" onClick={() => window.dispatchEvent(new Event("cookie-settings"))}>Cookie settings</button>
           <Link to="/privacy">Privacy policy</Link>
           <Link to="/terms">Terms</Link>
           <a href="https://asteroic.com" target="_blank" rel="noopener noreferrer">

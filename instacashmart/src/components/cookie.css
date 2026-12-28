@@ -1,0 +1,12 @@
+.cookie-card{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));left:12px;width:min(410px,100vw - 24px);padding:18px;box-shadow:0 12px 52px #092b2740;border:1px solid #dceae3;border-radius:25px;background:white;color:#103932;z-index:85;max-height:70dvh;overflow:auto;font-family:Manrope,system-ui,sans-serif}
+.cookie-card>div{display:flex;align-items:center;gap:10px}
+.cookie-card svg{width:46px;flex:none}
+.cookie-card h2{font-size:20px;letter-spacing:-.04em;font-weight:800}
+.cookie-card p{font-size:14px;line-height:1.5;color:#405952;margin:12px 0 16px}
+.cookie-card a{color:#00654d;text-decoration:underline;font-weight:700}
+.cookie-card button{flex:1;background:#e6f6ed;border-radius:32px;font-weight:750;min-height:46px;font-size:14px;padding:6px}
+.cookie-card button:last-child{color:white;background:#005740}
+body:has(.welcome) .cookie-card{visibility:hidden}
+@media(min-width:960px){.cookie-card{bottom:28px;left:28px}}
+@media(prefers-reduced-motion:no-preference){.cookie-card{animation:cookieEnter .32s ease-out both}}
+@keyframes cookieEnter{from{opacity:0;transform:translateY(14px)}}

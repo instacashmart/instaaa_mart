@@ -1,5 +1,6 @@
 import { useEffect, lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { CookieChoice } from "./components/CookieChoice";
 import { IntroSplash } from "./components/IntroSplash";
 import { LocationGate } from "./components/LocationGate";
 import { Toast } from "./components/Toast";
@@ -100,6 +101,7 @@ function LocationGuard({ children }) {
     <>
       <div className={/^\/admin\/?$/i.test(pathname) ? undefined : "customer"} inert={locked ? "" : undefined}>{children}</div>
       {locked && <LocationGate />}
+      {!locked && !modal && !/^\/admin\/?$/i.test(pathname) && <CookieChoice />}
     </>
   );
 }
@@ -183,3 +185,4 @@ export default function App() {
     </AppProvider>
   );
 }
+

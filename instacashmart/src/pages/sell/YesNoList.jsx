@@ -77,6 +77,8 @@ export function YesNoList({ category, groups, step, model, answers, setAnswers, 
             <div className="choice-list">
               {questions.map(q => {
                 const id = keyFor(q);
+                const issue = q.bad ?? "No";
+                const note = { warranty: "No warranty", gstBill: "No matching invoice", originalScreen: "Screen replaced" }[id] || "Issue reported";
                 return (
                   <fieldset key={id} className={answered(q) ? "answered" : ""}>
                     <legend className="sr-only">{q.question}</legend>
@@ -84,13 +86,14 @@ export function YesNoList({ category, groups, step, model, answers, setAnswers, 
                       <div>
                         <strong aria-hidden="true">{q.question}</strong>
                         {q.hint && <p>{q.hint}</p>}
+                        {answers[id] === issue && <small className="issue-note" role="status"><i className="fa-solid fa-circle-exclamation" aria-hidden="true"/> {note}</small>}
                       </div>
                       <div className="binary">
                         {["Yes", "No"].map(option => (
-                          <label key={option}>
-                            <input type="radio" name={id} checked={answers[id] === option}
+                          <label key={option} data-result={option === issue ? "issue" : "good"}>
+                            <input type="radio" name={id} value={option} checked={answers[id] === option}
                               onChange={() => setAnswers(previous => ({ ...previous, [id]: option }))} />
-                            <span>{option}</span>
+                            <span><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d={option === issue ? "M3 3l10 10M3 13L13 3" : "M2 8l4 4 8-8"} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>{option}</span>
                           </label>
                         ))}
                       </div>

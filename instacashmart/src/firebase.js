@@ -1,4 +1,4 @@
-import { getAnalytics } from "firebase/analytics";
+import { getAnalytics, setAnalyticsCollectionEnabled } from "firebase/analytics";
 import { initializeApp } from "firebase/app";
 import {
   getAuth,
@@ -152,5 +152,9 @@ if (!app) {
   );
 }
 
-export const analytics =
-  app && firebaseConfig.measurementId ? getAnalytics(app) : null;
+let analytics;
+export function setOptionalAnalytics(enabled) {
+  if (!app || !firebaseConfig.measurementId) return;
+  if (enabled && !analytics) analytics = getAnalytics(app);
+  if (analytics) setAnalyticsCollectionEnabled(analytics, enabled);
+}
