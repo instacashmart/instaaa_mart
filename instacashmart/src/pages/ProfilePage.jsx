@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { BackToHome } from "../components/BackToHome";
+import { GoogleIcon } from "../components/GoogleIcon";
 import { useApp } from "../context/AppContext";
 import { store, useStoreList } from "../lib/store";
 
@@ -179,8 +180,9 @@ export function ProfilePage() {
               type="button"
               onClick={handleSignIn}
               disabled={isSigningIn}
-              className="mt-6 rounded-xl bg-brand-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-700 disabled:opacity-60"
+              className="mt-6 inline-flex items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
             >
+              <GoogleIcon />
               {isSigningIn ? "Connecting..." : "Continue with Google"}
             </button>
           </section>

@@ -1,3 +1,4 @@
+import { GoogleIcon } from "../../components/GoogleIcon";
 import pickupArt from "../../assets/pickup.webp";
 import { SellProgress } from "./SellProgress";
 import { LocationButton } from "../../components/LocationGate";
@@ -610,6 +611,11 @@ export function PickupPage() {
                     <i className="fa-solid fa-spinner fa-spin" />
                     {signingIn ? "Signing in…" : "Confirming…"}
                   </>
+                ) : !user ? (
+                  <>
+                    <span className="rounded-full bg-white p-1"><GoogleIcon /></span>
+                    Continue with Google to confirm
+                  </>
                 ) : (
                   <>
                     Confirm Pickup
@@ -619,8 +625,7 @@ export function PickupPage() {
               </button>
               {!user && (
                 <p className="text-[11px] text-slate-500 text-center">
-                  <i className="fa-brands fa-google mr-1" />
-                  You'll be asked to sign in with Google to confirm your pickup.
+                  Your pickup is booked as soon as you sign in.
                 </p>
               )}
             </div>

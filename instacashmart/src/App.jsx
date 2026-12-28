@@ -8,6 +8,7 @@ import { AppProvider, useApp } from "./context/AppContext";
 import { SELL_PAGES } from "./data/sellBrands";
 import { useRevealOnScroll } from "./hooks/useRevealOnScroll";
 import { FaqsPage } from "./pages/FaqsPage";
+import { PrivacyPage, TermsPage } from "./pages/LegalPages";
 import { FeedbackPage } from "./pages/FeedbackPage";
 import { HowItWorksPage } from "./pages/HowItWorksPage";
 import { ReviewsPage } from "./pages/ReviewsPage";
@@ -41,6 +42,8 @@ const PAGE_TITLES = {
   "/how-it-works": "How It Works | InstaCashMart",
   "/faqs": "FAQs | InstaCashMart",
   "/feedback": "Feedback | InstaCashMart",
+  "/privacy": "Privacy Policy | InstaCashMart",
+  "/terms": "Terms of Service | InstaCashMart",
   "/reviews": "Customer Reviews | InstaCashMart",
   "/track": "Track Your Order | InstaCashMart",
   "/brands": "All Brands by Device | InstaCashMart",
@@ -82,7 +85,7 @@ function RouteEffects() {
 function LocationGuard({ children }) {
   const { city, modal } = useApp();
   const { pathname } = useLocation();
-  const locked = (!city || modal === "city") && !/^\/admin\/?$/i.test(pathname);
+  const locked = (!city || modal === "city") && !/^\/(admin|privacy|terms)\/?$/i.test(pathname);
   useEffect(() => {
     if (!locked) {
       return undefined;
@@ -114,6 +117,8 @@ export default function App() {
             <Route path="accessories" element={<Navigate to="/" replace />} />
             <Route path="how-it-works" element={<HowItWorksPage />} />
             <Route path="faqs" element={<FaqsPage />} />
+            <Route path="privacy" element={<PrivacyPage />} />
+            <Route path="terms" element={<TermsPage />} />
             <Route path="feedback" element={<FeedbackPage />} />
             <Route path="reviews" element={<ReviewsPage />} />
             <Route path="track" element={<TrackPage />} />

@@ -77,6 +77,8 @@ export function Footer() {
         </div>
         <div className="foot-meta">
           <small>© {new Date().getFullYear()} InstaCashMart Technologies Pvt. Ltd.</small>
+          <Link to="/privacy">Privacy policy</Link>
+          <Link to="/terms">Terms</Link>
           <a href="https://asteroic.com" target="_blank" rel="noopener noreferrer">
             Powered by <img src={asteroicLogo} alt="" /> <strong>Asteroic</strong>
           </a>

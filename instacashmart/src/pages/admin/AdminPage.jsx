@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
+import { GoogleIcon } from "../../components/GoogleIcon";
 import { SimpleHeader, headerButtonClass } from "../../components/Logo";
 import {
   auth,
@@ -172,9 +173,9 @@ export function AdminPage() {
           : ["auth/invalid-credential", "auth/invalid-email"].includes(error.code)
             ? import.meta.env.MODE === "admin-app"
               ? "Username or password is incorrect. An account that only uses Google sign-in needs a password set in Firebase first."
-              : "Username or password is incorrect. If this account was used with Google sign-in, use “Sign in with Google” below."
+              : "Username or password is incorrect. If this account was used with Google sign-in, use “Continue with Google” below."
             : error.code === "auth/too-many-requests"
-              ? "Too many failed attempts — Firebase has temporarily locked password sign-in. Use “Sign in with Google” below, reset the password, or try again later."
+              ? "Too many failed attempts — Firebase has temporarily locked password sign-in. Use “Continue with Google” below, reset the password, or try again later."
               : error.message,
       );
     } finally {
@@ -365,8 +366,8 @@ export function AdminPage() {
                 disabled={authBusy || isCloudAdmin === null || !auth}
                 className="mt-3 w-full rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-60 inline-flex items-center justify-center gap-2"
               >
-                <i className="fa-brands fa-google" />
-                Sign in with Google
+                <GoogleIcon />
+                Continue with Google
               </button></>}
           </section>
         )}
