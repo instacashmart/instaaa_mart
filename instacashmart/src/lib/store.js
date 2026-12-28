@@ -22,6 +22,7 @@ import {
   hasAdminAccess,
 } from "../firebase";
 import { TRENDING_DEVICES } from "../data/site";
+import { friendlyError } from "./errors";
 
 const STORAGE_KEYS = {
   sell: "cashnova.sellOrders",
@@ -80,16 +81,15 @@ function emitFirestoreError(error) {
 }
 
 function firestoreErrorMessage(error) {
-  if (error?.code === "auth/operation-not-allowed") {
-    return "The required Firebase sign-in provider is not enabled.";
+  return friendlyError(error, "We couldn't save this. Please try again.");
+}
+
+// A list that fails to refresh in the background is not something customers can fix.
+function reportLoadError(error, isAdmin) {
+  console.error("Could not load a list:", error);
+  if (isAdmin && auth?.currentUser) {
+    emitFirestoreError(new Error("Some records could not be loaded. Refresh the page.", { cause: error }));
   }
-  if (error?.code === "permission-denied") {
-    return "Firestore denied this operation. Check Firebase Authentication and the deployed rules; catalog/admin writes require an admin claim.";
-  }
-  if (error?.code === "unauthenticated") {
-    return "Please sign in to Firebase before submitting. The record was not saved.";
-  }
-  return error?.message || "Firestore could not save this change.";
 }
 
 function preserveLocalData(key) {
@@ -102,11 +102,7 @@ function preserveLocalData(key) {
       localStorage.setItem(backupKey, localStorage.getItem(STORAGE_KEYS[key]));
     }
   } catch (error) {
-    emitFirestoreError(
-      new Error("Could not preserve this browser's previous local data.", {
-        cause: error,
-      }),
-    );
+    console.error("Could not preserve this browser's previous local data:", error);
   }
 }
 
@@ -125,7 +121,7 @@ async function prepareDocument(key, item, user) {
   }
   if (JSON.stringify(document).length > 900_000) {
     throw new Error(
-      "This record is too large for Firestore. Use a smaller image and try again.",
+      "This photo is too large. Use a smaller one and try again.",
     );
   }
   return document;
@@ -144,7 +140,7 @@ async function writeRemote(key, item) {
     throw new Error(
       CUSTOMER_COLLECTIONS.has(key)
         ? "Please sign in with Google before submitting. The record was not saved."
-        : "Please sign in to Firebase before saving. The change was not saved.",
+        : "Please sign in before saving. The change was not saved.",
     );
   }
   const data = await prepareDocument(key, item, user);
@@ -162,7 +158,7 @@ async function writeRemote(key, item) {
 async function addAndWait(key, item) {
   if (!db) {
     throw new Error(
-      "Firebase is not configured. Add the VITE_FIREBASE_* settings before saving to Firestore.",
+      "Saving is not available right now. Please try again later.",
     );
   }
   let saved;
@@ -181,7 +177,7 @@ async function addAndWait(key, item) {
 
 async function removeAndWait(key, id) {
   if (!db) {
-    throw new Error("Firebase is not configured. Nothing was deleted.");
+    throw new Error("Deleting is not available right now. Nothing was deleted.");
   }
   try {
     await deleteDoc(await resolveRemoteDocument(key, String(id)));
@@ -194,7 +190,7 @@ async function removeAndWait(key, id) {
 async function updateAndWait(key, id, changes) {
   if (!db) {
     throw new Error(
-      "Firebase is not configured. Add the VITE_FIREBASE_* settings before saving to Firestore.",
+      "Saving is not available right now. Please try again later.",
     );
   }
   try {
@@ -215,7 +211,7 @@ async function updateRemote(key, id, changes) {
   }
   const user = await getFirebaseUser();
   if (!user) {
-    throw new Error("Please sign in to Firebase before saving. The change was not saved.");
+    throw new Error("Please sign in before saving. The change was not saved.");
   }
   const patch = { ...changes };
   if (key === "vehicles" && Object.hasOwn(patch, "status")) {
@@ -223,7 +219,7 @@ async function updateRemote(key, id, changes) {
   }
   if (JSON.stringify(patch).length > 900_000) {
     throw new Error(
-      "This record is too large for Firestore. Use a smaller image and try again.",
+      "This photo is too large. Use a smaller one and try again.",
     );
   }
   if (key === "products" || key === "trending" || key === "popular" ||
@@ -255,7 +251,7 @@ async function replaceRemote(key, items) {
   }
   const user = await getFirebaseUser();
   if (!user) {
-    throw new Error("Please sign in to Firebase before saving. The change was not saved.");
+    throw new Error("Please sign in before saving. The change was not saved.");
   }
   const current = await getDocs(collection(db, key));
   const batch = writeBatch(db);
@@ -373,7 +369,7 @@ function startFirestoreSubscription(key, entry) {
               update(records);
             }
           },
-          (error) => emitFirestoreError(error),
+          (error) => reportLoadError(error, isAdmin),
         ),
       );
       entry.stop = () => stops.forEach((stop) => stop());
@@ -382,7 +378,7 @@ function startFirestoreSubscription(key, entry) {
         entry.stop = null;
       }
     })
-    .catch((error) => emitFirestoreError(error));
+    .catch((error) => reportLoadError(error, false));
 }
 
 if (auth) {
@@ -595,7 +591,7 @@ export const store = {
         async () => {
           const user = await getFirebaseUser();
           if (!user) {
-            throw new Error("Please sign in to Firebase before saving. The change was not saved.");
+            throw new Error("Please sign in before saving. The change was not saved.");
           }
           await Promise.all(
             r.map((item, index) =>

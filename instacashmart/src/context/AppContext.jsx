@@ -15,6 +15,7 @@ import {
 import { CITIES } from "../data/site";
 import { auth, signInWithGoogle, signOutUser } from "../firebase";
 import { useFirestoreErrors, useStoreList } from "../lib/store";
+import { friendlyError } from "../lib/errors";
 
 const AppContext = createContext(null);
 
@@ -92,7 +93,7 @@ export function AppProvider({ children }) {
         showToast("Signed in successfully!");
       } catch (error) {
         console.error("Google sign-in failed.", error);
-        showToast(error.message || "Unable to sign in with Google.");
+        showToast(friendlyError(error, "Google sign-in didn't work. Please try again."));
       }
     },
     [showToast],
@@ -104,7 +105,7 @@ export function AppProvider({ children }) {
       showToast("Signed out successfully.");
     } catch (error) {
       console.error("Sign-out failed.", error);
-      showToast(error.message || "Unable to sign out.");
+      showToast(friendlyError(error, "Unable to sign out. Please try again."));
     }
   }, [showToast]);
   const openBuy = useCallback((V) => {

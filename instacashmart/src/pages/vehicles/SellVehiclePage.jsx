@@ -17,6 +17,7 @@ import {
 import { formatPrice, formatPriceShort } from "../../lib/format";
 import { resizeImage } from "../../lib/image";
 import { store } from "../../lib/store";
+import { friendlyError } from "../../lib/errors";
 
 const OTHER_OPTION = "__other";
 
@@ -197,7 +198,7 @@ export function SellVehiclePage() {
           error.code === "auth/popup-closed-by-user" ||
             error.code === "auth/cancelled-popup-request"
             ? "Please sign in with Google to submit your listing."
-            : error.message || "Google sign-in failed. Please try again.",
+            : friendlyError(error, "Google sign-in didn't work. Please try again."),
         );
         setSigningIn(false);
         setSaving(false);
@@ -233,7 +234,7 @@ export function SellVehiclePage() {
     try {
       await store.addAndWait("vehicles", h);
     } catch (error) {
-      setSaveError(error.message);
+      setSaveError(friendlyError(error));
       setSaving(false);
       return;
     }

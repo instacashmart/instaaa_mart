@@ -8,6 +8,7 @@ import {
   authReady,
   hasAdminAccess,
   signInAdmin,
+  sendAdminPasswordLink,
   signInWithGoogle,
   signOutAdmin,
 } from "../../firebase";
@@ -25,6 +26,7 @@ import { EmptyState } from "./shared";
 
 import { AdminWorkspace, ADMIN_TABS } from "./AdminWorkspace";
 import "./dashboard.css";
+import { friendlyError } from "../../lib/errors";
 
 function initialAdminTab() {
   try {
@@ -64,6 +66,7 @@ export function AdminPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
+  const [linkSent, setLinkSent] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const iRef = useRef(null);
   useEffect(() => {
@@ -101,13 +104,13 @@ export function AdminPage() {
           } catch (error) {
             console.error("Could not check Firebase admin access:", error);
             setIsCloudAdmin(false);
-            setAuthError(error.message);
+            setAuthError(friendlyError(error));
           }
         },
         (error) => {
           console.error("Firebase authentication state failed:", error);
           setIsCloudAdmin(false);
-          setAuthError(error.message);
+          setAuthError(friendlyError(error));
         },
       );
     };
@@ -142,7 +145,7 @@ export function AdminPage() {
         error.code !== "auth/popup-closed-by-user" &&
         error.code !== "auth/cancelled-popup-request"
       ) {
-        setAuthError(error.message || "Google sign-in failed.");
+        setAuthError(friendlyError(error, "Google sign-in didn't work. Please try again."));
       }
     } finally {
       setAuthBusy(false);
@@ -158,7 +161,7 @@ export function AdminPage() {
       if (!hasAdminAccess(credential.user, token.claims)) {
         await signOutAdmin();
         setAuthError(
-          "This Firebase account is not authorized to access the admin panel.",
+          "This account is not allowed to open the admin panel.",
         );
         return;
       }
@@ -168,16 +171,23 @@ export function AdminPage() {
     } catch (error) {
       console.error("Firebase admin sign-in failed:", error);
       setAuthError(
-        error.code === "auth/operation-not-allowed"
-          ? "Enable Email/Password in Firebase Console under Authentication → Sign-in method."
-          : ["auth/invalid-credential", "auth/invalid-email"].includes(error.code)
-            ? import.meta.env.MODE === "admin-app"
-              ? "Username or password is incorrect. An account that only uses Google sign-in needs a password set in Firebase first."
-              : "Username or password is incorrect. If this account was used with Google sign-in, use “Continue with Google” below."
-            : error.code === "auth/too-many-requests"
-              ? "Too many failed attempts — Firebase has temporarily locked password sign-in. Use “Continue with Google” below, reset the password, or try again later."
-              : error.message,
+        ["auth/invalid-credential", "auth/invalid-email", "auth/wrong-password", "auth/user-not-found"].includes(error.code)
+          ? "Wrong username or password. To choose a new password, tap “Set or reset password”."
+          : friendlyError(error),
       );
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+  const handlePasswordLink = async () => {
+    setAuthBusy(true);
+    setAuthError("");
+    try {
+      await sendAdminPasswordLink();
+      setLinkSent(true);
+    } catch (error) {
+      console.error("Could not send the password link:", error);
+      setAuthError(friendlyError(error, "Could not send the email. Please try again."));
     } finally {
       setAuthBusy(false);
     }
@@ -189,7 +199,7 @@ export function AdminPage() {
       await signOutAdmin();
     } catch (error) {
       console.error("Firebase admin sign-out failed:", error);
-      setAuthError(error.message);
+      setAuthError(friendlyError(error));
     } finally {
       setAuthBusy(false);
     }
@@ -313,7 +323,7 @@ export function AdminPage() {
                 onSubmit={handleAdminSignIn}
                 className="mt-4 grid gap-3 "
               >
-                <label htmlFor="admin-email">Username or email</label>
+                <label htmlFor="admin-email">Username</label>
                 <input id="admin-email"
                   type="text"
                   autoCapitalize="none"
@@ -323,8 +333,8 @@ export function AdminPage() {
                   autoComplete="username"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder="Username or email"
-                  aria-label="Username or email"
+                  placeholder="Username"
+                  aria-label="Username"
                   className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
                 <label htmlFor="admin-password">Password</label>
@@ -352,6 +362,20 @@ export function AdminPage() {
                   >
                     {authError}
                   </p>
+                )}
+                {linkSent ? (
+                  <p role="status" className="text-xs font-semibold text-brand-700">
+                    Email sent to the InstaCashMart owner's Gmail. Open the link in it, choose a password, then sign in here. Check Spam too.
+                  </p>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handlePasswordLink}
+                    disabled={authBusy || !auth}
+                    className="min-h-11 text-sm font-bold text-brand-700 underline disabled:opacity-60"
+                  >
+                    Set or reset password
+                  </button>
                 )}
               </form>
               {import.meta.env.MODE !== "admin-app" && <>

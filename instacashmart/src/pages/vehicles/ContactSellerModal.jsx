@@ -13,6 +13,7 @@ import {
 } from "../../lib/format";
 import { store } from "../../lib/store";
 import { VehicleThumb, isUsed } from "./VehicleCard";
+import { friendlyError } from "../../lib/errors";
 
 const contactInputClass =
   "w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500";
@@ -77,7 +78,7 @@ export function ContactSellerModal({ vehicle, onClose }) {
         status: "New",
       });
     } catch (error) {
-      setSaveError(error.message);
+      setSaveError(friendlyError(error));
       return;
     }
     setP(w);

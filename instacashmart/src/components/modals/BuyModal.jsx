@@ -9,6 +9,7 @@ import { categoryLabel, sellerOf } from "../../data/accessories";
 import { signInCustomerWithGoogle } from "../../firebase";
 import { formatPrice } from "../../lib/format";
 import { store } from "../../lib/store";
+import { friendlyError } from "../../lib/errors";
 
 const PAYMENT_OPTIONS = [
   {
@@ -125,7 +126,7 @@ export function BuyModal() {
         status: "New",
       });
     } catch (error) {
-      setSaveError(error.message);
+      setSaveError(friendlyError(error));
       setSaving(false);
       return;
     }

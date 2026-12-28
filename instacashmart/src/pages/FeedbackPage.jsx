@@ -4,6 +4,7 @@ import { BackToHome } from "../components/BackToHome";
 import { SectionHeading } from "../components/SectionHeading";
 import { signInCustomerWithGoogle } from "../firebase";
 import { store } from "../lib/store";
+import { friendlyError } from "../lib/errors";
 
 const FEEDBACK_TOPICS = [
   "Selling a device",
@@ -66,7 +67,7 @@ export function FeedbackPage() {
         status: "pending",
       });
     } catch (error) {
-      setI(error.message);
+      setI(friendlyError(error));
       return;
     }
     setA_1({

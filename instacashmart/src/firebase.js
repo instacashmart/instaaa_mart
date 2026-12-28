@@ -4,6 +4,7 @@ import {
   getAuth,
   GoogleAuthProvider,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -88,9 +89,19 @@ export const adminEmail = (login) => {
 
 export function signInAdmin(login, password) {
   if (!auth) {
-    throw new Error("Firebase is not configured.");
+    throw new Error("Sign-in is not available right now. Please try again later.");
   }
   return signInWithEmailAndPassword(auth, adminEmail(login), password);
+}
+
+// Emails the admin account a link for choosing its password.
+export function sendAdminPasswordLink() {
+  if (!auth) {
+    throw new Error("Sign-in is not available right now. Please try again later.");
+  }
+  return sendPasswordResetEmail(auth, ADMIN_USERNAMES.instacash, {
+    url: "https://www.instacashmart.in/admin",
+  });
 }
 
 // Set only by the InstaCashMart Admin Android app (admin-apk/web/main.jsx), where
@@ -102,7 +113,7 @@ export function setNativeGoogleSignIn(fn) {
 
 export function signInWithGoogle() {
   if (!auth) {
-    throw new Error("Firebase is not configured.");
+    throw new Error("Sign-in is not available right now. Please try again later.");
   }
   if (nativeGoogleSignIn) {
     return nativeGoogleSignIn();
@@ -114,7 +125,7 @@ export function signInWithGoogle() {
 
 export async function signInCustomerWithGoogle() {
   if (!auth) {
-    throw new Error("Firebase is not configured.");
+    throw new Error("Sign-in is not available right now. Please try again later.");
   }
   const user = auth.currentUser;
   return user && !user.isAnonymous ? user : (await signInWithGoogle()).user;
@@ -122,14 +133,14 @@ export async function signInCustomerWithGoogle() {
 
 export function signOutUser() {
   if (!auth) {
-    throw new Error("Firebase is not configured.");
+    throw new Error("Sign-in is not available right now. Please try again later.");
   }
   return signOut(auth);
 }
 
 export function signOutAdmin() {
   if (!auth) {
-    throw new Error("Firebase is not configured.");
+    throw new Error("Sign-in is not available right now. Please try again later.");
   }
   return signOut(auth);
 }

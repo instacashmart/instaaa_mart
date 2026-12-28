@@ -3,6 +3,7 @@ import { ProductReview } from "./ProductReviewList";
 import { RATING_LABELS, productKey } from "./productReviews";
 import { signInCustomerWithGoogle } from "../../firebase";
 import { store, useStoreList } from "../../lib/store";
+import { friendlyError } from "../../lib/errors";
 
 export function ReviewForm({ product, orderId, defaultName = "" }) {
   const a = useStoreList("reviews").find((H) => H.orderId === orderId);
@@ -44,7 +45,7 @@ export function ReviewForm({ product, orderId, defaultName = "" }) {
         status: "pending",
       });
     } catch (error) {
-      setW(error.message);
+      setW(friendlyError(error));
     }
   };
   const u = f || n;

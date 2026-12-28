@@ -14,6 +14,7 @@ import { formatDate, formatPrice, todayISO } from "../../lib/format";
 import { store } from "../../lib/store";
 import { BookingSuccess } from "./BookingSuccess";
 import { deviceQuestions } from "./DeviceQuestionsPage";
+import { friendlyError } from "../../lib/errors";
 
 // Pickup time slots; `end` is the slot's closing hour (24h) used to hide
 // slots that have already passed when the pickup date is today.
@@ -167,7 +168,7 @@ export function PickupPage() {
           error.code === "auth/popup-closed-by-user" ||
             error.code === "auth/cancelled-popup-request"
             ? "Please sign in with Google to confirm your pickup."
-            : error.message || "Google sign-in failed. Please try again.",
+            : friendlyError(error, "Google sign-in didn't work. Please try again."),
         );
         setSigningIn(false);
         setSaving(false);
@@ -213,7 +214,7 @@ export function PickupPage() {
       };
       await store.addAndWait("sell", booking);
     } catch (error) {
-      setSaveError(error.message);
+      setSaveError(friendlyError(error));
       setSaving(false);
       submitLock.current = false;
       return;
