@@ -67,6 +67,7 @@ export function AdminPage() {
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
   const [linkSent, setLinkSent] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const iRef = useRef(null);
   useEffect(() => {
@@ -338,16 +339,29 @@ export function AdminPage() {
                   className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
                 <label htmlFor="admin-password">Password</label>
-                <input id="admin-password"
-                  type="password"
-                  required
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  placeholder="Password"
-                  aria-label="Admin password"
-                  className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-                />
+                <div className="relative">
+                  <input id="admin-password"
+                    type={showPassword ? "text" : "password"}
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    required
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    placeholder="Password"
+                    aria-label="Admin password"
+                    className="w-full rounded-xl border border-slate-300 py-2.5 pl-3.5 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((shown) => !shown)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-slate-500 hover:text-slate-900"
+                  >
+                    <i aria-hidden="true" className={`fa-solid ${showPassword ? "fa-eye-slash" : "fa-eye"}`} />
+                  </button>
+                </div>
                 <button
                   type="submit"
                   disabled={authBusy || isCloudAdmin === null || !auth}
