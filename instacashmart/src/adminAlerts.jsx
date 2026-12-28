@@ -1,0 +1,97 @@
+import { onAuthStateChanged } from "firebase/auth";
+import { collection, limit, onSnapshot, orderBy, query } from "firebase/firestore";
+import { auth, db, hasAdminAccess } from "./firebase";
+
+// Customer submissions that notify the admin, and the dashboard tab each one opens.
+const REQUESTS = {
+  sell: ["New pickup request", "sell", (d) => [d.customerName, d.model]],
+  buy: ["New order", "sell", (d) => [d.customerName || d.name, d.product]],
+  vehicleLeads: ["New buyer enquiry", "vehicleLeads", (d) => [d.name, d.vehicle]],
+  vehicles: ["New vehicle listing", "vehicles", (d) => [d.sellerName, [d.brand, d.model].filter(Boolean).join(" ")]],
+  feedback: ["New feedback", "feedback", (d) => [d.name, d.topic]],
+  reviews: ["New review", "reviews", (d) => [d.name, d.productName]],
+};
+const PAGE_SIZE = 20;
+const RETRY_MS = 60_000;
+
+/**
+ * Compares the latest records with what was seen before.
+ * `seen` is null the first time, so existing records never raise a notification.
+ * `floor` stops an old record from counting as new when it moves up into the
+ * latest 20 because a newer one was deleted.
+ */
+export function findNew(seen, records) {
+  const fresh = seen
+    ? records.filter((r) => !seen.ids.includes(r.id) && r.createdAt > seen.floor)
+    : [];
+  return {
+    fresh,
+    seen: {
+      ids: records.map((r) => r.id),
+      floor: records.length < PAGE_SIZE ? "" : records[records.length - 1].createdAt,
+    },
+  };
+}
+
+async function adminState(user) {
+  if (!user) return false;
+  const token = await user.getIdTokenResult();
+  return hasAdminAccess(user, token.claims);
+}
+
+// Tells the app when an admin is signed in, so it only watches while one is.
+export function reportSignIn() {
+  if (!auth || !window.AdminAlerts) return;
+  onAuthStateChanged(auth, (user) =>
+    adminState(user).then(
+      (isAdmin) => window.AdminAlerts.signedIn(isAdmin),
+      () => {}, // Offline: keep the last known state.
+    ),
+  );
+}
+
+export function watchRequests() {
+  const bridge = window.AdminAlerts;
+  if (!auth || !bridge) return;
+  let stops = [];
+  let retrying = false;
+  const retry = (error) => {
+    console.error("Request watcher stopped:", error);
+    if (retrying) return;
+    retrying = true;
+    bridge.connected(false);
+    setTimeout(() => location.reload(), RETRY_MS);
+  };
+  onAuthStateChanged(auth, async (user) => {
+    stops.forEach((stop) => stop());
+    stops = [];
+    try {
+      if (!(await adminState(user)) || auth.currentUser !== user) return;
+    } catch (error) {
+      retry(error);
+      return;
+    }
+    stops = Object.entries(REQUESTS).map(([key, [title, tab, describe]]) => {
+      const storageKey = `adminAlerts.${user.uid}.${key}`;
+      return onSnapshot(
+        query(collection(db, key), orderBy("createdAt", "desc"), limit(PAGE_SIZE)),
+        { includeMetadataChanges: true },
+        (snapshot) => {
+          if (snapshot.metadata.fromCache) return;
+          bridge.connected(true);
+          const records = snapshot.docs.map((doc) => {
+            const data = doc.data();
+            return { data, id: String(data.id || doc.id), createdAt: String(data.createdAt) };
+          });
+          const result = findNew(JSON.parse(localStorage.getItem(storageKey)), records);
+          localStorage.setItem(storageKey, JSON.stringify(result.seen));
+          for (const { id, data } of result.fresh) {
+            const text = describe(data).filter(Boolean).join(" · ") || id;
+            bridge.notify(tab, `${key}/${id}`, title, text);
+          }
+        },
+        retry,
+      );
+    });
+  });
+}

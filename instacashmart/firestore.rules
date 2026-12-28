@@ -9,7 +9,7 @@ service cloud.firestore {
     function isAdmin() {
       return signedIn()
         && (request.auth.token.get("admin", false) == true
-          || request.auth.uid == "9Pw0xPwN5MdduuWovoH6XZDRljO2"
+          || request.auth.uid == "vg1JJTvZB3NDhCDyRwUmXTn6EJm2"
           || request.auth.token.get("email", "") == "instacashmart@gmail.com");
     }
 
@@ -98,6 +98,12 @@ service cloud.firestore {
         && request.resource.data.get("status", "pending") == "pending";
       allow get, list: if isAdmin() || ownsExistingDocument() || isApproved();
       allow update, delete: if isAdmin();
+    }
+
+    // Phones of the InstaCashMart Admin app that get new-booking notifications
+    // (one document per push token). Only admins can add or see them.
+    match /adminDevices/{token} {
+      allow read, write: if isAdmin();
     }
 
     // Unknown collections are private unless explicitly added above.

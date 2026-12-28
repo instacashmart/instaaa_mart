@@ -57,13 +57,14 @@ storage keys: `sell`, `buy`, `products`, `sellModels`, `popular`, `trending`,
 `feedback`, `reviews`, `vehicleProducts`, `vehicles`, and `vehicleLeads`.
 Bike and car catalog entries use `vehicleProducts` with a `type` field.
 
-The app signs customers in anonymously before customer submissions, so enable
-**Authentication → Sign-in method → Anonymous** in Firebase. The rules require
+Customer submissions require an explicit Google sign-in; enable
+**Authentication → Sign-in method → Google** in Firebase. The rules require
 authenticated requests and customer-created documents include `ownerUid` set to
-the authenticated user's UID. The anonymous identity persists in the same browser;
-it is not a phone-number account and does not transfer to another device. Existing
-browser-only records are preserved under `cashnova.firestoreBackup.<collection>`
-when that collection first syncs; they are not automatically uploaded.
+the authenticated user's UID. The app does not create anonymous accounts.
+Existing Firebase users and Firestore documents are not deleted or migrated.
+Existing browser-only records are preserved under
+`cashnova.firestoreBackup.<collection>` when that collection first syncs; they
+are not automatically uploaded.
 
 Set the Firebase Auth custom claim `admin: true` for trusted admins using a
 secure server-side Firebase Admin SDK process, or add their exact Firebase UID

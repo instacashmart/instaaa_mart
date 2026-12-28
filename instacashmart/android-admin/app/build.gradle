@@ -1,0 +1,33 @@
+plugins { id "com.android.application" }
+
+// Signing key: keep signing.properties and the .jks safe. Updates must use the same key.
+def signing = new Properties()
+def signingFile = rootProject.file("signing.properties")
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+
+android {
+    namespace "in.instacashmart.admin"
+    compileSdk 36
+    defaultConfig {
+        applicationId "in.instacashmart.admin"
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        release {
+            if (signingFile.exists()) {
+                storeFile rootProject.file(signing["storeFile"])
+                storePassword signing["password"]
+                keyAlias signing["keyAlias"]
+                keyPassword signing["password"]
+            }
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

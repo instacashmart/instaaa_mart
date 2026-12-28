@@ -1,3 +1,6 @@
 # Not part of the website: the InstaCashMart Admin Android app (see admin-apk/README.md).
 /admin-apk
 /functions
+
+android-admin/
+*.apk

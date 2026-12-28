@@ -105,21 +105,24 @@ export function AdminOrderCard({ type, item, rows, showToast }) {
         onSaveNote={onSaveNote}
         busy={busy}
       />
-      <details className="pickup-details">
-        <summary>Customer and device details</summary>
-      <div className="mt-3 pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-1.5 text-xs">
-        {rows
-          .filter(([, i]) => i)
-          .map(([i, f]) => (
-            <div key={i} className="flex items-start justify-between gap-4">
-              <span className="shrink-0 text-slate-500">{i}</span>
-              <span className="text-right font-semibold text-slate-900 break-words">
-                {f}
-              </span>
-            </div>
-          ))}
+      <div className="order-sheet">
+        {[
+          ["Contact", "user", [0,1,6]],
+          ["Pickup", "location-dot", [2,3,4,5]],
+          ["Pricing", "indian-rupee-sign", [8,9,10,11,12]],
+          ["Device condition", "clipboard-check", [7,...rows.map((_,i)=>i).slice(13)]]
+        ].map(([title,icon,indices]) => {
+          const fields = indices.map(i => rows[i]).filter(row => row && row[1]);
+          return fields.length > 0 && <details key={title} open={title === "Contact" || title === "Pickup"}>
+            <summary><i className={"fa-solid fa-" + icon} />{title}</summary>
+            <dl>{fields.map(([label,value]) => <div key={label}>
+              <dt>{label}</dt>
+              <dd>{label === "Mobile" || label === "Email"
+                ? <a href={(label === "Mobile" ? "tel:" : "mailto:") + value}>{value}</a> : value}</dd>
+            </div>)}</dl>
+          </details>;
+        })}
       </div>
-      </details>
     </article>
   );
 }

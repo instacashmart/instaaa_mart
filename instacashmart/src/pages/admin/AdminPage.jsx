@@ -27,7 +27,7 @@ import "./dashboard.css";
 
 function initialAdminTab() {
   try {
-    const A = sessionStorage.getItem("adminTab");
+    const A = new URLSearchParams(location.search).get("tab") || sessionStorage.getItem("adminTab");
     if (ADMIN_TABS.some((e) => e.key === A)) {
       return A;
     }
@@ -170,7 +170,9 @@ export function AdminPage() {
         error.code === "auth/operation-not-allowed"
           ? "Enable Email/Password in Firebase Console under Authentication → Sign-in method."
           : error.code === "auth/invalid-credential"
-            ? "Email or password is incorrect. If this account was used with Google sign-in, use “Sign in with Google” below."
+            ? import.meta.env.MODE === "admin-app"
+              ? "Email or password is incorrect. An account that only uses Google sign-in needs a password set in Firebase first."
+              : "Email or password is incorrect. If this account was used with Google sign-in, use “Sign in with Google” below."
             : error.code === "auth/too-many-requests"
               ? "Too many failed attempts — Firebase has temporarily locked password sign-in. Use “Sign in with Google” below, reset the password, or try again later."
               : error.message,
@@ -348,6 +350,7 @@ export function AdminPage() {
                   </p>
                 )}
               </form>
+              {import.meta.env.MODE !== "admin-app" && <>
               <div className="mt-3 flex items-center gap-3 text-[11px] font-semibold text-slate-400">
                 <span className="h-px flex-1 bg-slate-200" />
                 OR
@@ -361,7 +364,7 @@ export function AdminPage() {
               >
                 <i className="fa-brands fa-google" />
                 Sign in with Google
-              </button>
+              </button></>}
           </section>
         )}
       </main>

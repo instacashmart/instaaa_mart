@@ -174,7 +174,7 @@ export default function App() {
         </Routes>
       </LocationGuard>
       <Toast />
-      <IntroSplash />
+      {import.meta.env.MODE !== "admin-app" && <IntroSplash />}
     </AppProvider>
   );
 }

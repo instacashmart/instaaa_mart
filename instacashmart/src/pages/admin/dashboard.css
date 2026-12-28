@@ -45,3 +45,13 @@ header:has(+ .admin-shell){background:white;box-shadow:0 1px 0 #dce6e2}
 header:has(+ .admin-shell) a:last-child{color:#005741;border-color:#b4d6c8;white-space:nowrap}
 .admin-login>i{display:grid;place-items:center;width:60px;height:60px;padding:0}
 @media(max-width:530px){header:has(+ .admin-shell) a:first-child span+span{display:none}}
+
+.order-sheet{display:grid;gap:12px;margin-top:16px;align-items:start}
+@media(min-width:760px){.order-sheet{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.order-sheet details{background:#f5f8f9;border-radius:17px;padding:0 16px;min-width:0}
+.order-sheet summary{cursor:pointer;padding:15px 0;font-weight:800;font-size:16px;color:#064638}
+.order-sheet i{margin:0 10px 0 4px}
+.order-sheet dl div{padding:10px 0;border-top:1px solid #dfe7e5}
+.order-sheet dt{color:#536764;font-weight:600;font-size:13px}
+.order-sheet dd{font-size:15px;font-weight:700;overflow-wrap:anywhere;margin:3px 0}
+.order-sheet a{color:#006749;text-decoration:underline;text-underline-offset:3px}
