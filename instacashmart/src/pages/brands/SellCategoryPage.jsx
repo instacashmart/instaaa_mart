@@ -102,13 +102,7 @@ export function SellCategoryPage({ category }) {
                 </span>
               </span>
               <span className="mt-3 text-sm font-bold text-slate-900 group-hover:text-brand-700 transition">
-                Others
-              </span>
-              <span className="text-[11px] text-slate-500 mt-0.5">
-                Type your brand
-              </span>
-              <span className="mt-2 text-[11px] font-bold text-slate-600 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full">
-                Price on inspection
+                Other brand
               </span>
             </button>
           </div>
@@ -151,7 +145,7 @@ export function SellCategoryPage({ category }) {
         )}
         {!a && (
           <p className="mt-8 pt-6 border-t border-slate-100 text-center text-xs text-slate-500">
-            Can't find your brand?{" "}
+            Unlisted brands are priced after inspection.{" "}
             <button
               type="button"
               onClick={() => setA(true)}
