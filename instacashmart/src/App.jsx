@@ -101,7 +101,7 @@ function LocationGuard({ children }) {
     <>
       <div className={/^\/admin\/?$/i.test(pathname) ? undefined : "customer"} inert={locked ? "" : undefined}>{children}</div>
       {locked && <LocationGate />}
-      {!locked && !modal && !/^\/admin\/?$/i.test(pathname) && <CookieChoice />}
+      <CookieChoice hidden={locked || !!modal || /^\/admin\/?$/i.test(pathname)} />
     </>
   );
 }

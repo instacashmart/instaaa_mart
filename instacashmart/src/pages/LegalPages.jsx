@@ -42,7 +42,7 @@ export function PrivacyPage() {
         <li>Reviews and feedback you send.</li>
       </ul>
       <p>
-        If you allow location access, we use it to suggest your city. If you accept analytics cookies, we use Google Analytics to understand how the site is used. Change your choice in Cookie settings in the footer.
+        If you allow location access, we use it to suggest your city. If you accept analytics cookies, we use Google Analytics and Vercel Web Analytics to measure visits and page views. Change your choice in Cookie settings in the footer.
       </p>
       <h2>How we use and share it</h2>
       <p>

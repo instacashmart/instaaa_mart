@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { setOptionalAnalytics } from "../firebase";
@@ -9,7 +10,15 @@ function saved() {
   try { return localStorage.getItem(key) || memory; } catch { return memory; }
 }
 
-export function CookieChoice() {
+function publicPage(event) {
+  // The script can remain loaded after consent is withdrawn.
+  if (saved() !== "allow") return null;
+  const url = new URL(event.url, window.location.origin);
+  if (/^\/admin(?:\/|$)/i.test(url.pathname)) return null;
+  return { ...event, url: url.origin + url.pathname };
+}
+
+export function CookieChoice({ hidden }) {
   const { pathname } = useLocation();
   const [choice, setChoice] = useState(saved);
   const [editing, setEditing] = useState(false);
@@ -35,8 +44,11 @@ export function CookieChoice() {
     setChoice(value);
     setEditing(false);
   }
-  if (!editing && (choice || /^\/(privacy|terms)/.test(pathname))) return null;
-  return <aside className="cookie-card" aria-labelledby="cookie-title">
+  const analytics = choice === "allow" && import.meta.env.PROD &&
+    !/^\/admin(?:\/|$)/i.test(pathname) &&
+    <Analytics route={pathname} path={pathname} beforeSend={publicPage} />;
+  if (hidden || (!editing && (choice || /^\/(privacy|terms)/.test(pathname)))) return analytics;
+  return <>{analytics}<aside className="cookie-card" aria-labelledby="cookie-title">
     <div>
       <svg viewBox="0 0 64 64" aria-hidden="true">
         <circle cx="32" cy="32" r="32" fill="#ddf7ea"/>
@@ -52,5 +64,5 @@ export function CookieChoice() {
       <button onClick={() => choose("essential")}>Essential only</button>
       <button onClick={() => choose("allow")}>Allow analytics</button>
     </div>
-  </aside>;
+  </aside></>;
 }
