@@ -11,6 +11,7 @@ import "./experience.css";
 import "./product.css";
 import "./journey.css";
 import "./components/cityArt.css";
+import "./account.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

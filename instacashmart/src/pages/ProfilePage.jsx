@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { BackToHome } from "../components/BackToHome";
 import { GoogleIcon } from "../components/GoogleIcon";
 import { useApp } from "../context/AppContext";
 import { store, useStoreList } from "../lib/store";
@@ -162,8 +161,7 @@ export function ProfilePage() {
   if (!user) {
     return (
       <>
-        <BackToHome />
-        <main className="mx-auto mt-4 mb-8 min-h-[50vh] max-w-3xl px-4 sm:mb-12">
+        <main className="account-screen guest-screen">
           <section className="rounded-2xl border border-slate-200 bg-white p-6 text-center sm:p-10">
             <div className="profile-scene" aria-hidden="true">
               <span className="part" style={{backgroundPosition:"0% 100%"}} />
@@ -193,8 +191,7 @@ export function ProfilePage() {
 
   return (
     <>
-      <BackToHome />
-      <main className="mx-auto mt-4 mb-6 max-w-5xl space-y-6 px-4 pb-10 sm:mb-10">
+      <main className="account-screen space-y-6 pb-10">
         <section className="flex flex-wrap items-center gap-4">
           {user.photoURL ? (
             <img

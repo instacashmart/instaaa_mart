@@ -48,6 +48,7 @@ function FooterLinks({ title, links, art, compact }) {
 
 export function Footer() {
   const { pathname } = useLocation();
+  const accountPage = ["/track", "/profile"].includes(pathname);
   const [compact, setCompact] = useState(() => matchMedia("(max-width: 700px)").matches);
   useEffect(() => {
     const media = matchMedia("(max-width: 700px)");
@@ -82,9 +83,9 @@ export function Footer() {
           </nav>
         </div>
         <div className="foot-meta">
-          <button className="foot-top" type="button" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>
+          {!accountPage && <button className="foot-top" type="button" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>
             Back to top <i aria-hidden="true" className="fa-solid fa-arrow-up" />
-          </button>
+          </button>}
           <small>© {new Date().getFullYear()} InstaCashMart</small>
           <div className="foot-policy">
           <button type="button" onClick={() => window.dispatchEvent(new Event("cookie-settings"))}>Cookie settings</button>

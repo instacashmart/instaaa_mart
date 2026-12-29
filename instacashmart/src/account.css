@@ -1,0 +1,90 @@
+.customer main.account-screen {
+  width:100%;
+  max-width:none;
+  padding:clamp(12px,2vw,32px);
+  min-height:calc(100svh - 76px);
+  margin:0;
+  box-sizing:border-box;
+}
+.tracking-screen .pickup-cover img {
+  height:clamp(170px,46vw,48svh);
+  object-position:center top;
+}
+.customer .tracking-screen #my-orders {
+  max-width:none;
+  margin-inline:0;
+}
+.guest-screen .profile-scene {
+  min-height:clamp(165px,30svh,380px);
+}
+.guest-screen .profile-scene .part {
+  width:min(20vw,16svh);
+}
+.guest-screen .profile-scene .part:nth-child(2) {
+  width:min(26vw,21svh);
+}
+@media(max-width:760px){
+ .guest-screen>section{padding:16px 12px 28px}
+ .guest-screen .profile-scene .part{width:21vw}
+ .guest-screen .profile-scene .part:nth-child(2){width:27vw}
+ .customer main.guest-screen{min-height:calc(100svh - 132px)}
+}
+
+.customer main.tracking-screen {
+  min-height:0;
+  background:linear-gradient(180deg,#e4f7ec,#f5f7fa 80%);
+  padding-bottom:0;
+}
+.customer .tracking-screen #track.pickup-lookup{margin:0 0 14px;overflow:hidden}
+.tracking-screen #my-orders{margin:0 0 14px}
+.pickup-guide{
+  padding:18px clamp(12px,4vw,56px) 20px;
+  color:#10352e;border-radius:25px;
+  background:linear-gradient(120deg,#d8f6e7,#effbd8);
+}
+.pickup-guide h2{font-weight:800;font-size:clamp(17px,2vw,23px);letter-spacing:-.04em}
+.pickup-guide ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px}
+.pickup-guide li{
+  display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;
+  gap:6px;font-weight:750;font-size:clamp(12px,3.2vw,15px);line-height:1.3;text-wrap:balance;
+  --size:clamp(42px,13vw,68px)
+}
+.pickup-guide li+li:before{
+  content:"";position:absolute;top:calc(var(--size) / 2);left:calc(var(--size) / 2 + 6px - 50%);
+  width:calc(100% - var(--size) - 12px);border-top:2px dashed #76ac94
+}
+.pickup-guide li span{
+  width:var(--size);aspect-ratio:1;display:block;background:url(./assets/steps.webp) no-repeat;
+  background-size:200% 200%;mix-blend-mode:multiply
+}
+.pickup-guide li:nth-child(2) span{background-position:100% 0}
+.pickup-guide li:nth-child(3) span{background-position:0 100%}
+.pickup-guide li:nth-child(4) span{background-position:100% 100%}
+.pickup-history{text-align:center;color:#47615b;font-size:14px;margin:10px 0}
+.pickup-history a{display:inline-flex;align-items:center;min-height:44px;font-weight:750;color:#00694f;text-decoration:underline;text-underline-offset:3px}
+.customer .tracking-screen #track:has([aria-live]) .pickup-entry>div{font-size:14px}
+.tracking-screen:has(#track [aria-live]) .pickup-guide{display:none}
+@media(max-width:370px){
+ .pickup-guide{padding-inline:6px}
+ .pickup-guide h2{padding-left:8px}
+ .pickup-guide li{font-size:11px}
+ .pickup-history{font-size:13px}
+}
+@media(min-width:900px){
+ .customer .tracking-screen #track.pickup-lookup{display:grid;grid-template-columns:54% 46%;align-items:center;padding:0;margin-bottom:22px}
+ .tracking-screen .pickup-cover{position:relative;align-self:stretch;min-height:clamp(355px,29vw,510px)}
+ .tracking-screen .pickup-cover img{position:absolute;inset:0;height:100%;border-radius:0;object-position:40% center}
+ .tracking-screen .pickup-entry{padding:36px 3%}
+ .customer .tracking-screen #track h1{margin-top:0}
+ .pickup-guide{padding-block:23px}
+ .pickup-guide h2{text-align:center}
+ .pickup-guide li{gap:10px}
+}
+@media(max-width:899px){
+ .tracking-screen .pickup-cover img{height:clamp(136px,min(49vw,21svh),300px);object-position:center 25%}
+ .customer .tracking-screen #track.pickup-lookup{padding-bottom:17px}
+ .customer .tracking-screen #track h1{margin-top:16px}
+ .tracking-screen #track.pickup-lookup form{margin-top:13px;gap:10px}
+ .tracking-screen .pickup-guide{padding-block:14px}
+ .tracking-screen .pickup-history{margin:4px 0 0}
+}

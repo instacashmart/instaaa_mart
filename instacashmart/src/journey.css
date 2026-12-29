@@ -1,4 +1,4 @@
-﻿.customer .selling-steps {
+.customer .selling-steps {
   width:min(1280px,calc(100% - 32px));margin:40px auto;color:#102e28;
 }
 .customer :is(.device-menu,#how-it-works) .selling-steps {width:100%}
@@ -33,7 +33,7 @@
  .category-switch img{height:clamp(48px,14vw,74px)}
 }
 .customer .catalog .device-menu .device-search{border:1px solid #dbe7e2;background:#f6f9f8}
-.customer main #track.pickup-lookup{max-width:580px;width:calc(100% - 32px);margin:20px auto 36px;padding:0 0 24px;border-radius:28px;background:white;box-shadow:0 12px 42px #10352e10;border:1px solid #e4ede9}
+.customer main #track.pickup-lookup{width:100%;margin:0 0 20px;padding:0 0 24px;border-radius:28px;background:white;box-shadow:0 12px 42px #10352e10;border:1px solid #e4ede9}
 .pickup-cover{display:flex;flex-direction:column-reverse}
 .pickup-cover img{width:100%;aspect-ratio:2;object-fit:cover;border-radius:28px 28px 0 0}
 .customer #track h1{font-size:clamp(26px,5vw,34px);font-weight:800;color:#10352e;letter-spacing:-.055em;margin:22px 6% 0;line-height:1.15}
@@ -44,7 +44,7 @@
 #track input::placeholder{text-transform:none;font-weight:500;letter-spacing:0}
 .customer #track.pickup-lookup form button{background:#063f36;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;border-radius:30px;height:54px}
 #track button svg{color:#cbff91}
-.pickup-lookup>div:last-child{margin-inline:6%;overflow-wrap:anywhere}
+.pickup-entry>div[aria-live]{margin-inline:6%;overflow-wrap:anywhere}
 .customer #calculator .sell-intro{background:linear-gradient(118deg,#e4f8ee,#f2f9e6);border-radius:22px;margin-top:22px;padding:20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .customer #calculator .sell-intro img{width:25%;max-width:106px;max-height:95px;object-fit:contain}
 .customer #calculator .sell-intro h1{margin:0;font-size:clamp(23px,4vw,32px);line-height:1.1;letter-spacing:-.05em}
