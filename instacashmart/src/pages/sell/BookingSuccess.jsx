@@ -1,3 +1,4 @@
+import { PickupPriceNotice } from "./PickupPriceNotice";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { formatDate, formatPrice } from "../../lib/format";
@@ -131,6 +132,9 @@ export function BookingSuccess({ booking, estimate }) {
               </span>
             </div>
           ))}
+        </div>
+        <div className="bs-flip mt-3" style={{ "--d": `${1.15 + rows.length * 0.12}s` }}>
+          <PickupPriceNotice />
         </div>
         <p
           className="bs-flip text-[11px] text-slate-400 mt-3 text-center"

@@ -1,3 +1,4 @@
+import { PickupPriceNotice } from "./PickupPriceNotice";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { SimpleHeader, headerButtonClass } from "../../components/Logo";
@@ -399,7 +400,7 @@ export function DeviceProblemsPage() {
       />
       <Modal open={!!estimate} onClose={() => setEstimate(null)}>
         {estimate && (
-          <div className="p-5 sm:p-6">
+          <div className="max-h-[calc(100dvh-2.5rem)] overflow-y-auto p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">
@@ -411,7 +412,7 @@ export function DeviceProblemsPage() {
               </div>
               <CloseButton onClick={() => setEstimate(null)} />
             </div>
-            {estimate.base ? (
+            {!!estimate.base && (
               <>
                 <div className="mt-4 rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs">
                   <div className="flex justify-between gap-3 font-bold text-slate-900">
@@ -437,16 +438,11 @@ export function DeviceProblemsPage() {
                     {formatPrice(estimate.final)}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400 mt-2">
-                  Final price is confirmed after a quick check at pickup.
-                </p>
               </>
-            ) : (
-              <p className="mt-4 text-sm text-slate-600">
-                We'll confirm the best price for this device after a quick check
-                at pickup.
-              </p>
             )}
+            <div className="mt-3">
+              <PickupPriceNotice />
+            </div>
             <div className="flex items-center gap-3 mt-5">
               <button
                 type="button"

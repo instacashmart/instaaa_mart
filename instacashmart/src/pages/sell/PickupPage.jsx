@@ -1,3 +1,4 @@
+import { PickupPriceNotice } from "./PickupPriceNotice";
 import { GoogleIcon } from "../../components/GoogleIcon";
 import pickupArt from "../../assets/pickup.webp";
 import { SellProgress } from "./SellProgress";
@@ -319,6 +320,9 @@ export function PickupPage() {
                 </span>
               </div>
             )}
+            <div className="p-3">
+              <PickupPriceNotice />
+            </div>
             <details className="group border-t border-slate-100">
               <summary className="flex items-center justify-between cursor-pointer list-none px-4 py-3 text-xs font-bold text-slate-700 hover:bg-slate-50">
                 <span>
