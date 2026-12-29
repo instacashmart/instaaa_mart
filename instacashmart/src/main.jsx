@@ -10,6 +10,7 @@ import "./surface.css";
 import "./experience.css";
 import "./product.css";
 import "./journey.css";
+import "./components/cityArt.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

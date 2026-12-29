@@ -1,8 +1,10 @@
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Logo } from "../Logo";
-import { LocationButton } from "../LocationGate";
+import { CityArt, LocationButton } from "../LocationGate";
 import asteroicLogo from "../../assets/logos/asteroic.png";
 import { sellCategoryPath } from "../../data/sellBrands";
+import { NavIcon } from "./NavIcon";
 import "./footer.css";
 
 const sections = [
@@ -28,64 +30,71 @@ const sections = [
     ["My profile", "/profile"],
     ["Frequently asked questions", "/faqs"],
     ["Share feedback", "/feedback"],
-    ["Admin panel", "/admin"],
   ]],
 ];
 
-function FooterLinks({ title, links }) {
-  return (
-    <div className="foot-links">
-      <h3>{title}</h3>
-      <ul>
-        {links.map(([label, path]) => (
-          <li key={path}><Link to={path}>{label}</Link></li>
-        ))}
-      </ul>
-    </div>
-  );
+function FooterLinks({ title, links, art, compact }) {
+  const list = <ul>{links.map(([label, path]) => (
+    <li key={path}><Link to={path}>{label}</Link></li>
+  ))}</ul>;
+  const heading = <><NavIcon name={art} />{title}</>;
+  return compact ? (
+    <details className="foot-links">
+      <summary>{heading}<i aria-hidden="true" className="fa-solid fa-plus" /></summary>
+      {list}
+    </details>
+  ) : <div className="foot-links"><h3>{heading}</h3>{list}</div>;
 }
 
 export function Footer() {
   const { pathname } = useLocation();
+  const [compact, setCompact] = useState(() => matchMedia("(max-width: 700px)").matches);
+  useEffect(() => {
+    const media = matchMedia("(max-width: 700px)");
+    const sync = () => setCompact(media.matches);
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
   return (
     <footer className="site-footer">
       <div className="foot-wrap">
-        {pathname !== "/track" && <div className="foot-banner">
-          <svg viewBox="0 0 80 72" aria-hidden="true" width="80" height="72">
-            <path d="M6 29 35 15l29 14-29 15Z" fill="#a9ecc4"/>
-            <path d="m6 29 29 15v26L6 55Z" fill="#51cf91"/>
-            <path d="M35 44 64 29v26L35 70Z" fill="#198b63"/>
-            <path d="m17 24 8-4 29 14v13l-8 4V38Z" fill="#ffefb4"/>
-            <path d="M58 42C52 35 41 25 41 17a17 17 0 1 1 34 0c0 8-11 18-17 25Z" fill="#004d39" stroke="#e2faed" strokeWidth="3"/>
-            <circle cx="58" cy="17" r="6" fill="#e2faed"/>
-          </svg>
+        {pathname !== "/track" && <Link className="foot-banner" to="/track">
           <div>
-            <h2>Already booked a pickup?</h2>
-            <p>Check the status with your order ID.</p>
+            <h2>Track your pickup</h2>
+            <p>Use your order ID</p>
+            <span className="foot-action">Check status <i className="fa-solid fa-arrow-right" aria-hidden="true" /></span>
           </div>
-          <Link to="/track">Track my pickup <span aria-hidden="true">→</span></Link>
-        </div>}
+          <div className="foot-journey" aria-hidden="true">
+            <svg viewBox="0 0 320 130" fill="none">
+              <path d="M302 82C260 148 202 27 149 56S220 140 42 108" stroke="#389777" strokeWidth="3" strokeDasharray="6 9" strokeLinecap="round" />
+            </svg>
+            <CityArt name="pin" /><CityArt name="scooter" />
+          </div>
+        </Link>}
         <div className="foot-main">
           <div className="foot-brand">
             <Link to="/"><Logo className="h-11" /></Link>
             <p>Free doorstep pickup for your used devices. Get paid after inspection.</p>
-            <LocationButton />
+            <LocationButton icon={<NavIcon name="track" />} />
           </div>
           <nav aria-label="Footer">
-            {sections.map(([title, links]) => <FooterLinks key={title} title={title} links={links} />)}
+            {sections.map(([title, links], index) => <FooterLinks compact={compact} art={["sell","brands","help"][index]} key={title} title={title} links={links} />)}
           </nav>
         </div>
         <div className="foot-meta">
-          <small>© {new Date().getFullYear()} InstaCashMart Technologies Pvt. Ltd.</small>
+          <button className="foot-top" type="button" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>
+            Back to top <i aria-hidden="true" className="fa-solid fa-arrow-up" />
+          </button>
+          <small>© {new Date().getFullYear()} InstaCashMart</small>
+          <div className="foot-policy">
           <button type="button" onClick={() => window.dispatchEvent(new Event("cookie-settings"))}>Cookie settings</button>
           <Link to="/privacy">Privacy policy</Link>
           <Link to="/terms">Terms</Link>
+          </div>
           <a href="https://asteroic.com" target="_blank" rel="noopener noreferrer">
             Powered by <img src={asteroicLogo} alt="" /> <strong>Asteroic</strong>
           </a>
-          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>
-            Back to top ↑
-          </button>
+
         </div>
       </div>
     </footer>
