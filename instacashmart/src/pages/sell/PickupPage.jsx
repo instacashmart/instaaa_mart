@@ -13,6 +13,7 @@ import { modelImage } from "../../data/sellModels";
 import { formatDate, formatPrice, todayISO } from "../../lib/format";
 import { store } from "../../lib/store";
 import { BookingSuccess } from "./BookingSuccess";
+import { estimatePrice } from "./estimate";
 import { deviceQuestions } from "./DeviceQuestionsPage";
 import { friendlyError } from "../../lib/errors";
 
@@ -85,6 +86,15 @@ export function PickupPage() {
   const { user, city } = useApp();
   const l = t("cat");
   const j = sellCategory(l);
+  const quote = Number(t("price")) || 0;
+  const basePrice = Number(t("basePrice")) || quote;
+  const savedEstimate = Number(t("estimate")) || 0;
+  // Reprice older links whose accessory bonuses exceeded the listed price.
+  const corrected = l && l !== "phone" && basePrice > 0 &&
+    (quote > basePrice || savedEstimate > basePrice)
+    ? estimatePrice(quote || basePrice, deviceQuestions(l), t)
+    : null;
+  const estimate = corrected?.final ?? savedEstimate;
   const w = [t("storage"), t("ram") && `${t("ram")} RAM`]
     .filter(Boolean)
     .join(" • ");
@@ -101,7 +111,7 @@ export function PickupPage() {
     ...deviceQuestions(l).map((q) => [q.label, t(q.key)]),
     ["Screen & body issues", t("screenBody") || "None"],
     ["Functional problems", t("problems") || "None"],
-    ["Estimated price", t("estimate") && formatPrice(t("estimate"))],
+    ["Estimated price", estimate ? formatPrice(estimate) : ""],
   ].filter(([, R]) => R);
   const u = `/sell${l ? `?cat=${encodeURIComponent(l)}` : ""}`;
   const isToday = f === todayISO();
@@ -195,11 +205,13 @@ export function PickupPage() {
         battery: t("battery"),
         // The "Base price" the customer saw (listed price of their variant).
         // Older links without it showed the quote there, so fall back to that.
-        basePrice: Number(t("basePrice")) || Number(t("price")) || 0,
-        quote: Number(t("price")) || 0,
-        estimatedPrice: Number(t("estimate")) || 0,
-        deduction: Number(t("deduction")) || 0,
-        deductions: t("deductions") || "",
+        basePrice,
+        quote: corrected?.base ?? quote,
+        estimatedPrice: estimate,
+        deduction: corrected?.totalDeduction ?? (Number(t("deduction")) || 0),
+        deductions: corrected
+          ? corrected.deductions.map(d => d.label + " (-" + d.amount + ")").join("; ")
+          : t("deductions") || "",
         expectedPrice: Number(expectedPrice),
         location: city,
         address: r.trim(),
@@ -232,7 +244,7 @@ export function PickupPage() {
       behavior: "smooth",
     });
   };
-  const estimate = Number(t("estimate")) || 0;
+
   const detailRows = rows.filter(([K]) => K !== "Estimated price");
   const dateLabel = (iso, opts) => formatDate(iso, opts);
   return (

@@ -54,17 +54,24 @@ const PROBLEM_DEDUCTIONS = {
 const DEFAULT_PROBLEM_DEDUCTION = 0.04;
 
 // The estimate never drops below this share of the base quote.
+// The listed variant price is the ceiling before any inspection deductions.
+export function cappedQuote(category, listed, quote) {
+  if (!category || category === "phone" || !(listed > 0)) return quote;
+  return Math.min(listed, quote);
+}
+
 const MIN_SHARE = 0.1;
 
 const roundTo50 = (n) => Math.round(n / 50) * 50;
 const splitList = (s) => (s || "").split(", ").filter(Boolean);
 
 /**
- * @param {number} base   base quote from step 1 (0 when unknown, e.g. "Other" brand)
+ * @param {number} quote   base quote from step 1 (0 when unknown, e.g. "Other" brand)
  * @param {{key:string,label:string}[]} questions  step-2 checks asked for this device
  * @param {(key:string)=>string|null} get  reads a value from the flow's URL params
  */
-export function estimatePrice(base, questions, get) {
+export function estimatePrice(quote, questions, get) {
+  const base = cappedQuote(get("cat"), Number(get("basePrice")), quote);
   const items = [];
   for (const q of questions) {
     if (get(q.key) === "No" && QUESTION_DEDUCTIONS[q.key]) {

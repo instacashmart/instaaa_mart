@@ -355,6 +355,7 @@ export function DeviceProblemsPage() {
   const proceed = () => {
     const q = answered();
     if (estimate.base) {
+      q.set("price", String(estimate.base));
       q.set("estimate", String(estimate.final));
       q.set("deduction", String(estimate.totalDeduction));
       q.set(

@@ -1,4 +1,5 @@
 import { ProductArt } from "../../components/ProductArt";
+import { cappedQuote } from "./estimate";
 import { SellProgress } from "./SellProgress";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -121,14 +122,15 @@ export function SellPage() {
       return {
         condition: k.label,
         basePrice: cashify,
-        price: Math.round((cashify * k.multiplier + S) / 50) * 50,
+        price: cappedQuote(category, cashify, Math.round((cashify * k.multiplier + S) / 50) * 50),
       };
     }
     const factor = variantFactor(category, r.storage, r.ram, selected);
+    const basePrice = quotePrice(selected.base, factor, 1, 0);
     return {
       condition: k.label,
-      basePrice: quotePrice(selected.base, factor, 1, 0),
-      price: quotePrice(selected.base, factor, k.multiplier, S),
+      basePrice,
+      price: cappedQuote(category, basePrice, quotePrice(selected.base, factor, k.multiplier, S)),
     };
   }, [selected, variant, category, r.storage, r.ram, x, l]);
   const h = () => {
@@ -521,7 +523,7 @@ export function SellPage() {
               step={2}
               icon="fa-box-open"
               title="Accessories you have"
-              hint="Adds value to your price"
+              hint={category === "phone" ? "Adds value to your price" : "Up to the base price"}
             >
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {ACCESSORY_BONUSES.map((d, index) => {
