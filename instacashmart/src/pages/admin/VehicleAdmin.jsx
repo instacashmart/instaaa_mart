@@ -34,7 +34,7 @@ function VehicleAdminCard({
     }
   };
   return (
-    <article className="rounded-2xl border border-slate-200 p-4">
+    <article data-alert={import.meta.env.MODE === "admin-app" ? type + "/" + item.id : undefined} className="rounded-2xl border border-slate-200 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
           {media}

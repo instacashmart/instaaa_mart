@@ -28,6 +28,11 @@ class Bridge {
     }
 
     @JavascriptInterface
+    public void viewed(String tag) {
+        Alerts.viewed(context, tag);
+    }
+
+    @JavascriptInterface
     public void notify(String tab, String id, String title, String text) {
         Alerts.request(context, tab, id, title, text);
     }

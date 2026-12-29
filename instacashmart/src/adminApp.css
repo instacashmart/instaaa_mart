@@ -1,0 +1,25 @@
+
+.admin-workspace { display:block; padding-top:68px }
+.admin-workspace .desk-toggle { display:none }
+.apk-top {
+  position:fixed; inset:64px 0 auto; z-index:46;
+  display:flex; justify-content:center; gap:8px; padding:9px 14px;
+  border-bottom:1px solid #dbe8e4; background:white; box-shadow:0 6px 24px #07372c0a;
+}
+.apk-top button {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  flex:1; max-width:245px; min-height:50px; border-radius:16px;
+  color:#214a40; font-size:15px; font-weight:800;
+}
+.apk-top button[aria-pressed=true], .apk-top button[aria-expanded=true] {
+  background:#065543; color:white;
+}
+.apk-top i { font-size:18px }
+.apk-shade { position:fixed; inset:0; background:#09231e55; z-index:44 }
+.admin-workspace aside:not([hidden]) {
+  display:block; position:fixed; inset:141px 10px auto; max-width:480px;
+  max-height:calc(100dvh - 154px); padding:10px; margin:auto; z-index:45;
+  overflow:auto; overscroll-behavior:contain; border-radius:22px;
+}
+.admin-workspace aside[hidden]{ display:none }
+.admin-workspace article { scroll-margin-top:145px }

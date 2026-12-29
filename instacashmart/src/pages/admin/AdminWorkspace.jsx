@@ -1,8 +1,10 @@
 ﻿import { useState } from "react";
 
+const android = import.meta.env.MODE === "admin-app";
 const groups = [
   ["Operations", [
     ["sell", "Pickups", "truck-fast", "#00785d"],
+    ...(android ? [["buy", "Orders", "bag-shopping", "#00785d"]] : []),
     ["models", "Device models", "mobile-screen-button", "#3066bb"],
   ]],
   ["Customers", [
@@ -25,20 +27,36 @@ export function AdminWorkspace({records, active, onSelect, email, busy, onSignOu
   const current = ADMIN_TABS.find(item => item.key === active);
   return (
     <div className="admin-workspace">
-      <aside>
-        <button className="desk-toggle" aria-expanded={open} aria-controls="desk-menu" onClick={() => setOpen(!open)}>
+      {android && (
+        <nav className="apk-top" aria-label="Dashboard navigation">
+          <button aria-pressed={active === "sell" && !open} onClick={() => {
+            setOpen(false);
+            onSelect("sell");
+            window.scrollTo({top:0, behavior:"instant"});
+          }}>
+            <i className="fa-solid fa-table-cells-large" aria-hidden="true" /> Dashboard
+          </button>
+          <button aria-expanded={open} aria-controls="desk-menu" onClick={() => setOpen(!open)}>
+            <i className={open ? "fa-solid fa-xmark" : "fa-solid fa-bars"} aria-hidden="true" />
+            {open ? "Close" : "Menu"}
+          </button>
+        </nav>
+      )}
+      {android && open && <button className="apk-shade" aria-label="Close menu" onClick={() => setOpen(false)} />}
+      <aside hidden={android && !open}>
+        {!android && <button className="desk-toggle" aria-expanded={open} aria-controls="desk-menu" onClick={() => setOpen(!open)}>
           <i className="fa-solid fa-table-cells-large" /> Dashboard
           <i className={"fa-solid fa-chevron-" + (open ? "up" : "down")} />
-        </button>
+        </button>}
         <nav id="desk-menu" aria-label="Admin sections" data-open={open}>
           {groups.map(([group, items]) => (
             <section key={group}>
               <h2>{group}</h2>
               {items.map(([key,label,icon,color]) => (
                 <button key={key} aria-pressed={active === key}
-                  onClick={() => { onSelect(key); setOpen(false); window.scrollTo(0,0); }}>
+                  onClick={() => { onSelect(key); setOpen(false); window.scrollTo({top:0, behavior:android ? "instant" : "auto"}); }}>
                   <i aria-hidden="true" style={{backgroundColor:color}} className={"fa-solid fa-" + icon} />
-                  {label}<span>{records[key]?.length || 0}</span>
+                  {label}{key !== "buy" && <span>{records[key]?.length || 0}</span>}
                 </button>
               ))}
             </section>

@@ -6,12 +6,15 @@ import "./experience.css";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { reportSignIn, watchRequests } from "./adminAlerts";
+import { observeRequests } from "./adminViewed";
 import { AdminPage } from "./pages/admin/AdminPage";
+import "./adminApp.css";
 
 if (location.search === "?watch") {
   watchRequests();
 } else {
   reportSignIn();
+  observeRequests();
   createRoot(document.getElementById("root")).render(
     <BrowserRouter>
       <AdminPage />

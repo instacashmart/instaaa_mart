@@ -30,7 +30,7 @@ import { friendlyError } from "../../lib/errors";
 
 function initialAdminTab() {
   try {
-    const A = new URLSearchParams(location.search).get("tab") || sessionStorage.getItem("adminTab");
+    const A = new URLSearchParams(location.search).get("tab") || (import.meta.env.MODE === "admin-app" ? "sell" : sessionStorage.getItem("adminTab"));
     if (ADMIN_TABS.some((e) => e.key === A)) {
       return A;
     }
@@ -221,7 +221,7 @@ export function AdminPage() {
       />
       <main className="admin-shell">
         {isCloudAdmin === true ? (
-          <AdminWorkspace records={e} active={t} onSelect={setT}
+          <AdminWorkspace records={e} active={t} onSelect={import.meta.env.MODE === "admin-app" ? tab => { if (tab === "sell") setQuery(""); setT(tab); } : setT}
             email={auth?.currentUser?.email} busy={authBusy} onSignOut={handleAdminSignOut}>
             {authError && <p role="alert" className="text-red-700">{authError}</p>}
         {t === "sell" && (
@@ -291,6 +291,7 @@ export function AdminPage() {
             </div>
           </section>
         )}
+        {import.meta.env.MODE === "admin-app" && t === "buy" && <AccessoryOrders />}
         {t === "feedback" && (
           <FeedbackAdmin feedback={e.feedback} showToast={showToast} />
         )}
@@ -419,5 +420,23 @@ export function AdminPage() {
         </div>
       )}
     </>
+  );
+}
+
+// Purchase alerts need their own destination in the APK, separate from pickups.
+function AccessoryOrders() {
+  const orders = useStoreList("buy");
+  return (
+    <section className="space-y-3">
+      {orders.length === 0 && <EmptyState>No orders yet.</EmptyState>}
+      {orders.map(item => (
+        <article key={item.id} data-alert={"buy/" + item.id} className="rounded-2xl border border-slate-200 p-4">
+          <small>{item.id}</small>
+          <h3 className="font-bold">{item.product}</h3>
+          <p>{item.customerName || item.name}</p>
+          <p>{item.status}</p>
+        </article>
+      ))}
+    </section>
   );
 }

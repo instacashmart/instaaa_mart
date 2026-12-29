@@ -28,7 +28,7 @@ export function ReviewsAdmin({ reviews, showToast }) {
       <div className="mt-4 space-y-3">
         {reviews.length ? (
           reviews.map((r) => (
-            <article
+            <article data-alert={import.meta.env.MODE === "admin-app" ? "reviews/" + r.id : undefined}
               key={r.id}
               className="rounded-2xl border border-slate-200 p-4"
             >

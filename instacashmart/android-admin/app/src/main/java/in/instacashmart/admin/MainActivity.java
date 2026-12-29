@@ -173,7 +173,11 @@ public class MainActivity extends Activity {
 
     private void openTab(Intent intent) {
         String tab = intent.getStringExtra("tab");
-        web.loadUrl(tab == null || tab.isEmpty() ? Site.ADMIN : Site.ADMIN + "?tab=" + Uri.encode(tab));
+        String request = intent.getStringExtra("request");
+        Uri.Builder url = Uri.parse(Site.ADMIN).buildUpon();
+        if (tab != null && !tab.isEmpty()) url.appendQueryParameter("tab", tab);
+        if (request != null && !request.isEmpty()) url.appendQueryParameter("request", request);
+        web.loadUrl(url.toString());
     }
 
     /** Phone numbers and email addresses in customer details. */

@@ -52,7 +52,7 @@ export function FeedbackAdmin({ feedback, showToast }) {
       <div className="mt-4 space-y-3">
         {feedback.length ? (
           feedback.map((n) => (
-            <article
+            <article data-alert={import.meta.env.MODE === "admin-app" ? "feedback/" + n.id : undefined}
               key={n.id}
               className="rounded-2xl border border-slate-200 p-4"
             >

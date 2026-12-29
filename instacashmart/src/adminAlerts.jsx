@@ -5,7 +5,7 @@ import { auth, db, hasAdminAccess } from "./firebase";
 // Customer submissions that notify the admin, and the dashboard tab each one opens.
 const REQUESTS = {
   sell: ["New pickup request", "sell", (d) => [d.customerName, d.model]],
-  buy: ["New order", "sell", (d) => [d.customerName || d.name, d.product]],
+  buy: ["New order", "buy", (d) => [d.customerName || d.name, d.product]],
   vehicleLeads: ["New buyer enquiry", "vehicleLeads", (d) => [d.name, d.vehicle]],
   vehicles: ["New vehicle listing", "vehicles", (d) => [d.sellerName, [d.brand, d.model].filter(Boolean).join(" ")]],
   feedback: ["New feedback", "feedback", (d) => [d.name, d.topic]],

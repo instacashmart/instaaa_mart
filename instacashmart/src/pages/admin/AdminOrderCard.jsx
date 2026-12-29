@@ -67,7 +67,7 @@ export function AdminOrderCard({ type, item, rows, showToast }) {
     }
   };
   return (
-    <article className="rounded-2xl border border-slate-200 p-4">
+    <article data-alert={import.meta.env.MODE === "admin-app" ? type + "/" + item.id : undefined} className="rounded-2xl border border-slate-200 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[11px] font-mono font-bold text-brand-700">
