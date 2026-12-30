@@ -1,9 +1,13 @@
 import { NavIcon } from "../layout/NavIcon";
 import { useEffect, useState } from "react";
 import { TrackResult } from "./TrackResult";
+import { useStoreList } from "../../lib/store";
 import { useApp } from "../../context/AppContext";
 
 export function TrackOrderForm({ initialId = "", large = false, emptyText }) {
+  // Track and its order cards need active Firestore subscriptions even on a direct link.
+  useStoreList("sell");
+  useStoreList("buy");
   const { showToast } = useApp();
   const [a, setA] = useState(initialId);
   const [i, setI] = useState(initialId);

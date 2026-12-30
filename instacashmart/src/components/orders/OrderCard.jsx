@@ -42,7 +42,7 @@ export function OrderCard({ type, item, onSelect }) {
         className={`mt-2 self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold ${x}`}
       >
         <i className={`fa-solid ${a ? "fa-ban" : i.icon} text-[10px]`} />
-        {a ? "Cancelled" : i.label}
+        {a ? item.pickupOutcome === "unsuccessful" ? "Unsuccessful" : "Cancelled" : item.status === "Picked up" && item.purchaseAmount ? "Purchased · payment pending" : i.label}
       </span>
       <span
         className="mt-3 grid gap-1"

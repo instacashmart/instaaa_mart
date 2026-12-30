@@ -12,7 +12,8 @@ export function YesNoList({ category, groups, step, model, answers, setAnswers, 
   // Split at topic boundaries, keeping the question counts similar on each page.
   const pages = [];
   let remaining = groups;
-  const count = Math.ceil(groups.length / 4);
+  // One basics page followed by two balanced condition pages for every category.
+  const count = step === 2 ? 1 : 2;
   for (let i = count; i > 0; i--) {
     const target = remaining.reduce((sum, group) => sum + group.questions.length, 0) / i;
     let size = 1;
@@ -65,7 +66,7 @@ export function YesNoList({ category, groups, step, model, answers, setAnswers, 
       <SellProgress step={step} />
       <div className="check-label">
         <span>{model || "Your device"}</span>
-        {count > 1 && <span>Part {page + 1} of {count}</span>}
+        <span>Check {step === 2 ? 1 : page + 2} of 3</span>
       </div>
       <h1 className={step === 3 ? "sr-only" : undefined} tabIndex={-1} ref={heading} aria-live="polite">
         {step === 2 ? "Device basics" : visible.map(group => group.title).join(" · ")}

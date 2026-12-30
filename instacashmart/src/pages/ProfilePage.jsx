@@ -1,3 +1,4 @@
+import { CustomerActions } from "../components/orders/CustomerActions";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { GoogleIcon } from "../components/GoogleIcon";
@@ -16,6 +17,7 @@ function ProfileOrder({ item, type }) {
       ? [item.model, item.storage].filter(Boolean).join(" • ") || "Sell pickup"
       : item.product || "Shop order";
   return (
+    <div>
     <Link
       to={`/track?id=${encodeURIComponent(item.id)}`}
       className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-brand-300 hover:shadow-sm"
@@ -27,11 +29,21 @@ function ProfileOrder({ item, type }) {
         <span className="mt-1 block text-xs text-slate-500">
           {type === "sell" ? "Sell pickup" : "Shop order"} · {item.id}
         </span>
+        {type === "sell" && item.note && item.status !== "Paid" && (
+          <span className="mt-2 block whitespace-pre-line break-words text-sm text-slate-700">{item.note}</span>
+        )}
+        {type === "sell" && item.status === "Paid" && (
+          <span className="mt-2 block text-sm font-semibold text-brand-700">
+            {item.purchaseAmount ? "Pickup successful. ₹" + Number(item.purchaseAmount).toLocaleString("en-IN") + " paid." : "Pickup successful. Payment sent."}
+          </span>
+        )}
       </span>
       <span className="shrink-0 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">
-        {item.status || "New"}
+        {item.status === "Cancelled" && item.pickupOutcome === "unsuccessful" ? "Unsuccessful" : item.status || "New"}
       </span>
     </Link>
+    <CustomerActions item={item} type={type}/>
+    </div>
   );
 }
 
@@ -75,6 +87,7 @@ export function ProfilePage() {
       ),
     [sellOrders, buyOrders],
   );
+  const activeOrders = orders.filter(({ item }) => !["Cancelled", "Paid", "Delivered"].includes(item.status));
   const cancelledOrders = orders.filter(
     ({ item }) => item.status === "Cancelled",
   );
@@ -220,6 +233,38 @@ export function ProfilePage() {
           </button>
         </section>
 
+        <section>
+          <h2 className="mb-3 text-xl font-extrabold text-slate-900">
+            Active orders and pickups
+          </h2>
+          {activeOrders.length ? (
+            <div className="space-y-2">
+              {activeOrders.map(({ item, type }) => (
+                <ProfileOrder
+                  key={`${type}-${item.id}`}
+                  item={item}
+                  type={type}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-8 text-center">
+              <p className="text-sm font-bold text-slate-800">
+                No active requests or orders
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                Your sell pickups and shop orders will appear here.
+              </p>
+              <Link
+                to="/devices"
+                className="mt-4 inline-flex rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700"
+              >
+                Explore devices
+              </Link>
+            </div>
+          )}
+        </section>
+
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -347,38 +392,6 @@ export function ProfilePage() {
               <i className="fa-solid fa-arrow-right ml-1" />
             </span>
           </a>
-        </section>
-
-        <section>
-          <h2 className="mb-3 text-xl font-extrabold text-slate-900">
-            Sell Requests & Shop Orders
-          </h2>
-          {orders.length ? (
-            <div className="space-y-2">
-              {orders.map(({ item, type }) => (
-                <ProfileOrder
-                  key={`${type}-${item.id}`}
-                  item={item}
-                  type={type}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-8 text-center">
-              <p className="text-sm font-bold text-slate-800">
-                No requests or orders yet
-              </p>
-              <p className="mt-1 text-xs text-slate-500">
-                Your sell pickups and shop orders will appear here.
-              </p>
-              <Link
-                to="/devices"
-                className="mt-4 inline-flex rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700"
-              >
-                Explore devices
-              </Link>
-            </div>
-          )}
         </section>
 
         <div className="grid gap-6 md:grid-cols-2">

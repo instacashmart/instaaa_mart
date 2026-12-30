@@ -18,14 +18,8 @@ import { estimatePrice } from "./estimate";
 import { deviceQuestions } from "./DeviceQuestionsPage";
 import { friendlyError } from "../../lib/errors";
 
-// Pickup time slots; `end` is the slot's closing hour (24h) used to hide
-// slots that have already passed when the pickup date is today.
-export const TIME_SLOTS = [
-  { label: "9 AM – 12 PM", end: 12 },
-  { label: "12 PM – 3 PM", end: 15 },
-  { label: "3 PM – 6 PM", end: 18 },
-  { label: "6 PM – 9 PM", end: 21 },
-];
+import { TIME_SLOTS } from "../../lib/timeSlots";
+export { TIME_SLOTS };
 
 const CUSTOM_SLOT = "Custom";
 
@@ -91,7 +85,7 @@ export function PickupPage() {
   const basePrice = Number(t("basePrice")) || quote;
   const savedEstimate = Number(t("estimate")) || 0;
   // Reprice older links whose accessory bonuses exceeded the listed price.
-  const corrected = l && l !== "phone" && basePrice > 0 &&
+  const corrected = basePrice > 0 &&
     (quote > basePrice || savedEstimate > basePrice)
     ? estimatePrice(quote || basePrice, deviceQuestions(l), t)
     : null;
@@ -127,6 +121,10 @@ export function PickupPage() {
       return;
     }
     if (saving || submitLock.current) {
+      return;
+    }
+    if (basePrice > 0 && Number(expectedPrice) > basePrice) {
+      setSaveError("Enter an expected price up to " + formatPrice(basePrice) + ".");
       return;
     }
     let finalSlot = slot;
@@ -590,6 +588,8 @@ export function PickupPage() {
                 </span>
                 <input
                   id="expectedPriceInput"
+                  max={basePrice > 0 ? basePrice : undefined}
+                  aria-describedby="expectedPriceHelp"
                   type="number"
                   inputMode="numeric"
                   min="1"
@@ -601,8 +601,10 @@ export function PickupPage() {
                   className="flex-1 min-w-0 px-3.5 py-2.5 text-sm focus:outline-none"
                 />
               </div>
-              <p className="text-[11px] text-slate-400 mt-1.5">
-                {expectedPrice
+              <p id="expectedPriceHelp" className="text-xs text-slate-600 mt-1.5" aria-live="polite">
+                {basePrice > 0 && Number(expectedPrice) > basePrice
+                  ? <span className="font-bold text-red-700">Enter up to {formatPrice(basePrice)}.</span>
+                  : basePrice > 0 ? "Maximum " + formatPrice(basePrice) : expectedPrice
                   ? `You expect ${formatPrice(Number(expectedPrice))}`
                   : "This helps our team prepare a fair final offer."}
                 {estimate > 0 && ` • Our estimate: ${formatPrice(estimate)}`}
