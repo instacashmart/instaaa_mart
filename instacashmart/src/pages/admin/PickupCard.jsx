@@ -77,7 +77,7 @@ function OrderDetails({ item, rows, busy, save, remove }) {
 const labels = {
   Scheduled:"Assign technician", "Picked up":"Device check", Purchased:"Purchase result",
   Paid:"Complete order", cancelled:"Cancel order", unsuccessful:"Mark unsuccessful",
-  delete:"Delete record", details:"Order details",
+  delete:"Delete permanently", details:"Order details",
 };
 
 function PickupForm({ panel, item, busy, submit, close }) {
@@ -126,7 +126,7 @@ function PickupForm({ panel, item, busy, submit, close }) {
       </label>}
       {panel === "cancelled" && <p>Cancel this pickup and update customer tracking?</p>}
       {panel === "unsuccessful" && <p>Close this pickup without a purchase?</p>}
-      {panel === "delete" && <p>Permanently delete this order? This cannot be undone.</p>}
+      {panel === "delete" && <p>Delete this pickup from the dashboard and the customer’s Profile and Track pages? This cannot be undone.</p>}
       {undo && <>
         <p className="pu-prompt">{key === "all" ? "Reset all pickup steps to Request received? The original booking and device answers will be kept."
           : key === "Cancelled" ? "Reopen this request at its previous stage?"
@@ -172,7 +172,7 @@ export function PickupCard({ item, rows, showToast }) {
     }
   }
   function change(action, input) {
-    if (action === "delete") return run(() => store.removeAndWait("sell",item.id), "Order deleted");
+    if (action === "delete") return run(() => store.deletePickupAndWait(original.current), "Order deleted");
     const before = original.current;
     run(async () => {
       const ref = await resolveRemoteDocument("sell", String(item.id));
@@ -227,6 +227,9 @@ export function PickupCard({ item, rows, showToast }) {
       {!result && level < 3 && <button onClick={() => open("unsuccessful")}>Unsuccessful pickup</button>}
       {(level > 0 || result) && <button aria-label="Undo all" onClick={() => open("undo:all")}><i aria-hidden="true" className="fa-solid fa-rotate-left" /> Undo all</button>}
     </div>
+    <button className="pu-delete pu-delete-pickup" type="button" disabled={busy} onClick={() => open("delete")}>
+      <i className="fa-solid fa-trash-can" aria-hidden="true" /> Delete pickup
+    </button>
     {panel && <Sheet title={undo ? panel === "undo:all" ? "Undo all steps" : "Undo step" : labels[panel]} busy={busy} close={() => open(null)}>
       {panel === "details" ? <OrderDetails item={item} rows={rows} busy={busy}
         save={note => run(() => store.updateAndWait("sell", item.id, {note, noteAt:new Date().toISOString()}), "Update saved")}

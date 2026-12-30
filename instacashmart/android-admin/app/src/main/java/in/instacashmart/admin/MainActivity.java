@@ -38,12 +38,36 @@ public class MainActivity extends Activity {
     private static MainActivity front;
     private final Runnable hidePopup = () -> popup.setVisibility(View.GONE);
 
+    static void testOutside(android.content.Context context) {
+        MainActivity activity = front;
+        if (activity == null) return;
+        android.app.NotificationManager manager = Alerts.manager(context);
+        if (!manager.areNotificationsEnabled() ||
+                manager.getNotificationChannel(Alerts.REQUESTS).getImportance() < android.app.NotificationManager.IMPORTANCE_HIGH) {
+            activity.alertsOff.performClick();
+            return;
+        }
+        android.app.Notification test = new android.app.Notification.Builder(context, Alerts.REQUESTS)
+                .setSmallIcon(R.drawable.ic_notify)
+                .setCategory(android.app.Notification.CATEGORY_MESSAGE)
+                .setContentTitle("InstaCashMart · Test alert")
+                .setContentText("Android notifications work outside the admin app.")
+                .setAutoCancel(true).setTimeoutAfter(30000)
+                .setContentIntent(android.app.PendingIntent.getActivity(context, 77,
+                        new Intent(context, MainActivity.class), android.app.PendingIntent.FLAG_IMMUTABLE))
+                .build();
+        activity.moveTaskToBack(true);
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            if (Watcher.enabled(context) && manager.areNotificationsEnabled()) manager.notify(77, test);
+        }, 3500);
+    }
+
     static void inAppAlert(String tab, String tag, String title, String message) {
         MainActivity activity = front;
         if (activity == null || activity.popup == null || activity.web == null) return;
         TextView banner = activity.popup;
         banner.removeCallbacks(activity.hidePopup);
-        banner.setText(title + "  �  View\n" + message);
+        banner.setText(title + "  ·  View\n" + message);
         banner.setOnClickListener(v -> {
             activity.hidePopup.run();
             String script = "window.dispatchEvent(new CustomEvent('admin-request',{detail:{tab:"
@@ -252,7 +276,16 @@ public class MainActivity extends Activity {
 
     private void updateAlertsOff() {
         if (alertsOff == null) return;
-        alertsOff.setVisibility(Alerts.manager(this).areNotificationsEnabled() ? View.GONE : View.VISIBLE);
+        android.app.NotificationManager manager = Alerts.manager(this);
+        boolean enabled = manager.areNotificationsEnabled();
+        boolean high = manager.getNotificationChannel(Alerts.REQUESTS).getImportance()
+                >= android.app.NotificationManager.IMPORTANCE_HIGH;
+        alertsOff.setVisibility(enabled && high ? View.GONE : View.VISIBLE);
+        alertsOff.setText(enabled ? "Turn on pop-ups for Customer requests" : "Notifications are off. Tap to turn them on.");
+        alertsOff.setOnClickListener(v -> startActivity(new Intent(enabled ?
+                Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS : Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
+                .putExtra(Settings.EXTRA_CHANNEL_ID, Alerts.REQUESTS)));
     }
 
     @Override

@@ -5,3 +5,4 @@ local.properties
 signing.properties
 *.jks
 app/src/main/assets/web/
+app/google-services.json

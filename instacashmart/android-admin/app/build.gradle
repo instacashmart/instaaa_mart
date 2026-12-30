@@ -5,15 +5,36 @@ def signing = new Properties()
 def signingFile = rootProject.file("signing.properties")
 if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
 
+// Supply the Android app registration privately. Offline builds keep the local listener.
+def configFile = file("google-services.json")
+def usePush = configFile.exists() || project.hasProperty("compilePush")
 android {
     namespace "in.instacashmart.admin"
     compileSdk 36
     defaultConfig {
         applicationId "in.instacashmart.admin"
         minSdk 26
+        if (configFile.exists()) {
+            def cfg = new groovy.json.JsonSlurper().parse(configFile)
+            def client = cfg.client.find { it.client_info.android_client_info.package_name == "in.instacashmart.admin" }
+            if (!client || cfg.project_info.project_id != "instamart-11e2e") {
+                throw new GradleException("Wrong Firebase Android app registration")
+            }
+            resValue "string", "google_app_id", client.client_info.mobilesdk_app_id
+            resValue "string", "google_api_key", client.api_key[0].current_key
+            resValue "string", "gcm_defaultSenderId", cfg.project_info.project_number
+            resValue "string", "project_id", cfg.project_info.project_id
+        }
         targetSdk 35
-        versionCode 9
-        versionName "1.8"
+        versionCode 12
+        versionName "1.11"
+    }
+    sourceSets {
+        main.java.srcDirs += usePush ? ["src/push/java"] : ["src/local/java"]
+        if (usePush) {
+            release.manifest.srcFile "src/push/AndroidManifest.xml"
+            debug.manifest.srcFile "src/push/AndroidManifest.xml"
+        }
     }
     signingConfigs {
         release {
@@ -30,4 +51,8 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    if (usePush) implementation "com.google.firebase:firebase-messaging:25.0.1"
 }

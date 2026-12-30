@@ -53,11 +53,11 @@ const PROBLEM_DEDUCTIONS = {
 };
 const DEFAULT_PROBLEM_DEDUCTION = 0.04;
 
-// The estimate never drops below this share of the base quote.
 // The listed variant price is the ceiling before any inspection deductions.
 export function cappedQuote(category, listed, quote) {
-  if (!category || category === "phone" || !(listed > 0)) return quote;
-  return Math.min(listed, quote);
+  const amount = Number(quote);
+  if (!Number.isFinite(amount) || amount <= 0) return 0;
+  return listed > 0 ? Math.min(Number(listed), amount) : amount;
 }
 
 const MIN_SHARE = 0.1;

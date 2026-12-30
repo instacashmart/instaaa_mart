@@ -34,6 +34,21 @@ class Alerts {
         return manager;
     }
 
+    static void deliver(Context context, String tab, String tag, String title, String text, String event) {
+        // A Firestore listener and FCM can report the same event, even across process restarts.
+        android.content.SharedPreferences events = context.getSharedPreferences("delivered", Context.MODE_PRIVATE);
+        if (events.contains(event)) return;
+        if (!manager(context).areNotificationsEnabled()) return;
+        request(context, tab, tag, title, text);
+        MainActivity.inAppAlert(tab, tag, title, text);
+        long now = System.currentTimeMillis();
+        android.content.SharedPreferences.Editor editor = events.edit().putLong(event, now);
+        if (events.getAll().size() >= 100)
+            for (String key : events.getAll().keySet())
+                if (now - events.getLong(key, 0) > 86400000L * 2) editor.remove(key);
+        editor.apply();
+    }
+
     static void request(Context context, String tab, String id, String title, String text) {
         long start = android.os.SystemClock.elapsedRealtime();
         posted.put(id, start);

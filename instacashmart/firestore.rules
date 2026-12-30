@@ -10,7 +10,8 @@ service cloud.firestore {
       return signedIn()
         && (request.auth.token.get("admin", false) == true
           || request.auth.uid == "vg1JJTvZB3NDhCDyRwUmXTn6EJm2"
-          || request.auth.token.get("email", "") == "instacashmart@gmail.com");
+          || (request.auth.token.get("email_verified", false) == true
+              && request.auth.token.get("email", "") == "instacashmart@gmail.com"));
     }
 
     function ownsExistingDocument() {
@@ -44,6 +45,7 @@ service cloud.firestore {
       let changed = d.diff(old).affectedKeys();
       return ownsExistingDocument()
         && (old.status == "New" || (pickup && old.status == "Scheduled"))
+        && d.customerRevision is int
         && d.customerRevision == old.get("customerRevision", 0) + 1
         && d.customerChangedAt == request.time
         && ((d.customerAction == "cancelled" && d.status == "Cancelled"
@@ -76,6 +78,7 @@ service cloud.firestore {
           : changed.hasOnly(fields));
     }
 
+    // Cancellation keeps the record. Only an admin can permanently delete it.
     match /sell/{documentId} {
       allow create: if newOrder(documentId);
       allow get, list: if isAdmin() || ownsExistingDocument();

@@ -84,3 +84,5 @@
 .pu-progress li .pu-eta{flex-direction:column}
 .pu-body section>strong{font-size:13px}
 @media(max-width:390px){.pu-arrival-fields{grid-template-columns:1fr}}
+
+.pu-card .pu-delete-pickup{margin:8px 0 4px;display:flex;justify-content:center;align-items:center;gap:8px;background:#fff1ef;color:#a72520}

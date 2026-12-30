@@ -24,6 +24,7 @@ export const ADMIN_TABS = groups.flatMap(([, items]) =>
 
 export function AdminWorkspace({records, active, onSelect, email, busy, onSignOut, children}) {
   const [open, setOpen] = useState(false);
+  const [cloud, setCloud] = useState(false);
   const [live, setLive] = useState(() => android && !!window.AdminAlerts?.liveAlerts?.());
   useEffect(() => {
     if (!android) return;
@@ -37,11 +38,14 @@ export function AdminWorkspace({records, active, onSelect, email, busy, onSignOu
   }, [onSelect]);
   useEffect(() => {
     if (!android || !open) return;
-    const syncLive = () => setLive(!!window.AdminAlerts?.liveAlerts?.());
-    const timer = window.setTimeout(syncLive, 500);
+    const syncLive = () => {
+      setLive(!!window.AdminAlerts?.liveAlerts?.());
+      setCloud(!!window.AdminAlerts?.pushReady?.());
+    };
+    const timer = window.setInterval(syncLive, 2000);
     window.addEventListener("focus", syncLive);
     return () => {
-      window.clearTimeout(timer);
+      window.clearInterval(timer);
       window.removeEventListener("focus", syncLive);
     };
   }, [open, live]);
@@ -78,7 +82,13 @@ export function AdminWorkspace({records, active, onSelect, email, busy, onSignOu
               <i className="fa-solid fa-bell" style={{backgroundColor:"#00785d"}} />
               Live alerts <span aria-hidden="true" className="apk-switch" />
             </button>
-            <p id="live-help">{live ? "On · Live background alerts are enabled. Android shows a quiet status notice." : "Off · Background checks are periodic. Turn on for live alerts."}</p>
+            <p id="live-help">{live ? cloud ? "On · Cloud push connected." : "On · Customer requests can pop up outside the app." : "Off · Background checks are periodic. Turn on for live alerts."}</p>
+            {live && !cloud && <>
+              <button onClick={() => window.AdminAlerts?.statusSettings?.()}>Hide background notice</button>
+              <p>Turn off only Background status in Android settings. Leave Customer requests on.</p>
+            </>}
+            <button onClick={() => window.AdminAlerts?.testOutside?.()}>Test outside the app</button>
+            <p>The app will minimize. A test alert should appear in about 4 seconds.</p>
             <button onClick={() => window.AdminAlerts?.alertSettings?.()}>Notification settings ↗</button>
           </section>}
           {groups.map(([group, items]) => (

@@ -25,11 +25,15 @@ class Watcher {
 
     static void setChecking(Context context, boolean value) {
         checking = value;
+        if (value && enabled(context)) {
+            connect(context);
+            if (!visible) startService(context);
+        }
         refresh(context);
     }
 
     static boolean live(Context context) {
-        return prefs(context).getBoolean("liveAlerts", false);
+        return prefs(context).getBoolean("liveAlerts", true);
     }
 
     static void setLive(Context context, boolean value) {
@@ -38,15 +42,24 @@ class Watcher {
         refresh(context);
     }
 
-    static void refresh(Context context) {
-        if (visible && enabled(context) && live(context) && !LiveAlertsService.running) {
-            try {
-                context.startForegroundService(new Intent(context, LiveAlertsService.class));
-            } catch (RuntimeException refused) {
-                prefs(context).edit().putBoolean("liveAlerts", false).apply();
-                android.widget.Toast.makeText(context, "Android blocked live alerts. Reopen the app to retry.", android.widget.Toast.LENGTH_LONG).show();
-            }
+    static boolean pushReady(Context context) {
+        return prefs(context).getBoolean("pushReady", false);
+    }
+
+    static void startService(Context context) {
+        if (!enabled(context) || !live(context) || pushReady(context) || LiveAlertsService.running) return;
+        try {
+            context.startForegroundService(new Intent(context, LiveAlertsService.class));
+        } catch (RuntimeException blocked) {
+            // Keep the user's preference. Retry on the next foreground visit or scheduled check.
+            android.util.Log.w("Watcher", "Android deferred the service start", blocked);
         }
+    }
+
+    static void refresh(Context context) {
+        if (pushReady(context) && LiveAlertsService.running)
+            context.stopService(new Intent(context, LiveAlertsService.class));
+        if (visible) startService(context);
         if (enabled(context) && (visible || checking || LiveAlertsService.running)) {
             if (web == null) connect(context);
         } else {
@@ -73,12 +86,15 @@ class Watcher {
                     .setPersisted(true)
                     .build());
         }
-        refresh(context);
+        startService(context);
+        if (visible && web == null) connect(context);
     }
 
     static void disable(Context context) {
         prefs(context).edit().putBoolean("watch", false).apply();
         context.getSystemService(JobScheduler.class).cancel(JOB);
+        Push.clear(context);
+        prefs(context).edit().remove("pushReady").remove("pushToken").remove("adminUid").apply();
         checking = false;
         context.stopService(new Intent(context, LiveAlertsService.class));
         disconnect();

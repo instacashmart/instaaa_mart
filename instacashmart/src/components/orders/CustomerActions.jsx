@@ -120,8 +120,8 @@ export function CustomerActions({ item, type }) {
   const [mode,setMode] = useState(null);
   if (!allowed(item, type, user?.uid)) return null;
   return <div className="customer-actions">
-    <button onClick={()=>setMode("edit")}><i aria-hidden="true" className="fa-solid fa-pen-to-square"/> Edit request</button>
-    <button onClick={()=>setMode("cancel")}><i aria-hidden="true" className="fa-solid fa-circle-xmark"/> Cancel order</button>
+    <button type="button" onClick={()=>setMode("edit")}><i aria-hidden="true" className="fa-solid fa-pen-to-square"/> Edit my request</button>
+    <button type="button" onClick={()=>setMode("cancel")}><i aria-hidden="true" className="fa-solid fa-circle-xmark"/> Cancel my order</button>
     {mode && <OrderDialog item={item} type={type} cancel={mode==="cancel"} close={()=>setMode(null)}/>}
   </div>;
 }

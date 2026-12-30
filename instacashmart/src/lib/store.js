@@ -8,6 +8,7 @@ import {
   getDoc,
   onSnapshot,
   query,
+  runTransaction,
   setDoc,
   updateDoc,
   where,
@@ -175,6 +176,22 @@ async function addAndWait(key, item) {
   return true;
 }
 
+// Delete only the pickup the admin reviewed. A changed or replaced order needs fresh confirmation.
+async function deletePickupAndWait(item) {
+  if (!db || !item.id) throw new Error("Pickup unavailable. Refresh and try again.");
+  const ref = doc(db, "sell", item._firestoreId || String(item.id));
+  await runTransaction(db, async tx => {
+    const latest = (await tx.get(ref)).data();
+    if (!latest) throw new Error("This pickup has already been removed.");
+    const fields = ["ownerUid", "createdAt", "status", "customerRevision", "pickupRevision", "noteAt", "note", "model", "purchaseAmount"];
+    if (String(latest.id || ref.id) !== String(item.id) || fields.some(key => latest[key] !== item[key])) {
+      throw new Error("The pickup changed. Review the latest details before deleting.");
+    }
+    tx.delete(ref);
+  });
+  writeList("sell", readList("sell").filter(entry => entry.id !== item.id));
+}
+
 async function removeAndWait(key, id) {
   if (!db) {
     throw new Error("Deleting is not available right now. Nothing was deleted.");
@@ -319,7 +336,7 @@ function startFirestoreSubscription(key, entry) {
             if (generation !== entry.generation) {
               return;
             }
-            if (isAdmin) {
+            if (isAdmin && key !== "sell") {
               for (const record of snapshot.docs) {
                 const data = record.data();
                 const bookingId = data.id ? String(data.id) : "";
@@ -505,6 +522,7 @@ export const store = {
   addAndWait,
   updateAndWait,
   removeAndWait,
+  deletePickupAndWait,
   add(A, e) {
     const before = readList(A);
     if (!writeList(A, [e, ...before])) {

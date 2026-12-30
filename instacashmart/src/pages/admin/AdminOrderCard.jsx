@@ -59,10 +59,13 @@ export function AdminOrderCard({ type, item, rows, showToast }) {
         }),
       `Update saved for ${item.id}`,
     );
-  const n = () => {
-    if (window.confirm(`Delete ${item.id}? This cannot be undone.`)) {
+  const confirmDelete = () => {
+    const warning = type === "sell"
+      ? `Permanently delete pickup ${item.id} (${item.model || "Device"})?\n\nThis removes the pickup from the dashboard and the customer’s Profile and Track pages. You cannot undo this.`
+      : `Delete ${item.id}? This cannot be undone.`;
+    if (!busy && window.confirm(warning)) {
       run(
-        () => store.removeAndWait(type, item.id),
+        () => type === "sell" ? store.deletePickupAndWait(item) : store.removeAndWait(type, item.id),
         `${item.id} deleted`,
       );
     }
@@ -83,15 +86,15 @@ export function AdminOrderCard({ type, item, rows, showToast }) {
         </div>
         <div className="flex items-center gap-2">
           <StatusBadge type={type} item={item} />
-          <button
+          {type !== "sell" && <button
             type="button"
-            onClick={n}
+            onClick={confirmDelete}
             disabled={busy}
             aria-label="Delete"
             className="w-8 h-8 rounded-lg border border-slate-200 text-slate-400 hover:text-red-600 hover:border-red-300 transition disabled:opacity-50"
           >
             <i className="fa-solid fa-trash-can text-xs" />
-          </button>
+          </button>}
         </div>
       </div>
       <CustomerChange item={item} />
@@ -125,6 +128,14 @@ export function AdminOrderCard({ type, item, rows, showToast }) {
           </details>;
         })}
       </div>
+      {type === "sell" && (
+        <div className="mt-4 flex justify-end border-t border-slate-100 pt-3">
+          <button type="button" onClick={confirmDelete} disabled={busy}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-red-50 px-4 text-sm font-bold text-red-700 hover:bg-red-100 disabled:opacity-50">
+            <i aria-hidden="true" className="fa-solid fa-trash-can" /> Delete pickup
+          </button>
+        </div>
+      )}
     </article>
   );
 }

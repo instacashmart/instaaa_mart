@@ -46,7 +46,7 @@ export const ADMIN_EMAILS = new Set(["instacashmart@gmail.com"]);
 export const hasAdminAccess = (user, claims = {}) =>
   claims.admin === true ||
   ADMIN_UIDS.has(user?.uid) ||
-  ADMIN_EMAILS.has(user?.email?.trim().toLowerCase());
+  (claims.email_verified === true && ADMIN_EMAILS.has(user?.email?.trim().toLowerCase()));
 export const authReady = auth
   ? new Promise((resolve, reject) => {
       let unsubscribe;

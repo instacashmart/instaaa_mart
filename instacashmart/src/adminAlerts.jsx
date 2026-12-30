@@ -1,6 +1,7 @@
 import { onAuthStateChanged } from "firebase/auth";
 import { collection, limit, onSnapshot, orderBy, query } from "firebase/firestore";
-import { auth, db, hasAdminAccess } from "./firebase";
+import { getFunctions, httpsCallable } from "firebase/functions";
+import { app, auth, db, hasAdminAccess } from "./firebase";
 
 // Customer submissions that notify the admin, and the dashboard tab each one opens.
 const REQUESTS = {
@@ -42,12 +43,39 @@ async function adminState(user) {
 // Tells the app when an admin is signed in, so it only watches while one is.
 export function reportSignIn() {
   if (!auth || !window.AdminAlerts) return;
-  onAuthStateChanged(auth, (user) =>
-    adminState(user).then(
-      (isAdmin) => window.AdminAlerts.signedIn(isAdmin),
-      () => {}, // Offline: keep the last known state.
-    ),
-  );
+  const bridge = window.AdminAlerts;
+  let timer;
+  let generation = 0;
+  onAuthStateChanged(auth, async user => {
+    const session = ++generation;
+    clearTimeout(timer);
+    try {
+      const admin = await adminState(user);
+      if (session !== generation) return;
+      bridge.signedIn(admin, admin ? user.uid : "");
+      if (!admin || !bridge.pushToken) return;
+      let lastToken;
+      async function register() {
+        if (session !== generation) return;
+        const token = bridge.pushToken();
+        if (token && token !== lastToken) {
+          try {
+            const save = httpsCallable(getFunctions(app, "asia-south1"), "registerAdminAlerts");
+            await save({token});
+            if (session !== generation) return;
+            bridge.registered(token, user.uid);
+            lastToken = token;
+          } catch {
+            // Keep the local listener until cloud registration is confirmed.
+          }
+        }
+        if (session === generation) timer = setTimeout(register, token ? 60000 : 10000);
+      }
+      timer = setTimeout(register, 1500);
+    } catch {
+      // Keep the previous login state while offline.
+    }
+  });
 }
 
 export function watchRequests() {
@@ -86,7 +114,7 @@ export function watchRequests() {
           const result = findNew(seen || {ids:[], floor:started}, records);
           for (const { id, data } of result.fresh) {
             const text = describe(data).filter(Boolean).join(" · ") || id;
-            bridge.notify(tab, `${key}/${id}`, title, text);
+            bridge.notify(tab, `${key}/${id}`, title, text, `${key}/${id}:new`);
           }
           localStorage.setItem(storageKey, JSON.stringify(result.seen));
         },
@@ -116,7 +144,7 @@ export function watchRequests() {
               const label = key === "sell" ? "pickup" : "order";
               const title = "Customer " + (cancelled ? "cancelled " : "edited ") + label;
               const text = [data.customerName || data.name, data.model || data.product, id].filter(Boolean).join(" · ");
-              bridge.notify(key, key + "/" + id, title, text);
+              bridge.notify(key, key + "/" + id, title, text, key + "/" + id + ":" + data.customerRevision);
             }
             last = Math.max(last, at);
             revisions.set(id, data.customerRevision);
