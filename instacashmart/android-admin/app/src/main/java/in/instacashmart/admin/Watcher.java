@@ -6,7 +6,6 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.util.Log;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebView;
 
@@ -16,6 +15,44 @@ import java.util.concurrent.TimeUnit;
 class Watcher {
     private static final int JOB = 1;
     private static WebView web;
+    private static boolean visible;
+    private static boolean checking;
+
+    static void setVisible(Context context, boolean value) {
+        visible = value;
+        refresh(context);
+    }
+
+    static void setChecking(Context context, boolean value) {
+        checking = value;
+        refresh(context);
+    }
+
+    static boolean live(Context context) {
+        return prefs(context).getBoolean("liveAlerts", false);
+    }
+
+    static void setLive(Context context, boolean value) {
+        prefs(context).edit().putBoolean("liveAlerts", value).apply();
+        if (!value) context.stopService(new Intent(context, LiveAlertsService.class));
+        refresh(context);
+    }
+
+    static void refresh(Context context) {
+        if (visible && enabled(context) && live(context) && !LiveAlertsService.running) {
+            try {
+                context.startForegroundService(new Intent(context, LiveAlertsService.class));
+            } catch (RuntimeException refused) {
+                prefs(context).edit().putBoolean("liveAlerts", false).apply();
+                android.widget.Toast.makeText(context, "Android blocked live alerts. Reopen the app to retry.", android.widget.Toast.LENGTH_LONG).show();
+            }
+        }
+        if (enabled(context) && (visible || checking || LiveAlertsService.running)) {
+            if (web == null) connect(context);
+        } else {
+            disconnect();
+        }
+    }
 
     static SharedPreferences prefs(Context context) {
         return context.getSharedPreferences("app", Context.MODE_PRIVATE);
@@ -27,7 +64,7 @@ class Watcher {
 
     static void enable(Context context) {
         prefs(context).edit().putBoolean("watch", true).apply();
-        // Safety net: reconnects every 15 minutes if Android stopped the service.
+        // Android schedules background sync without a persistent notification.
         JobScheduler jobs = context.getSystemService(JobScheduler.class);
         if (jobs.getPendingJob(JOB) == null) {
             jobs.schedule(new JobInfo.Builder(JOB, new ComponentName(context, WatchJob.class))
@@ -36,23 +73,15 @@ class Watcher {
                     .setPersisted(true)
                     .build());
         }
-        startService(context);
+        refresh(context);
     }
 
     static void disable(Context context) {
         prefs(context).edit().putBoolean("watch", false).apply();
         context.getSystemService(JobScheduler.class).cancel(JOB);
-        context.stopService(new Intent(context, WatchService.class));
+        checking = false;
+        context.stopService(new Intent(context, LiveAlertsService.class));
         disconnect();
-    }
-
-    static void startService(Context context) {
-        try {
-            context.startForegroundService(new Intent(context, WatchService.class));
-        } catch (RuntimeException blocked) {
-            // Android can refuse this from the background; the 15-minute job still checks.
-            Log.w("Watcher", "Service not started", blocked);
-        }
     }
 
     static void connect(Context context) {
@@ -62,7 +91,7 @@ class Watcher {
             @Override
             public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
                 disconnect(); // The next job run reconnects.
-                WatchService.showStatus(false);
+                refresh(app);
                 return true;
             }
         });

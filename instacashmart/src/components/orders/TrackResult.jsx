@@ -1,3 +1,4 @@
+import { CustomerActions } from "./CustomerActions";
 import {
   formatDate,
   formatPrice,
@@ -52,13 +53,21 @@ export function TrackResult({ query }) {
         <p className="font-bold text-slate-900">{orderTitle(type, item)}</p>
         <p className="text-[11px] text-slate-500">{P}</p>
       </div>
+      <CustomerActions item={item} type={type} />
+      {type === "sell" && item.status === "Scheduled" && item.technician && (
+        <div className="mb-4 rounded-xl border border-emerald-100 bg-emerald-50 p-4 text-sm">
+          <p className="font-bold">Technician assigned · {item.technician.name}</p>
+          <p className="my-2">Expected arrival · {item.technician.arrival}</p>
+          <a className="font-bold text-emerald-800 underline" href={"tel:+" + item.technician.phone}>Call +{item.technician.phone}</a>
+        </div>
+      )}
       {n && (
         <p className="mb-4 font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
-          This order was cancelled
+          {item.pickupOutcome === "unsuccessful" ? "This pickup was unsuccessful" : "This order was cancelled"}
           {f.Cancelled ? ` on ${formatShortDateTime(f.Cancelled)}` : ""}.
         </p>
       )}
-      <div className="space-y-4">
+      {!n && <div className="space-y-4">
         {a.map((x, c) => {
           const l = !n && c <= i;
           return (
@@ -87,13 +96,13 @@ export function TrackResult({ query }) {
             </div>
           );
         })}
-      </div>
-      {item.note && (
+      </div>}
+      {item.note && !(item.status === "Scheduled" && item.technician && item.note.startsWith("Technician assigned:")) && (
         <div className="mt-4 p-3 rounded-xl bg-brand-50 border border-brand-100">
           <p className="text-[10px] font-bold uppercase tracking-wider text-brand-700">
             Latest update
           </p>
-          <p className="text-slate-800 mt-0.5">{item.note}</p>
+          <p className="text-slate-800 mt-0.5 whitespace-pre-line">{item.note}</p>
         </div>
       )}
     </>

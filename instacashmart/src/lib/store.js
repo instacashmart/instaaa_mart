@@ -230,7 +230,7 @@ async function updateRemote(key, id, changes) {
   return true;
 }
 
-async function resolveRemoteDocument(key, id) {
+export async function resolveRemoteDocument(key, id) {
   const directRef = doc(db, key, id);
   const direct = await getDoc(directRef);
   if (direct.exists()) {

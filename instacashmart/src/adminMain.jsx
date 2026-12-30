@@ -9,6 +9,7 @@ import { reportSignIn, watchRequests } from "./adminAlerts";
 import { observeRequests } from "./adminViewed";
 import { AdminPage } from "./pages/admin/AdminPage";
 import "./adminApp.css";
+import "./pages/admin/pickups.css";
 
 if (location.search === "?watch") {
   watchRequests();

@@ -8,19 +8,21 @@ import android.content.Context;
 import android.content.Intent;
 
 class Alerts {
-    private static final String REQUESTS = "requests";
-    // Use a new channel so installed copies also get the non-badging setting.
-    private static final String STATUS = "connection_v2";
+    static final String REQUESTS = "requests";
     private static final int REQUEST_ID = 2;
-    private static final java.util.LinkedHashSet<String> viewed = new java.util.LinkedHashSet<>();
+    // Allow time for a heads-up alert even if its card is already on screen.
+    private static final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+    private static final java.util.Map<String, Long> posted = new java.util.HashMap<>();
+    private static final java.util.Map<String, Long> seen = new java.util.HashMap<>();
 
-    static synchronized void viewed(Context context, String tag) {
-        // The dashboard snapshot can arrive just before the background listener.
-        viewed.add(tag);
-        if (viewed.size() > 256) viewed.remove(viewed.iterator().next());
-        context.getSystemService(NotificationManager.class).cancel(tag, REQUEST_ID);
+    static void viewed(Context context, String tag) {
+        main.post(() -> {
+            long now = android.os.SystemClock.elapsedRealtime();
+            seen.entrySet().removeIf(e -> now - e.getValue() > 30000);
+            seen.put(tag, now);
+            if (!posted.containsKey(tag)) manager(context).cancel(tag, REQUEST_ID);
+        });
     }
-
 
     static NotificationManager manager(Context context) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
@@ -29,35 +31,30 @@ class Alerts {
         requests.enableVibration(true);
         requests.setShowBadge(true);
         manager.createNotificationChannel(requests);
-        NotificationChannel connection = new NotificationChannel(
-                STATUS, "Background connection", NotificationManager.IMPORTANCE_MIN);
-        connection.setShowBadge(false);
-        manager.createNotificationChannel(connection);
         return manager;
     }
 
-    static synchronized void request(Context context, String tab, String id, String title, String text) {
-        if (viewed.contains(id)) return;
+    static void request(Context context, String tab, String id, String title, String text) {
+        long start = android.os.SystemClock.elapsedRealtime();
+        posted.put(id, start);
+        main.postDelayed(() -> {
+            if (!posted.remove(id, start)) return;
+            Long viewedAt = seen.remove(id);
+            if (viewedAt != null && viewedAt >= start - 30000) manager(context).cancel(id, REQUEST_ID);
+        }, 6500);
         NotificationManager manager = manager(context);
         Notification hidden = base(context, REQUESTS, tab, id).setContentTitle(title).build();
         manager.notify(id, REQUEST_ID, base(context, REQUESTS, tab, id)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))
+                .setCategory(Notification.CATEGORY_MESSAGE)
                 .setAutoCancel(false)
                 .setNumber(1)
                 // Customer names stay off a locked screen.
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
                 .setPublicVersion(hidden)
                 .build());
-    }
-
-    static Notification status(Context context, boolean connected) {
-        manager(context);
-        return base(context, STATUS, "", "")
-                .setContentTitle(connected ? "Watching for customer requests" : "Connecting…")
-                .setOngoing(true)
-                .build();
     }
 
     private static Notification.Builder base(Context context, String channel, String tab, String tag) {

@@ -1,3 +1,4 @@
+import { CustomerChange } from "./CustomerChange";
 import { useState } from "react";
 import {
   formatDate,
@@ -93,6 +94,7 @@ export function AdminOrderCard({ type, item, rows, showToast }) {
           </button>
         </div>
       </div>
+      <CustomerChange item={item} />
       <div className="pickup-overview">
         <span><i className="fa-solid fa-user" />{item.customerName || "Customer"}</span>
         {item.date && <span><i className="fa-solid fa-calendar-day" />{formatDate(item.date)} {item.timeSlot}</span>}

@@ -1,7 +1,7 @@
 # InstaCashMart Admin (Android)
 
 First launch: allow access → admin sign-in → dashboard. While an admin is signed
-in, the app keeps a live connection and notifies about new pickups, orders,
+in, the app keeps a live connection while open and notifies about new pickups, orders,
 vehicle listings, buyer enquiries, feedback and reviews.
 
 ## Build
@@ -21,6 +21,6 @@ them an installed app cannot be updated. Never commit or share them.
 ## Notes
 
 - Product photos load from www.instacashmart.in; everything else is in the APK.
-- Alerts use a background connection, not Firebase Cloud Messaging. If Android or
-  the phone maker stops the app, a check runs about every 15 minutes instead.
-  "Force stop" ends alerts until the app is opened again.
+- Enable Live alerts in Menu for background listening with a quiet Android status notification.
+- Without Live alerts, while the app is closed, Android schedules background checks at a 15-minute interval.
+  Power saving and network conditions may delay checks. Force stop suspends alerts until reopening.

@@ -12,10 +12,10 @@ export function observeRequests() {
     timers.delete(card);
   }
   function visible(card) {
-    if (!card.isConnected || document.hidden || root.querySelector(".apk-shade")) return false;
+    if (!card.isConnected || document.hidden || document.querySelector(".apk-shade, dialog[open]")) return false;
     const rect = card.getBoundingClientRect();
     const height = Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 134);
-    return height >= Math.min(64, rect.height * 0.5);
+    return rect.height > 0 && height >= Math.min(64, rect.height * 0.5);
   }
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -30,7 +30,7 @@ export function observeRequests() {
   }, { rootMargin: "-134px 0px 0px", threshold: [0, 0.05, 0.1, 0.25, 0.5, 1] });
 
   function sync() {
-    const paused = document.hidden || root.querySelector(".apk-shade");
+    const paused = document.hidden || document.querySelector(".apk-shade, dialog[open]");
     for (const card of tracked) {
       if (paused || !card.isConnected) {
         clear(card);
@@ -50,7 +50,11 @@ export function observeRequests() {
       }
     }
   }
-  new MutationObserver(sync).observe(root, { childList: true, subtree: true });
+  new MutationObserver(sync).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open"] });
+  window.addEventListener("admin-request", event => {
+    target = event.detail.tag;
+    requestAnimationFrame(sync);
+  });
   document.addEventListener("visibilitychange", sync);
   sync();
 }

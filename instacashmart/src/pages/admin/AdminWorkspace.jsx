@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+﻿import { useEffect, useState } from "react";
 
 const android = import.meta.env.MODE === "admin-app";
 const groups = [
@@ -24,6 +24,27 @@ export const ADMIN_TABS = groups.flatMap(([, items]) =>
 
 export function AdminWorkspace({records, active, onSelect, email, busy, onSignOut, children}) {
   const [open, setOpen] = useState(false);
+  const [live, setLive] = useState(() => android && !!window.AdminAlerts?.liveAlerts?.());
+  useEffect(() => {
+    if (!android) return;
+    function showRequest({ detail }) {
+      if (!ADMIN_TABS.some(tab => tab.key === detail?.tab)) return;
+      setOpen(false);
+      onSelect(detail.tab);
+    }
+    window.addEventListener("admin-request", showRequest);
+    return () => window.removeEventListener("admin-request", showRequest);
+  }, [onSelect]);
+  useEffect(() => {
+    if (!android || !open) return;
+    const syncLive = () => setLive(!!window.AdminAlerts?.liveAlerts?.());
+    const timer = window.setTimeout(syncLive, 500);
+    window.addEventListener("focus", syncLive);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", syncLive);
+    };
+  }, [open, live]);
   const current = ADMIN_TABS.find(item => item.key === active);
   return (
     <div className="admin-workspace">
@@ -49,6 +70,17 @@ export function AdminWorkspace({records, active, onSelect, email, busy, onSignOu
           <i className={"fa-solid fa-chevron-" + (open ? "up" : "down")} />
         </button>}
         <nav id="desk-menu" aria-label="Admin sections" data-open={open}>
+          {android && <section className="apk-alert-settings">
+            <button type="button" role="switch" aria-label="Live alerts" aria-describedby="live-help" aria-checked={live} onClick={() => {
+              window.AdminAlerts?.setLiveAlerts?.(!live);
+              setLive(!live);
+            }}>
+              <i className="fa-solid fa-bell" style={{backgroundColor:"#00785d"}} />
+              Live alerts <span aria-hidden="true" className="apk-switch" />
+            </button>
+            <p id="live-help">{live ? "On · Live background alerts are enabled. Android shows a quiet status notice." : "Off · Background checks are periodic. Turn on for live alerts."}</p>
+            <button onClick={() => window.AdminAlerts?.alertSettings?.()}>Notification settings ↗</button>
+          </section>}
           {groups.map(([group, items]) => (
             <section key={group}>
               <h2>{group}</h2>

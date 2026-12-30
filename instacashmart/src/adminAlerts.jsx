@@ -16,7 +16,7 @@ const RETRY_MS = 60_000;
 
 /**
  * Compares the latest records with what was seen before.
- * `seen` is null the first time, so existing records never raise a notification.
+ * The initial snapshot uses the listener start time to ignore older records.
  * `floor` stops an old record from counting as new when it moves up into the
  * latest 20 because a newer one was deleted.
  */
@@ -51,6 +51,7 @@ export function reportSignIn() {
 }
 
 export function watchRequests() {
+  const started = new Date().toISOString();
   const bridge = window.AdminAlerts;
   if (!auth || !bridge) return;
   let stops = [];
@@ -59,7 +60,6 @@ export function watchRequests() {
     console.error("Request watcher stopped:", error);
     if (retrying) return;
     retrying = true;
-    bridge.connected(false);
     setTimeout(() => location.reload(), RETRY_MS);
   };
   onAuthStateChanged(auth, async (user) => {
@@ -77,21 +77,54 @@ export function watchRequests() {
         query(collection(db, key), orderBy("createdAt", "desc"), limit(PAGE_SIZE)),
         { includeMetadataChanges: true },
         (snapshot) => {
-          if (snapshot.metadata.fromCache) return;
-          bridge.connected(true);
+          if (snapshot.metadata.fromCache || auth.currentUser !== user) return;
           const records = snapshot.docs.map((doc) => {
             const data = doc.data();
             return { data, id: String(data.id || doc.id), createdAt: String(data.createdAt) };
           });
-          const result = findNew(JSON.parse(localStorage.getItem(storageKey)), records);
-          localStorage.setItem(storageKey, JSON.stringify(result.seen));
+          const seen = JSON.parse(localStorage.getItem(storageKey));
+          const result = findNew(seen || {ids:[], floor:started}, records);
           for (const { id, data } of result.fresh) {
             const text = describe(data).filter(Boolean).join(" · ") || id;
             bridge.notify(tab, `${key}/${id}`, title, text);
           }
+          localStorage.setItem(storageKey, JSON.stringify(result.seen));
         },
         retry,
       );
     });
+
+    // Customer edits are independent of createdAt. Even an older booking can be cancelled today.
+    for (const key of ["sell", "buy"]) {
+      const storageKey = `adminChanges.${user.uid}.${key}`;
+      stops.push(onSnapshot(
+        query(collection(db, key), orderBy("customerChangedAt", "desc"), limit(PAGE_SIZE)),
+        {includeMetadataChanges:true},
+        snapshot => {
+          if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites || auth.currentUser !== user) return;
+          const seen = JSON.parse(localStorage.getItem(storageKey) || "{}");
+          const revisions = new Map(seen.revisions || []);
+          let last = seen.last || Date.parse(started);
+          for (const doc of snapshot.docs) {
+            const data = doc.data();
+            const id = String(data.id || doc.id);
+            const at = data.customerChangedAt?.toMillis?.();
+            if (!at || !data.customerRevision) continue;
+            const previous = revisions.get(id);
+            if (previous ? data.customerRevision > previous : at >= (seen.last || Date.parse(started))) {
+              const cancelled = data.customerAction === "cancelled";
+              const label = key === "sell" ? "pickup" : "order";
+              const title = "Customer " + (cancelled ? "cancelled " : "edited ") + label;
+              const text = [data.customerName || data.name, data.model || data.product, id].filter(Boolean).join(" · ");
+              bridge.notify(key, key + "/" + id, title, text);
+            }
+            last = Math.max(last, at);
+            revisions.set(id, data.customerRevision);
+          }
+          const ids = snapshot.docs.map(d => String(d.data().id || d.id));
+          localStorage.setItem(storageKey, JSON.stringify({last, revisions:ids.map(id=>[id,revisions.get(id)])}));
+        }, retry,
+      ));
+    }
   });
 }

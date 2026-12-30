@@ -1,3 +1,4 @@
+import { CustomerChange } from "./CustomerChange";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
@@ -15,6 +16,7 @@ import {
 import { useAdminModels } from "../../data/sellModels";
 import { formatDate, formatPrice } from "../../lib/format";
 import { useStoreList } from "../../lib/store";
+import { PickupCard } from "./PickupCard";
 import { AdminOrderCard } from "./AdminOrderCard";
 import { FeedbackAdmin } from "./FeedbackAdmin";
 import { ReviewsAdmin } from "./ReviewsAdmin";
@@ -40,12 +42,18 @@ function initialAdminTab() {
   }
 }
 
+function mostRecent(a, b) {
+  const time = item => Math.max(Date.parse(item.createdAt) || 0, (item.customerChangedAt?.seconds || 0) * 1000);
+  return time(b) - time(a);
+}
+
 export function AdminPage() {
+  const OrderCard = import.meta.env.MODE === "admin-app" ? PickupCard : AdminOrderCard;
   const A = useStoreList("vehicleProducts");
   const e = {
     sell: useStoreList("sell").filter(
       (item) => item.authProvider === "google.com",
-    ),
+    ).sort(mostRecent),
     feedback: useStoreList("feedback"),
     reviews: useStoreList("reviews"),
     bikes: A.filter((P) => P.type === "bike"),
@@ -57,7 +65,7 @@ export function AdminPage() {
   const [query, setQuery] = useState("");
   const term = query.trim().toLowerCase();
   const pickups = term
-    ? e.sell.filter(item => [item.id, item.customerName, item.status, item.phone]
+    ? e.sell.filter(item => [item.id, item.customerName, item.status, item.phone, item.model, item.location, item.pickupOutcome]
         .some(value => String(value ?? "").toLowerCase().includes(term)))
     : e.sell;
   const [t, setT] = useState(initialAdminTab);
@@ -235,7 +243,7 @@ export function AdminPage() {
             <div className="mt-4 space-y-3">
               {pickups.length ? (
                 pickups.map((P) => (
-                  <AdminOrderCard
+                  <OrderCard
                     key={P.id}
                     type="sell"
                     item={P}
@@ -425,7 +433,7 @@ export function AdminPage() {
 
 // Purchase alerts need their own destination in the APK, separate from pickups.
 function AccessoryOrders() {
-  const orders = useStoreList("buy");
+  const orders = [...useStoreList("buy")].sort(mostRecent);
   return (
     <section className="space-y-3">
       {orders.length === 0 && <EmptyState>No orders yet.</EmptyState>}
@@ -435,6 +443,8 @@ function AccessoryOrders() {
           <h3 className="font-bold">{item.product}</h3>
           <p>{item.customerName || item.name}</p>
           <p>{item.status}</p>
+          <CustomerChange item={item} />
+          <p>{item.phone}</p><p>{item.address} · {item.pincode}</p>
         </article>
       ))}
     </section>

@@ -1,3 +1,4 @@
+import { CustomerActions } from "../components/orders/CustomerActions";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { GoogleIcon } from "../components/GoogleIcon";
@@ -16,6 +17,7 @@ function ProfileOrder({ item, type }) {
       ? [item.model, item.storage].filter(Boolean).join(" • ") || "Sell pickup"
       : item.product || "Shop order";
   return (
+    <div>
     <Link
       to={`/track?id=${encodeURIComponent(item.id)}`}
       className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-brand-300 hover:shadow-sm"
@@ -27,11 +29,21 @@ function ProfileOrder({ item, type }) {
         <span className="mt-1 block text-xs text-slate-500">
           {type === "sell" ? "Sell pickup" : "Shop order"} · {item.id}
         </span>
+        {type === "sell" && item.note && item.status !== "Paid" && (
+          <span className="mt-2 block whitespace-pre-line break-words text-sm text-slate-700">{item.note}</span>
+        )}
+        {type === "sell" && item.status === "Paid" && (
+          <span className="mt-2 block text-sm font-semibold text-brand-700">
+            {item.purchaseAmount ? "Pickup successful. ₹" + Number(item.purchaseAmount).toLocaleString("en-IN") + " paid." : "Pickup successful. Payment sent."}
+          </span>
+        )}
       </span>
       <span className="shrink-0 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">
-        {item.status || "New"}
+        {item.status === "Cancelled" && item.pickupOutcome === "unsuccessful" ? "Unsuccessful" : item.status || "New"}
       </span>
     </Link>
+    <CustomerActions item={item} type={type}/>
+    </div>
   );
 }
 

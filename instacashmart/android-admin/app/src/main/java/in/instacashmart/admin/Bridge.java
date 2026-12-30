@@ -23,8 +23,19 @@ class Bridge {
     }
 
     @JavascriptInterface
-    public void connected(boolean connected) {
-        main.post(() -> WatchService.showStatus(connected));
+    public boolean liveAlerts() { return Watcher.live(context); }
+
+    @JavascriptInterface
+    public void setLiveAlerts(boolean enabled) {
+        main.post(() -> Watcher.setLive(context, enabled));
+    }
+
+    @JavascriptInterface
+    public void alertSettings() {
+        main.post(() -> context.startActivity(new android.content.Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.getPackageName())
+            .putExtra(android.provider.Settings.EXTRA_CHANNEL_ID, Alerts.REQUESTS)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)));
     }
 
     @JavascriptInterface
@@ -34,6 +45,10 @@ class Bridge {
 
     @JavascriptInterface
     public void notify(String tab, String id, String title, String text) {
-        Alerts.request(context, tab, id, title, text);
+        main.post(() -> {
+            if (!Watcher.enabled(context)) return;
+            Alerts.request(context, tab, id, title, text);
+            MainActivity.inAppAlert(tab, id, title, text);
+        });
     }
 }

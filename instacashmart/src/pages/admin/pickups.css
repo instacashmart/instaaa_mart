@@ -1,0 +1,86 @@
+.desk-body>section:has(.desk-search){border:0;background:transparent;padding:0;box-shadow:none}
+.desk-body .desk-search{background:white;border:1px solid #dfe6e5}
+.desk-search+div>.pu-card+.pu-card{margin-top:20px}
+.pu-card,.pu-sheet{font:500 14px/1.45 Manrope,system-ui,sans-serif;color:#142522;background:white;overflow-wrap:anywhere}
+.pu-card{border-radius:24px;padding:18px 16px 9px;box-shadow:0 4px 16px #182c2308;border:1px solid #e2e8e6;max-width:720px;margin-inline:auto}
+.pu-card button,.pu-sheet button,.pu-whatsapp{border-radius:14px;min-height:44px;padding:9px 12px;font-size:14px;font-weight:800;transition:background .15s}
+.pu-card button:active,.pu-sheet button:active,.pu-whatsapp:active{filter:brightness(.93)}
+.pu-card button:disabled,.pu-sheet button:disabled{opacity:.55}
+.pu-heading,.pu-bar,.pu-progress li,.pu-summary div,.pu-result,.pu-whatsapp,.pu-view{display:flex;align-items:center;gap:10px}
+.pu-heading,.pu-bar{justify-content:space-between}
+.pu-heading small{color:#00634e;font-size:12px;font-weight:800;letter-spacing:.035em}
+.desk-body .pu-heading h3{font-size:20px;font-weight:800;letter-spacing:-.04em;line-height:1.25;margin:4px 0 0}
+.pu-view,.pu-progress button{background:#e6f6ef;color:#00634e}
+.pu-summary{display:grid;gap:8px;padding:14px 0 16px;color:#465c59;border-bottom:1px solid #e8eeec;font-size:13px;font-weight:650}
+.pu-summary i{width:17px;text-align:center;color:#5a7570}
+.pu-progress{padding:12px 0}
+.pu-progress li{min-height:61px;position:relative;color:#61706e;font-weight:700;gap:12px}
+.pu-progress li:not(:last-child):after{content:"";position:absolute;left:18px;top:50%;height:100%;width:2px;background:#e0e8e6}
+.pu-progress li>i{position:relative;z-index:1;display:grid;place-items:center;background:#edf2f2;color:#536865;width:38px;height:38px;border-radius:50%;flex:none;box-shadow:0 0 0 3px white;font-size:16px}
+.pu-progress li[data-done=true]{color:#133f31}
+.pu-progress li[data-done=true]>i{background:#067157;color:white}
+.pu-progress small,.pu-result small{display:block;font-size:12px;font-weight:550;color:#576966;margin-top:2px}
+.pu-progress button{margin-left:auto;font-size:13px;flex:none}
+.pu-pair{display:grid;grid-template-columns:1.2fr 1fr;gap:8px;padding-top:14px;border-top:1px solid #e8eeec}
+.pu-pair button{padding-inline:5px;min-height:48px}
+.pu-primary,.pu-whatsapp{background:#00604b;color:white}
+.pu-danger{background:#ffedeb;color:#af2b24}
+.pu-failed,.pu-delete{display:block;width:100%;color:#556765}
+.pu-result{padding:16px 0;color:#ae362a;font-size:16px;font-weight:800}
+.pu-result i{font-size:24px}
+.pu-result[data-success=true]{color:#00634b}
+.pu-whatsapp{justify-content:center;margin-bottom:8px}
+.pu-whatsapp i{font-size:21px}
+.pu-sheet{position:fixed;inset:auto 0 0;margin:auto;width:min(100%,580px);max-width:100%;max-height:92vh;max-height:92dvh;border:0;border-radius:26px 26px 0 0;overflow:auto;overscroll-behavior:contain;padding:0}
+.pu-sheet::backdrop{background:#0a211e70;backdrop-filter:blur(4px)}
+.pu-bar{position:sticky;top:0;background:white;border-bottom:1px solid #e5ecea;padding:12px 16px 12px 20px}
+.pu-bar h2{font-size:20px;font-weight:800;letter-spacing:-.035em}
+.pu-bar button{width:44px;background:#f2f5f5;border-radius:50%;font-size:18px}
+.pu-body{padding:18px 18px 24px}
+.pu-body strong{font-size:17px;font-weight:800}
+.pu-body p{margin:5px 0 14px;color:#576863}
+.pu-body p.pu-prompt{font-size:16px;color:#142522;margin:18px 0}
+.pu-body section{background:#f4f7f6;padding:6px 14px;border-radius:17px;margin-bottom:14px}
+.pu-body h3{padding:9px 0;font-size:16px;font-weight:800;color:#065b47}
+.pu-body h3 i{margin-right:6px}
+.pu-body dl div{padding:10px 0;border-top:1px solid #dce5e1}
+.pu-body dt{color:#566763;font-size:12px}
+.pu-body dd{margin-top:3px;font-size:15px;font-weight:700}
+.pu-body a{color:#00634e;text-decoration:underline;text-underline-offset:3px}
+.pu-body label{font-weight:800}
+.pu-body textarea{display:block;width:100%;margin:8px 0;padding:12px;border-radius:14px;border:1px solid #d0dcd8;font-size:16px;font-weight:500}
+.pu-body button{width:100%;min-height:48px}
+.pu-error,.pu-delete{color:#b82c23;padding:14px}
+@media(max-width:365px){.pu-card{padding-inline:12px}.pu-pair button{font-size:13px}.pu-progress li{gap:8px}.pu-progress button{padding-inline:7px}}
+
+.pu-heading{align-items:flex-start}
+.pu-heading>div{min-width:0;flex:1}
+.pu-heading .pu-view{width:82px;flex:0 0 82px;justify-content:center;gap:6px;white-space:nowrap;padding:0;min-height:44px}
+.pu-progress li>div{min-width:0}
+.pu-progress .pu-undo{background:transparent;color:#48615c}
+.pu-progress li[data-done=true] .pu-undo{box-shadow:none}
+.pu-secondary{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.pu-secondary button{font-size:13px;font-weight:700;color:#536661;padding:8px 4px}
+.pu-card .pu-whatsapp{margin:12px 0 2px;color:#006448;background:#e3f8ed;text-align:center}
+.pu-form fieldset{min-width:0}
+.pu-form fieldset>label,.pu-form legend{display:block;margin-bottom:14px;font-size:15px}
+.pu-form input:not([type=checkbox],[type=radio]){display:block;width:100%;max-width:100%;min-width:0;margin-top:6px;padding:11px;background:#f4f7f6;border:1px solid #d2dfdc;border-radius:13px;font-size:16px;font-weight:600;min-height:48px}
+.pu-form input{accent-color:#00604b}
+.pu-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.pu-options label,.pu-form fieldset>.pu-paid{display:flex;align-items:center;gap:8px;background:#f5f8f7;border:1px solid #dbe7e4;border-radius:14px;padding:12px;min-height:52px}
+.pu-options input,.pu-paid input{width:18px;height:18px;flex:none}
+.pu-options label:has(:checked),.pu-paid:has(:checked){border-color:#11886a;background:#e3f7ef}
+.pu-options label:has([value=Bad]:checked),.pu-options label:has([value=no]:checked){background:#fff1ef;border-color:#c9473e}
+.pu-sheet .pu-error{position:sticky;bottom:0;background:#ffefed;font-weight:700}
+.pu-card .pu-pair button:disabled{background:#eef2f1;color:#687673;opacity:1}
+
+.pu-arrival-fields{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:12px;margin-bottom:16px}
+.pu-arrival-fields label{font-size:14px;min-width:0}
+.pu-arrival-fields i,.pu-eta i{color:#007459}
+.pu-form .pu-arrival-fields input[type=date],.pu-form .pu-arrival-fields input[type=time]{padding-inline:7px;min-height:50px;color:#143b32;font-size:15px;box-sizing:border-box}
+.pu-eta{display:flex;flex-wrap:wrap;gap:6px 14px;padding:7px 0 12px;color:#27443e;font-size:13px;font-weight:700}
+.pu-eta span{display:inline-flex;align-items:center;gap:6px}
+.pu-progress li:has(.pu-eta){padding-top:10px}
+.pu-progress li .pu-eta{flex-direction:column}
+.pu-body section>strong{font-size:13px}
+@media(max-width:390px){.pu-arrival-fields{grid-template-columns:1fr}}

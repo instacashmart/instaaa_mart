@@ -1,0 +1,16 @@
+.customer-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0}
+.customer-actions button,.customer-order-dialog button{border-radius:14px;min-height:46px;font-weight:750;font-size:14px;line-height:1.35;background:#e5f6ef;color:#00634c;padding:8px}
+.customer-actions button:last-of-type{color:#b5322d;background:#fff1ef}
+.customer-actions i{margin-right:4px}
+.customer-order-dialog{margin:auto;position:fixed;inset:0;border:0;width:min(440px,94vw);max-width:94vw;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;background:white;border-radius:24px;padding:22px;font:500 14px/1.5 Manrope,system-ui,sans-serif;color:#19352f;overflow-wrap:anywhere}
+.customer-order-dialog::backdrop{background:#071c1b80;backdrop-filter:blur(4px)}
+.customer-order-dialog h2{font-size:22px;letter-spacing:-.04em;font-weight:800}
+.customer-order-dialog p{color:#435e58;margin:6px 0 16px}
+.customer-order-dialog label{display:block;font-weight:750;margin-bottom:14px}
+.customer-order-dialog fieldset{min-width:0}
+.customer-order-dialog :is(input,select,textarea){display:block;width:100%;min-width:0;min-height:46px;border:1px solid #c8d6d1;border-radius:12px;padding:10px;margin-top:5px;background:#fff;color:#15342d;font-size:16px;font-weight:500}
+.customer-order-dialog button{width:100%;margin-top:6px}
+.customer-order-dialog button[type=submit]{color:white;background:#00624d}
+.customer-order-dialog button.customer-cancel{background:#b02923}
+.customer-order-dialog [role=alert]{color:#af2320}
+.customer-order-dialog button:disabled{opacity:.55}

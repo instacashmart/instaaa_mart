@@ -13,20 +13,20 @@ public class WatchJob extends JobService {
     @Override
     public boolean onStartJob(JobParameters params) {
         if (!Watcher.enabled(this)) return false;
-        Watcher.connect(this);
-        if (WatchService.running == null) Watcher.startService(this);
+        Watcher.setChecking(this, true);
         main.postDelayed(() -> finish(params), CHECK_MS);
         return true;
     }
 
     private void finish(JobParameters params) {
-        if (WatchService.running == null) Watcher.disconnect();
+        Watcher.setChecking(this, false);
         jobFinished(params, false);
     }
 
     @Override
     public boolean onStopJob(JobParameters params) {
         main.removeCallbacksAndMessages(null);
+        Watcher.setChecking(this, false);
         return true;
     }
 }

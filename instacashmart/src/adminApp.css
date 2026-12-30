@@ -23,3 +23,14 @@
 }
 .admin-workspace aside[hidden]{ display:none }
 .admin-workspace article { scroll-margin-top:145px }
+
+
+.apk-alert-settings{padding:4px;background:#f1f6f5;border-radius:16px}
+.apk-alert-settings p{font-size:13px;color:#455c56;padding:0 10px}
+#desk-menu .apk-alert-settings [role=switch]{min-height:54px;font-size:16px;font-weight:800}
+#desk-menu .apk-alert-settings .apk-switch{display:flex;align-items:center;flex:none;width:52px;height:31px;border-radius:20px;background:#869790;padding:3px;transition:background .2s}
+.apk-switch::after{content:"";width:25px;height:25px;border-radius:50%;background:white;box-shadow:0 1px 4px #03251938;transition:transform .2s ease}
+#desk-menu .apk-alert-settings [aria-checked=true] .apk-switch{background:#00865d}
+.apk-alert-settings [aria-checked=true] .apk-switch::after{transform:translateX(21px)}
+@media(prefers-reduced-motion:reduce){.apk-switch::after{transition:none}}
+#desk-menu .apk-alert-settings button:last-child{color:#00634d;font-size:13px}

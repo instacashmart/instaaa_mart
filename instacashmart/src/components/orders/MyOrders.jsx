@@ -1,3 +1,4 @@
+import { CustomerActions } from "./CustomerActions";
 import { useMemo } from "react";
 import { OrderCard } from "./OrderCard";
 import { store, useStoreVersion } from "../../lib/store";
@@ -41,12 +42,14 @@ export function MyOrders({ onSelect, className = "mt-6 p-5 sm:p-6" }) {
         </div>
         <div className="flex gap-3 sm:gap-4 overflow-x-auto custom-scrollbar pb-2">
           {r.map(({ type, item }) => (
+            <div key={type + item.id} className="shrink-0">
             <OrderCard
-              key={item.id}
               type={type}
               item={item}
               onSelect={onSelect}
             />
+            <CustomerActions item={item} type={type}/>
+            </div>
           ))}
         </div>
       </section>

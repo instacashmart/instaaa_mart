@@ -1,7 +1,6 @@
 package in.instacashmart.admin;
 
 import android.Manifest;
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -11,7 +10,6 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
@@ -31,12 +29,31 @@ import android.widget.Toast;
 /** First run: allow access. After that: admin sign-in, then the dashboard. */
 public class MainActivity extends Activity {
     private static final int NOTIFICATIONS = 1;
-    private static final int BATTERY = 2;
     private static final int PHOTO = 3;
     private static final int GREEN = Color.rgb(0, 70, 56);
 
     private LinearLayout root;
     private TextView alertsOff;
+    private TextView popup;
+    private static MainActivity front;
+    private final Runnable hidePopup = () -> popup.setVisibility(View.GONE);
+
+    static void inAppAlert(String tab, String tag, String title, String message) {
+        MainActivity activity = front;
+        if (activity == null || activity.popup == null || activity.web == null) return;
+        TextView banner = activity.popup;
+        banner.removeCallbacks(activity.hidePopup);
+        banner.setText(title + "  ·  View\n" + message);
+        banner.setOnClickListener(v -> {
+            activity.hidePopup.run();
+            String script = "window.dispatchEvent(new CustomEvent('admin-request',{detail:{tab:"
+                    + org.json.JSONObject.quote(tab) + ",tag:" + org.json.JSONObject.quote(tag) + "}}))";
+            activity.web.evaluateJavascript(script, null);
+        });
+        banner.setVisibility(View.VISIBLE);
+        banner.postDelayed(activity.hidePopup, 6500);
+    }
+
     private WebView web;
     private ValueCallback<Uri[]> photoCallback;
 
@@ -71,8 +88,7 @@ public class MainActivity extends Activity {
 
         add(text("InstaCashMart Admin", 26, true), gap * 2);
         add(text("Get an alert when a customer books a pickup, sends an enquiry, or leaves feedback.", 16, false), gap);
-        add(text("Android will ask you to allow notifications, and then to let the app run in the background. "
-                + "Alerts need both.", 14, false), gap);
+        add(text("Allow notifications for new requests. Background checks may be delayed by Android.", 14, false), gap);
 
         Button allow = new Button(this);
         allow.setText("Allow access");
@@ -93,27 +109,13 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33 && !Alerts.manager(this).areNotificationsEnabled()) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATIONS);
         } else {
-            askBackground();
+            finishWelcome();
         }
     }
 
     @Override
     public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
-        if (request == NOTIFICATIONS) askBackground();
-    }
-
-    @SuppressLint("BatteryLife") // Installed directly, not through Google Play.
-    private void askBackground() {
-        if (getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())) {
-            finishWelcome();
-            return;
-        }
-        try {
-            startActivityForResult(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                    Uri.parse("package:" + getPackageName())), BATTERY);
-        } catch (ActivityNotFoundException unsupported) {
-            finishWelcome();
-        }
+        if (request == NOTIFICATIONS) finishWelcome();
     }
 
     private void finishWelcome() {
@@ -135,6 +137,14 @@ public class MainActivity extends Activity {
                 .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())));
         root.addView(alertsOff, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
         updateAlertsOff();
+
+        popup = text("", 15, true);
+        popup.setBackgroundColor(GREEN);
+        popup.setTextColor(Color.WHITE);
+        popup.setMaxLines(3);
+        popup.setPadding(dp(12),dp(12),dp(12),dp(12));
+        popup.setVisibility(View.GONE);
+        root.addView(popup, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
 
         web = Site.open(this, new Site() {
             @Override
@@ -168,7 +178,7 @@ public class MainActivity extends Activity {
         });
         root.addView(web, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1));
         openTab(getIntent());
-        if (Watcher.enabled(this) && WatchService.running == null) Watcher.enable(this);
+
     }
 
     private void openTab(Intent intent) {
@@ -208,18 +218,36 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
-        if (request == BATTERY) {
-            finishWelcome();
-        } else if (request == PHOTO && photoCallback != null) {
+        if (request == PHOTO && photoCallback != null) {
             photoCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
             photoCallback = null;
         }
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        Watcher.setVisible(this, true);
+    }
+
+    @Override
+    protected void onStop() {
+        Watcher.setVisible(this, false);
+        super.onStop();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
+        front = this;
         updateAlertsOff();
+    }
+
+    @Override
+    protected void onPause() {
+        if (front == this) front = null;
+        if (popup != null) hidePopup.run();
+        super.onPause();
     }
 
     private void updateAlertsOff() {

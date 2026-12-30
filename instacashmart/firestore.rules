@@ -29,19 +29,65 @@ service cloud.firestore {
       return resource.data.get("status", "") == "approved";
     }
 
-    // Customer sell orders, accessory orders, and vehicle enquiries.
-    // Customers can submit and read their own records; only admins can
-    // change or remove records after submission.
+    // Only the signed-in owner can change contact or scheduling details before fulfilment.
+    function newOrder(documentId) {
+      let d = request.resource.data;
+      return ownsNewDocument() && d.id == documentId && d.status == "New"
+        && !d.keys().hasAny(["customerAction", "customerChangedAt", "customerRevision",
+          "pickupOutcome", "pickupRevision", "purchaseAmount", "history", "technician",
+          "checkedCondition", "checkNotes", "note", "noteAt"]);
+    }
+
+    function customerChange(pickup) {
+      let old = resource.data;
+      let d = request.resource.data;
+      let changed = d.diff(old).affectedKeys();
+      return ownsExistingDocument()
+        && (old.status == "New" || (pickup && old.status == "Scheduled"))
+        && d.customerRevision == old.get("customerRevision", 0) + 1
+        && d.customerChangedAt == request.time
+        && ((d.customerAction == "cancelled" && d.status == "Cancelled"
+          && d.note == "Cancelled by customer."
+          && changed.hasOnly(["customerAction", "customerRevision", "customerChangedAt", "status", "note"]))
+          || (d.customerAction == "edited"
+          && d.phone is string && d.phone.matches("[6-9][0-9]{9}")
+          && d.address is string && d.address.size() >= 5 && d.address.size() <= 500
+          && (pickup ? pickupEdit(old, d, changed) : deliveryEdit(d, changed))));
+    }
+
+    function deliveryEdit(d, changed) {
+      return changed.hasOnly(["phone", "address", "pincode", "customerAction", "customerRevision", "customerChangedAt"])
+        && changed.hasAny(["phone", "address", "pincode"])
+        && d.pincode is string && d.pincode.matches("[1-9][0-9]{5}");
+    }
+
+    function pickupEdit(old, d, changed) {
+      let reschedule = old.status == "Scheduled" && changed.hasAny(["date", "timeSlot", "location"]);
+      let fields = ["phone", "address", "location", "date", "timeSlot", "customerAction", "customerRevision", "customerChangedAt"];
+      return changed.hasAny(["phone", "address", "location", "date", "timeSlot"])
+        && (d.location == old.location || d.location in ["Chennai", "Pondicherry", "Cuddalore", "Villupuram", "Tindivanam", "Tiruvarur", "Kumbakonam"])
+        && d.date is string && d.date.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")
+        && (d.timeSlot == old.timeSlot || d.timeSlot in ["9 AM – 12 PM", "12 PM – 3 PM", "3 PM – 6 PM", "6 PM – 9 PM"])
+        && (reschedule
+          ? (changed.hasOnly(fields.concat(["status","technician","history","note"]))
+             && d.status == "New" && d.technician == null
+             && d.history == {"New": old.createdAt}
+             && d.note == "Pickup changed. Awaiting technician assignment.")
+          : changed.hasOnly(fields));
+    }
+
     match /sell/{documentId} {
-      allow create: if ownsNewDocument();
+      allow create: if newOrder(documentId);
       allow get, list: if isAdmin() || ownsExistingDocument();
-      allow update, delete: if isAdmin();
+      allow update: if isAdmin() || customerChange(true);
+      allow delete: if isAdmin();
     }
 
     match /buy/{documentId} {
-      allow create: if ownsNewDocument();
+      allow create: if newOrder(documentId);
       allow get, list: if isAdmin() || ownsExistingDocument();
-      allow update, delete: if isAdmin();
+      allow update: if isAdmin() || customerChange(false);
+      allow delete: if isAdmin();
     }
 
     match /vehicleLeads/{documentId} {
