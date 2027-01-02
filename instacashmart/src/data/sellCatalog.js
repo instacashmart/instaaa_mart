@@ -6227,6 +6227,7 @@ const sizeGB = (label) => {
 // These variant prices already describe used phones. Do not depreciate them again.
 export const RESALE_BRANDS = ["Apple", "Samsung", "OnePlus", "Xiaomi", "Redmi", "Realme"];
 export function resaleVariants(category, brand, model) {
+  if (model?.book) return model.book.mode === "resale" ? model.variants || [] : [];
   if (category !== "phone" || !RESALE_BRANDS.includes(brand) || !model?.cashify) return [];
   return model.variants || [];
 }
@@ -6238,7 +6239,7 @@ export function maximumEstimate(category, brand, model) {
 }
 
 // The listed price of a phone's RAM/storage variant ("8 GB", "256 GB"): the exact
-// pair, else the same storage. Null when there is none. Cashify variants win over an admin price.
+// pair, else the same storage. Null when there is none. Published prices are applied to variants before lookup.
 export function variantPrice(model, ram, storage) {
   const v = model?.variants;
   if (!v?.length) {

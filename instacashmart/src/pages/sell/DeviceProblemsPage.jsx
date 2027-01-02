@@ -1,3 +1,4 @@
+import { useAdminModels } from "../../data/sellModels";
 import { PickupPriceNotice } from "./PickupPriceNotice";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -12,6 +13,7 @@ import { conditionGroups } from "./conditionGroups";
 export { deviceProblems, SCREEN_BODY_ISSUES } from "./conditionGroups";
 
 export function DeviceProblemsPage() {
+  useAdminModels();
   const [params] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -52,7 +54,7 @@ export function DeviceProblemsPage() {
   useEffect(() => {
     document.title = "Device condition | InstaCashMart";
   }, []);
-  const [estimate, setEstimate] = useState(null);
+  const [showEstimate, setEstimate] = useState(null);
   const answered = () => {
     const q = new URLSearchParams(params);
     q.set("screenBody", screenIssues.join(", "));
@@ -60,10 +62,8 @@ export function DeviceProblemsPage() {
     return q;
   };
   // Keep the customer summary short. The admin sees the breakdown after booking.
-  const next = () => {
-    const q = answered();
-    setEstimate(evaluateDevice(q, deviceQuestions(q.get("cat"))));
-  };
+  const next = () => setEstimate(true);
+  const estimate = showEstimate ? evaluateDevice(answered(), deviceQuestions(params.get("cat"))) : null;
   const basePrice = estimate?.listed || 0;
   const proceed = () => {
     const q = answered();

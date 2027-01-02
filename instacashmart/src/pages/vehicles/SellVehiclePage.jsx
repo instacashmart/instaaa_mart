@@ -1,3 +1,4 @@
+import { useAdminModels } from "../../data/sellModels";
 import { ProductArt } from "../../components/ProductArt";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -106,6 +107,7 @@ const SELL_VEHICLE_PERKS = [
 ];
 
 export function SellVehiclePage() {
+  useAdminModels();
   const { city, user, showToast } = useApp();
   const [r] = useSearchParams();
   const [a, setA] = useState(() => ({

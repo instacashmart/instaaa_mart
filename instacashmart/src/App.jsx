@@ -1,3 +1,4 @@
+import { useAdminModels } from "./data/sellModels";
 import { useEffect, lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { CookieChoice } from "./components/CookieChoice";
@@ -107,6 +108,7 @@ function LocationGuard({ children }) {
 }
 
 export default function App() {
+  useAdminModels();
   useRevealOnScroll();
   return (
     <AppProvider>

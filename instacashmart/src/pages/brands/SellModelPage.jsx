@@ -25,6 +25,7 @@ import {
   variantFactor,
 } from "../../data/sellCatalog";
 import { formatPrice } from "../../lib/format";
+import { specKey } from "../../data/priceRecords";
 import { modelImage, useAdminModels } from "../../data/sellModels";
 import { SellingSteps } from "../../components/SellingSteps";
 
@@ -78,18 +79,19 @@ export function SellModelPage({ category }) {
   // Base price for the popup, worked out like step 1 of the sell form: the chosen
   // variant's Cashify price, the model's Cashify price, else the catalog base for the
   // picked RAM/storage. 0 for a typed-in model with no price (goes straight on).
+  const savedPrice = m?.book?.prices[specKey(variants.ram?.opts[picked.ram], variants.storage?.opts[picked.storage])];
   const shownPrice = !m?.base
     ? 0
     : variant
       ? variant.price
-      : m.cashify && !m.adminId
+      : savedPrice ?? (m.cashify && !m.adminId
         ? m.base
         : quotePrice(
             m.base,
             variantFactor(category, picked.storage, picked.ram, m),
             1,
             0,
-          );
+          ));
   if (!m) {
     return (
       <main>

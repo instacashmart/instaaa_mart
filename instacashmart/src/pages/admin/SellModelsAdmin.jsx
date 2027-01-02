@@ -1,3 +1,6 @@
+import { PriceSetup } from "./PriceSetup";
+import { savePrice, usePriceBooks } from "../../data/priceBooks";
+import { priceRecord, specKey } from "../../data/priceRecords";
 import { useRef, useState } from "react";
 import { brandName } from "../../data/sellBrands";
 import { suggestPhonePrice } from "../../data/priceSuggestion";
@@ -20,6 +23,9 @@ export function SellModelsAdmin({ adminModels, showToast }) {
   const [t, setT] = useState("phone");
   const [a, setA] = useState(SELL_CATALOG.phone.brands[0]);
   const [i, setI] = useState(EMPTY_MODEL);
+  const {books,ready} = usePriceBooks();
+  const [saving, setSaving] = useState(false);
+  const enabled = ready && books[t] && !saving;
   const PRef = useRef(null);
   const xRef = useRef(null);
   const c = (g) => (Q) =>
@@ -75,7 +81,8 @@ export function SellModelsAdmin({ adminModels, showToast }) {
   const R = async (g) => {
     g.preventDefault();
     const Q = i.name.trim();
-    const base = Number(i.base);
+    if (!enabled) return;
+    const base = i.variants ? Math.max(...i.variants.map(v => Number(v.price))) : Number(i.base);
     if (!Q || !base) {
       return;
     }
@@ -89,18 +96,21 @@ export function SellModelsAdmin({ adminModels, showToast }) {
     };
     const Z = i.id ? adminModels.find((ue) => ue.id === i.id) : p(Q);
     try {
-      if (Z) {
-        await store.updateAndWait("sellModels", Z.id, V);
-      } else {
-        await store.addAndWait("sellModels", {
-          id: store.newId("SM"),
-          createdAt: new Date().toISOString(),
-          ...V,
-        });
-      }
+      setSaving(true);
+      const variants = i.variants?.map(v => ({...v, price:Number(v.price)}));
+      const previous = i.original?.book;
+      const record = variants ? {...previous, base, prices:Object.fromEntries(
+        variants.map(v => [specKey(v.ram,v.storage),v.price]))}
+        : previous && previous.base === base ? previous
+        : priceRecord(t,a,{...i.original,base,adminId:true});
+      await savePrice({category:t,brand:a,name:Q,previous,record,
+        id:Z?._firestoreId || Z?.id || store.newId("SM"),
+        metadata: Z ? V : {...V,createdAt:new Date().toISOString()}});
     } catch (error) {
       showToast(`Could not save: ${error.message}`);
       return;
+    } finally {
+      setSaving(false);
     }
     showToast(F(Q) ? `${Q} updated` : `${Q} added to ${brandName(t, a)}`);
     u();
@@ -112,6 +122,8 @@ export function SellModelsAdmin({ adminModels, showToast }) {
       name: g.name,
       series: g.series || "",
       base: g.base,
+      original: g,
+      variants: g.variants?.length ? g.variants : null,
       image: Q?.image || "",
     });
     if (PRef.current) {
@@ -121,7 +133,7 @@ export function SellModelsAdmin({ adminModels, showToast }) {
       behavior: "smooth",
     });
   };
-  const B = (g) => {
+  const B = async (g) => {
     const Q = F(g.name);
     if (
       window.confirm(
@@ -130,7 +142,17 @@ export function SellModelsAdmin({ adminModels, showToast }) {
           : `Remove ${g.name} from the sell pages?`,
       )
     ) {
-      store.remove("sellModels", g.adminId);
+      const original = w.find(m => m.name.toLowerCase() === g.name.toLowerCase());
+      try {
+        setSaving(true);
+        await savePrice({category:t,brand:a,name:g.name,previous:g.book,
+          record:original ? priceRecord(t,a,original) : null,id:p(g.name)?._firestoreId || g.adminId});
+      } catch (error) {
+        showToast(error.message);
+        return;
+      } finally {
+        setSaving(false);
+      }
       if (i.id === g.adminId) {
         u();
       }
@@ -146,6 +168,7 @@ export function SellModelsAdmin({ adminModels, showToast }) {
       : null;
   return (
     <section className="space-y-4">
+      <PriceSetup showToast={showToast}/>
       <form
         ref={xRef}
         onSubmit={R}
@@ -225,14 +248,20 @@ export function SellModelsAdmin({ adminModels, showToast }) {
             <input
               id="smName"
               required
+              disabled={!enabled}
               list="smExisting"
               value={i.name}
-              onChange={c("name")}
+              onChange={event => {
+                const name = event.target.value;
+                const match = j.find(m => m.name.toLowerCase() === name.trim().toLowerCase());
+                if (match) U(match);
+                else setI({...(i.original ? EMPTY_MODEL : i),name});
+              }}
               placeholder={`e.g. ${j[0]?.name || "Model name"}`}
               className={adminInputClass}
             />
             <datalist id="smExisting">
-              {w.map((g) => (
+              {j.map((g) => (
                 <option key={g.name} value={g.name} />
               ))}
             </datalist>
@@ -240,7 +269,7 @@ export function SellModelsAdmin({ adminModels, showToast }) {
               <p
                 className={`text-[11px] mt-1 ${F(i.name) ? "text-amber-700" : "text-brand-700"}`}
               >
-                {F(i.name)
+                {d
                   ? "Existing model: saving changes its price and photo."
                   : "New model: it will be added to this brand."}
               </p>
@@ -271,12 +300,32 @@ export function SellModelsAdmin({ adminModels, showToast }) {
               brand.
             </p>
           </div>
+          {i.variants ? <fieldset className="sm:col-span-2 rounded-xl bg-slate-50 p-4">
+            <legend className="text-sm font-bold text-slate-900">
+              {i.original.book?.mode === "resale" ? "Resale prices" : "Base prices"} by variant (₹)
+            </legend>
+            <p className="text-xs text-slate-600 mb-3">
+              {i.original.book?.mode === "resale"
+                ? "The selected amount is the starting offer before fault deductions."
+                : "The usual condition and fault adjustments apply to each variant."}
+            </p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {i.variants.map((v,index) => <label key={index} className="text-xs font-bold text-slate-700">
+                {[v.ram,v.storage].filter(Boolean).join(" / ") || "Standard"}
+                <input type="number" min="1" required className={adminInputClass} value={v.price}
+                  onChange={event => {
+                    const price = event.target.value;
+                    setI(old => ({...old, variants:old.variants.map((item,k) => k===index ? {...item,price} : item)}));
+                  }}/>
+              </label>)}
+            </div>
+          </fieldset> : (
           <div>
             <label
               htmlFor="smBase"
               className="block text-xs font-bold text-slate-700 mb-1"
             >
-              Max buyback price (₹) *
+              Base price (₹) *
             </label>
             <input
               id="smBase"
@@ -289,7 +338,7 @@ export function SellModelsAdmin({ adminModels, showToast }) {
               className={adminInputClass}
             />
             <p className="text-[11px] text-slate-400 mt-1">
-              Listed phone resale variants use their own prices. Other devices qualify for up to 50% of the base after checks.
+              RAM, storage and condition adjustments are calculated automatically.
             </p>
             {suggestion && (
               <div className="mt-2 rounded-xl bg-brand-50 p-3 text-xs text-slate-700">
@@ -313,6 +362,7 @@ export function SellModelsAdmin({ adminModels, showToast }) {
               </div>
             )}
           </div>
+          )}
         </div>
         <div>
           <label
@@ -371,8 +421,8 @@ export function SellModelsAdmin({ adminModels, showToast }) {
           </div>
         </div>
         <button
-          type="submit"
-          className="w-full sm:w-auto px-6 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm py-3 rounded-xl transition"
+          type="submit" disabled={!enabled || (i.original && !i.original.book)}
+          className="disabled:opacity-50 w-full sm:w-auto px-6 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm py-3 rounded-xl transition"
         >
           {d ? "Save Changes" : "Add Model"}
         </button>
@@ -411,7 +461,7 @@ export function SellModelsAdmin({ adminModels, showToast }) {
                     {g.name}
                   </h3>
                   <p className="text-xs text-slate-500">
-                    Up to{" "}
+                    {g.book?.mode === "resale" ? "Resale up to " : "Base " }
                     <span className="font-extrabold text-brand-700">
                       {formatPrice(g.base)}
                     </span>
@@ -432,7 +482,7 @@ export function SellModelsAdmin({ adminModels, showToast }) {
                 <div className="flex flex-col gap-1.5">
                   <button
                     type="button"
-                    onClick={() => U(g)}
+                    disabled={!enabled || !g.book} onClick={() => U(g)}
                     className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-900 hover:border-slate-900"
                   >
                     Edit
@@ -440,7 +490,7 @@ export function SellModelsAdmin({ adminModels, showToast }) {
                   {g.adminId && (
                     <button
                       type="button"
-                      onClick={() => B(g)}
+                      disabled={!enabled} onClick={() => B(g)}
                       className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-red-600 hover:border-red-300"
                     >
                       {F(g.name) ? "Undo" : "Delete"}

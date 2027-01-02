@@ -16,6 +16,7 @@ import {
   variantOptions,
   variantPrice,
 } from "../../data/sellCatalog";
+import { specKey } from "../../data/priceRecords";
 import { modelImage, useAdminModels } from "../../data/sellModels";
 import { formatPrice } from "../../lib/format";
 import { fieldClass } from "./FieldLabel";
@@ -95,7 +96,7 @@ export function SellPage() {
     );
     const sameStorage = listed.findIndex((v) => v.storage === A.get("storage"));
     setVariantIdx(Math.max(exact >= 0 ? exact : sameStorage, 0));
-  }, [listed, A]);
+  }, [category, brand, selected?.name, A]);
   const variant = listed ? listed[variantIdx] || listed[0] : null;
   const B = useMemo(() => {
     const k = CONDITIONS.find((Q) => Q.value === x);
@@ -113,7 +114,7 @@ export function SellPage() {
       : variantPrice(selected, ramLabel, storageLabel) ||
         (selected.cashify && !selected.adminId ? selected.base : 0);
     const factor = variantFactor(category, r.storage, r.ram, selected);
-    const basePrice = cashify || quotePrice(selected.base, factor, 1, 0);
+    const basePrice = variant?.price ?? selected.book?.prices[specKey(ramLabel, storageLabel)] ?? (cashify || quotePrice(selected.base, factor, 1, 0));
     return {
       condition: k.label,
       basePrice,

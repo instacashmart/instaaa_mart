@@ -1,3 +1,4 @@
+import { useAdminModels } from "../../data/sellModels";
 import { PickupPriceNotice } from "./PickupPriceNotice";
 import { GoogleIcon } from "../../components/GoogleIcon";
 import pickupArt from "../../assets/pickup.webp";
@@ -62,6 +63,7 @@ function Section({ step, icon, title, children }) {
 }
 
 export function PickupPage() {
+  useAdminModels();
   const [A] = useSearchParams();
   const e = useNavigate();
   const submitLock = useRef(false);

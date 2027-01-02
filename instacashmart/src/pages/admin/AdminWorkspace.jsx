@@ -3,7 +3,7 @@
 const groups = [
   ["Operations", [
     ["sell", "Pickups", "truck-fast", "#00785d"],
-    ["models", "Device models", "mobile-screen-button", "#3066bb"],
+    ["models", "Models & prices", "mobile-screen-button", "#3066bb"],
   ]],
   ["Customers", [
     ["feedback", "Feedback", "comments", "#7351b6"],
