@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { SimpleHeader, headerButtonClass } from "../../components/Logo";
+import { conditionGroups } from "./conditionGroups";
 import { YesNoList } from "./YesNoList";
 
 // Step 2 of the sell flow: quick Yes/No checks, carried to the pickup page in the URL.
@@ -116,9 +117,13 @@ export function DeviceQuestionsPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const questions = deviceQuestions(params.get("cat"));
+  const {first} = conditionGroups(params.get("cat") || "phone", questions.length);
+  const earlier = first.flatMap(g => g.questions);
+  const packed = params.get("physicalAnswers") || "";
   const [answers, setAnswers] = useState(() =>
     location.state?.checks || Object.fromEntries(
-      questions.map(({ key }) => [key, params.get(key) || ""]),
+      [...questions.map(({ key }) => [key, params.get(key) || ""]),
+       ...earlier.map(({label},i) => [label, ({y:"Yes", n:"No"})[packed[i]] || ""])],
     ),
   );
   useEffect(() => {
@@ -129,6 +134,7 @@ export function DeviceQuestionsPage() {
     for (const { key } of questions) {
       q.set(key, answers[key]);
     }
+    q.set("physicalAnswers", earlier.map(({label}) => answers[label] === "Yes" ? "y" : "n").join(""));
     navigate(`/device-problems?${q}`);
   };
   // Fallback when there is no history to go back to (link opened directly).
@@ -156,6 +162,7 @@ export function DeviceQuestionsPage() {
         groups={[
           { cell: 6, title: basics[params.get("cat")] || "Power", questions: questions.slice(0, -2) },
           { cell: 5, title: "Warranty and purchase bill", questions: questions.slice(-2) },
+          ...first,
         ]}
         step={2}
         model={params.get("model")}

@@ -1,5 +1,5 @@
 import { ProductArt } from "../../components/ProductArt";
-import { cappedQuote } from "./estimate";
+import { initialOffer } from "./estimate";
 import { SellProgress } from "./SellProgress";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -118,19 +118,12 @@ export function SellPage() {
       ? variant.price
       : variantPrice(selected, ramLabel, storageLabel) ||
         (selected.cashify && !selected.adminId ? selected.base : 0);
-    if (cashify) {
-      return {
-        condition: k.label,
-        basePrice: cashify,
-        price: cappedQuote(category, cashify, Math.round((cashify * k.multiplier + S) / 50) * 50),
-      };
-    }
     const factor = variantFactor(category, r.storage, r.ram, selected);
-    const basePrice = quotePrice(selected.base, factor, 1, 0);
+    const basePrice = cashify || quotePrice(selected.base, factor, 1, 0);
     return {
       condition: k.label,
       basePrice,
-      price: cappedQuote(category, basePrice, quotePrice(selected.base, factor, k.multiplier, S)),
+      price: initialOffer(basePrice, k.multiplier, S),
     };
   }, [selected, variant, category, r.storage, r.ram, x, l]);
   const h = () => {
@@ -424,7 +417,7 @@ export function SellPage() {
                       >
                         {listed.map((v, S) => (
                           <option key={`${v.ram}/${v.storage}`} value={S}>
-                            {[v.ram, v.storage].filter(Boolean).join(" / ")} – {formatPrice(v.price)}
+                            {[v.ram, v.storage].filter(Boolean).join(" / ")} – Base {formatPrice(v.price)}
                           </option>
                         ))}
                       </select>
@@ -438,6 +431,7 @@ export function SellPage() {
                       </span>
                       <span className="text-base font-extrabold text-brand-700">
                         {formatPrice(B.basePrice)}
+                        <small className="block text-right text-xs">Initial offer {formatPrice(B.price)}</small>
                       </span>
                     </div>
                   )}
@@ -523,7 +517,7 @@ export function SellPage() {
               step={2}
               icon="fa-box-open"
               title="Accessories you have"
-              hint={category === "phone" ? "Adds value to your price" : "Up to the base price"}
+              hint="Included extras can improve the initial offer"
             >
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {ACCESSORY_BONUSES.map((d, index) => {

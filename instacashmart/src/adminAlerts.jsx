@@ -113,6 +113,7 @@ export function watchRequests() {
           const seen = JSON.parse(localStorage.getItem(storageKey));
           const result = findNew(seen || {ids:[], floor:started}, records);
           for (const { id, data } of result.fresh) {
+            if (data.restoredAt) continue;
             const text = describe(data).filter(Boolean).join(" · ") || id;
             bridge.notify(tab, `${key}/${id}`, title, text, `${key}/${id}:new`);
           }
@@ -138,6 +139,10 @@ export function watchRequests() {
             const id = String(data.id || doc.id);
             const at = data.customerChangedAt?.toMillis?.();
             if (!at || !data.customerRevision) continue;
+            if (data.restoredAt?.toMillis?.() >= at) {
+              revisions.set(id, data.customerRevision);
+              continue;
+            }
             const previous = revisions.get(id);
             if (previous ? data.customerRevision > previous : at >= (seen.last || Date.parse(started))) {
               const cancelled = data.customerAction === "cancelled";

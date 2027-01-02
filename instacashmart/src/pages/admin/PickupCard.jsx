@@ -77,7 +77,7 @@ function OrderDetails({ item, rows, busy, save, remove }) {
 const labels = {
   Scheduled:"Assign technician", "Picked up":"Device check", Purchased:"Purchase result",
   Paid:"Complete order", cancelled:"Cancel order", unsuccessful:"Mark unsuccessful",
-  delete:"Delete permanently", details:"Order details",
+  delete:"Move to Deleted", details:"Order details",
 };
 
 function PickupForm({ panel, item, busy, submit, close }) {
@@ -126,7 +126,7 @@ function PickupForm({ panel, item, busy, submit, close }) {
       </label>}
       {panel === "cancelled" && <p>Cancel this pickup and update customer tracking?</p>}
       {panel === "unsuccessful" && <p>Close this pickup without a purchase?</p>}
-      {panel === "delete" && <p>Delete this pickup from the dashboard and the customer’s Profile and Track pages? This cannot be undone.</p>}
+      {panel === "delete" && <p>Hide this pickup from the customer’s Profile and Track pages? You can restore it from Deleted using Undo.</p>}
       {undo && <>
         <p className="pu-prompt">{key === "all" ? "Reset all pickup steps to Request received? The original booking and device answers will be kept."
           : key === "Cancelled" ? "Reopen this request at its previous stage?"

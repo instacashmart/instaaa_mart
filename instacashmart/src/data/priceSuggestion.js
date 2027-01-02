@@ -1,4 +1,4 @@
-import { QUOTE_BONUS, SELL_CATALOG } from "./sellCatalog";
+import { SELL_CATALOG } from "./sellCatalog";
 
 // Suggests a price for a phone that has none, from the two nearest phones of the
 // same line that do: "Vivo V28" from "Vivo V27" and "Vivo V29". Existing prices are
@@ -18,8 +18,8 @@ const parse = (name) => {
   return number && { number: Number(number), line: clean.replace(/\d+/, "#") };
 };
 
-// What customers see: listed prices already include the bonus, others get it added.
-const shownPrice = (m) => (m.cashify && !m.adminId ? m.base : m.base + QUOTE_BONUS);
+// Use the catalog reference before depreciation.
+const shownPrice = (m) => (m.base);
 
 /** Returns { base, shown, from: [older, newer] } or null when there is no good match. */
 export function suggestPhonePrice(brand, name) {
@@ -43,6 +43,6 @@ export function suggestPhonePrice(brand, name) {
   }
   const t = (target.number - older.number) / (newer.number - older.number);
   const shown = Math.round((older.price ** (1 - t) * newer.price ** t) / 50) * 50;
-  const base = shown - QUOTE_BONUS; // The site adds the bonus to prices saved by an admin.
+  const base = shown;
   return base > 0 ? { base, shown, from: [older, newer] } : null;
 }

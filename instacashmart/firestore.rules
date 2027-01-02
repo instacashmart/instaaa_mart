@@ -34,7 +34,7 @@ service cloud.firestore {
     function newOrder(documentId) {
       let d = request.resource.data;
       return ownsNewDocument() && d.id == documentId && d.status == "New"
-        && !d.keys().hasAny(["customerAction", "customerChangedAt", "customerRevision",
+        && !d.keys().hasAny(["customerAction", "customerChangedAt", "customerRevision", "restoredAt",
           "pickupOutcome", "pickupRevision", "purchaseAmount", "history", "technician",
           "checkedCondition", "checkNotes", "note", "noteAt"]);
     }
@@ -78,12 +78,38 @@ service cloud.firestore {
           : changed.hasOnly(fields));
     }
 
-    // Cancellation keeps the record. Only an admin can permanently delete it.
+    function validQuote() {
+      let d = request.resource.data;
+      return d.basePrice is number && d.basePrice >= 0
+        && d.quote is number && d.quote >= 0 && d.quote * 100 <= d.basePrice * 60
+        && d.estimatedPrice is number && d.estimatedPrice >= 0
+        && d.estimatedPrice * 6 <= d.quote * 5
+        && d.expectedPrice is int && d.expectedPrice > 0
+        && (d.basePrice == 0 || d.expectedPrice <= d.estimatedPrice);
+    }
+
     match /sell/{documentId} {
-      allow create: if newOrder(documentId);
+      function archive() {
+        return /databases/$(database)/documents/deletedPickups/$(documentId);
+      }
+      allow create: if (isAdmin() && exists(archive()) && !existsAfter(archive())
+          && request.resource.data.restoredAt == request.time
+          && request.resource.data.diff(get(archive()).data.order).affectedKeys().hasOnly(["restoredAt"]))
+        || (newOrder(documentId) && validQuote() && !exists(archive()));
       allow get, list: if isAdmin() || ownsExistingDocument();
       allow update: if isAdmin() || customerChange(true);
-      allow delete: if isAdmin();
+      allow delete: if isAdmin() && getAfter(archive()).data.order == resource.data;
+    }
+
+    match /deletedPickups/{documentId} {
+      function pickup() {
+        return /databases/$(database)/documents/sell/$(documentId);
+      }
+      allow read: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.keys().hasOnly(["order", "deletedAt"])
+        && request.resource.data.deletedAt == request.time
+        && request.resource.data.order == get(pickup()).data && !existsAfter(pickup());
+      allow delete: if isAdmin() && !exists(pickup()) && getAfter(pickup()).data.diff(resource.data.order).affectedKeys().hasOnly(["restoredAt"]);
     }
 
     match /buy/{documentId} {

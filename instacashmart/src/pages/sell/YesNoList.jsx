@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { SellProgress } from "./SellProgress";
 
@@ -9,46 +9,20 @@ const keyFor = question => question.key ?? question.label;
 export function YesNoList({ category, groups, step, model, answers, setAnswers, next, back }) {
   const location = useLocation();
   const navigate = useNavigate();
-  // Split at topic boundaries, keeping the question counts similar on each page.
-  const pages = [];
-  let remaining = groups;
-  // One basics page followed by two balanced condition pages for every category.
-  const count = step === 2 ? 1 : 2;
-  for (let i = count; i > 0; i--) {
-    const target = remaining.reduce((sum, group) => sum + group.questions.length, 0) / i;
-    let size = 1;
-    let used = remaining[0].questions.length;
-    while (size < remaining.length - i + 1) {
-      const added = remaining[size].questions.length;
-      if (i > 1 && Math.abs(used - target) <= Math.abs(used + added - target)) break;
-      used += added;
-      size++;
-    }
-    pages.push(remaining.slice(0, size));
-    remaining = remaining.slice(size);
-  }
-  const [page, setPage] = useState(() => Math.min(location.state?.checkPage ?? 0, count - 1));
   useEffect(() => {
-    if (location.state?.checkPage !== page ||
-        JSON.stringify(location.state?.checks) !== JSON.stringify(answers)) {
+    if (JSON.stringify(location.state?.checks) !== JSON.stringify(answers)) {
       navigate(location.pathname + location.search, {
         replace: true,
-        state: { checks: answers, checkPage: page },
+        state: { checks: answers },
       });
     }
-  }, [answers, page, location, navigate]);
-  const heading = useRef(null);
+  }, [answers, location, navigate]);
+  useEffect(() => { window.scrollTo(0, 0); }, [step]);
   const form = useRef(null);
-  const visible = pages[page];
+  const visible = groups;
   const items = visible.flatMap(group => group.questions);
   const answered = q => ["Yes", "No"].includes(answers[keyFor(q)]);
   const completed = items.filter(answered).length;
-  const last = page === count - 1;
-  const move = index => {
-    setPage(index);
-    heading.current.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: "instant" });
-  };
   const advance = () => {
     const missing = items.findIndex(q => !answered(q));
     if (missing >= 0) {
@@ -57,8 +31,7 @@ export function YesNoList({ category, groups, step, model, answers, setAnswers, 
       control.querySelector("input").focus({ preventScroll: true });
       return;
     }
-    if (last) next();
-    else move(page + 1);
+    next();
   };
 
   return (
@@ -66,12 +39,12 @@ export function YesNoList({ category, groups, step, model, answers, setAnswers, 
       <SellProgress step={step} />
       <div className="check-label">
         <span>{model || "Your device"}</span>
-        <span>Check {step === 2 ? 1 : page + 2} of 3</span>
+        <span>Check {step - 1} of 2</span>
       </div>
-      <h1 className={step === 3 ? "sr-only" : undefined} tabIndex={-1} ref={heading} aria-live="polite">
-        {step === 2 ? "Device basics" : visible.map(group => group.title).join(" · ")}
+      <h1 className={step === 3 ? "sr-only" : undefined} tabIndex={-1} aria-live="polite">
+        {step === 2 ? "Device basics and condition" : visible.map(group => group.title).join(" · ")}
       </h1>
-      <div className="check-page" key={page} ref={form}>
+      <div className="check-page" ref={form}>
         {visible.map(({ title, questions, cell }) => (
           <section className="check-group" key={title} aria-label={title}>
             <h2><ProductArt category={category} cell={cell}/>{title}</h2>
@@ -111,9 +84,9 @@ export function YesNoList({ category, groups, step, model, answers, setAnswers, 
           <progress value={completed} max={items.length} aria-label="Questions answered on this page" />
           {completed} of {items.length} answered
         </div>
-        <button type="button" className="previous" onClick={() => page ? move(page - 1) : back()}>Back</button>
+        <button type="button" className="previous" onClick={back}>Back</button>
         <button type="button" className="primary" onClick={advance}>
-          {completed < items.length ? "Next unanswered" : last && step === 3 ? "View estimate" : "Continue"} →
+          {completed < items.length ? "Next unanswered" : step === 3 ? "View estimate" : "Continue"} →
         </button>
       </div>
     </main>

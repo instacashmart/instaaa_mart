@@ -186,6 +186,10 @@ export function SellVehiclePage() {
       showToast("Please choose the brand and model");
       return;
     }
+    if (p && Number(a.price) > p.high) {
+      setSaveError("Maximum asking price is " + formatPrice(p.high));
+      return;
+    }
     setSaveError("");
     setSaving(true);
     let customer = user;
@@ -540,6 +544,7 @@ export function SellVehiclePage() {
               </label>
               <input
                 id="vPrice"
+                max={p?.high || undefined}
                 type="number"
                 required
                 min={1000}

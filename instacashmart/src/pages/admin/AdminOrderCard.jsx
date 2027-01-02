@@ -61,7 +61,7 @@ export function AdminOrderCard({ type, item, rows, showToast }) {
     );
   const confirmDelete = () => {
     const warning = type === "sell"
-      ? `Permanently delete pickup ${item.id} (${item.model || "Device"})?\n\nThis removes the pickup from the dashboard and the customer’s Profile and Track pages. You cannot undo this.`
+      ? `Move pickup ${item.id} (${item.model || "Device"}) to Deleted?\n\nThis hides the pickup from the customer’s Profile and Track pages. Restore it from Deleted using Undo.`
       : `Delete ${item.id}? This cannot be undone.`;
     if (!busy && window.confirm(warning)) {
       run(

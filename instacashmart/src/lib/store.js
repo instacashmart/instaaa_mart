@@ -9,6 +9,7 @@ import {
   onSnapshot,
   query,
   runTransaction,
+  serverTimestamp,
   setDoc,
   updateDoc,
   where,
@@ -187,9 +188,26 @@ async function deletePickupAndWait(item) {
     if (String(latest.id || ref.id) !== String(item.id) || fields.some(key => latest[key] !== item[key])) {
       throw new Error("The pickup changed. Review the latest details before deleting.");
     }
+    const archive = doc(db, "deletedPickups", ref.id);
+    if ((await tx.get(archive)).exists()) throw new Error("A deleted pickup already uses this ID.");
+    tx.set(archive, {order:latest, deletedAt:serverTimestamp()});
     tx.delete(ref);
   });
   writeList("sell", readList("sell").filter(entry => entry.id !== item.id));
+}
+
+async function restorePickup(entry) {
+  const archive = doc(db, "deletedPickups", entry.key);
+  const target = doc(db, "sell", entry.key);
+  await runTransaction(db, async tx => {
+    const deleted = (await tx.get(archive)).data();
+    if (!deleted || !deleted.deletedAt.isEqual(entry.deletedAt)) {
+      throw new Error("Deleted history changed. Reload and try again.");
+    }
+    if ((await tx.get(target)).exists()) throw new Error("This ID is already in use. Nothing was replaced.");
+    tx.set(target, {...deleted.order, restoredAt:serverTimestamp()});
+    tx.delete(archive);
+  });
 }
 
 async function removeAndWait(key, id) {
@@ -523,6 +541,7 @@ export const store = {
   updateAndWait,
   removeAndWait,
   deletePickupAndWait,
+  restorePickup,
   add(A, e) {
     const before = readList(A);
     if (!writeList(A, [e, ...before])) {

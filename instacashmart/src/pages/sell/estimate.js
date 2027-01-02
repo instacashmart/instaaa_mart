@@ -53,16 +53,19 @@ const PROBLEM_DEDUCTIONS = {
 };
 const DEFAULT_PROBLEM_DEDUCTION = 0.04;
 
-// The listed variant price is the ceiling before any inspection deductions.
-export function cappedQuote(category, listed, quote) {
-  const amount = Number(quote);
-  if (!Number.isFinite(amount) || amount <= 0) return 0;
-  return listed > 0 ? Math.min(Number(listed), amount) : amount;
+// Only apply the initial cap to the reference value. A saved quote may already be capped.
+export function offerLimit(listed) {
+  return Number.isFinite(+listed) && listed > 0 ? Math.floor(listed * 60 / 100) : 0;
 }
 
-const MIN_SHARE = 0.1;
+export function initialOffer(listed, multiplier, accessories) {
+  const limit = offerLimit(listed);
+  // Included accessories can recover up to 5% of the offer, never erase condition loss.
+  const credit = Math.max(0, Math.min(1, accessories / 1500));
+  return Math.min(limit, Math.floor(limit * multiplier * (95 + 5 * credit) / 100));
+}
 
-const roundTo50 = (n) => Math.round(n / 50) * 50;
+const MIN_SHARE = 0.10;
 const splitList = (s) => (s || "").split(", ").filter(Boolean);
 
 /**
@@ -71,7 +74,11 @@ const splitList = (s) => (s || "").split(", ").filter(Boolean);
  * @param {(key:string)=>string|null} get  reads a value from the flow's URL params
  */
 export function estimatePrice(quote, questions, get) {
-  const base = cappedQuote(get("cat"), Number(get("basePrice")), quote);
+  const listed = Number(get("basePrice")) || quote;
+  const limit = offerLimit(listed);
+  const base = Math.min(limit, quote > 0 && Number.isFinite(quote) ? quote : limit);
+  // 5/6 of the preliminary offer is at most half of the reference price.
+  const checked = Math.floor(base * 5 / 6);
   const items = [];
   for (const q of questions) {
     if (get(q.key) === "No" && QUESTION_DEDUCTIONS[q.key]) {
@@ -91,9 +98,13 @@ export function estimatePrice(quote, questions, get) {
   for (const p of splitList(get("problems"))) {
     items.push({ label: p, share: PROBLEM_DEDUCTIONS[p] ?? DEFAULT_PROBLEM_DEDUCTION });
   }
-  const deductions = items.map((d) => ({ ...d, amount: roundTo50(base * d.share) }));
-  const total = deductions.reduce((sum, d) => sum + d.amount, 0);
-  const floor = roundTo50(base * MIN_SHARE);
-  const final = base ? Math.max(base - total, floor) : 0;
-  return { base, deductions, totalDeduction: base - final, final };
+  const floor = Math.floor(checked * MIN_SHARE);
+  let final = checked;
+  const deductions = base ? [{label:"Used-device adjustment", amount:base - checked}] : [];
+  for (const item of items) {
+    const amount = Math.min(final - floor, Math.ceil(checked * item.share));
+    if (amount > 0) deductions.push({...item, amount});
+    final -= amount;
+  }
+  return {base, deductions, totalDeduction:base - final, final};
 }
