@@ -1,4 +1,4 @@
-import { offerLimit } from "../pages/sell/estimate";
+import { checkedOffer, offerLimit } from "../pages/sell/estimate";
 import phoneImg from "../assets/categories/phone.webp";
 import laptopImg from "../assets/categories/laptop.webp";
 import tabletImg from "../assets/categories/tablet.webp";
@@ -6224,7 +6224,7 @@ const sizeGB = (label) => {
   }
 }
 
-// These variant prices already describe used phones. Do not depreciate them again.
+// Resale variants skip the initial reference-price cap, but still receive the used-device adjustment.
 export const RESALE_BRANDS = ["Apple", "Samsung", "OnePlus", "Xiaomi", "Redmi", "Realme"];
 export function resaleVariants(category, brand, model) {
   if (model?.book) return model.book.mode === "resale" ? model.variants || [] : [];
@@ -6234,8 +6234,8 @@ export function resaleVariants(category, brand, model) {
 
 export function maximumEstimate(category, brand, model) {
   const variants = resaleVariants(category, brand, model);
-  if (variants.length) return Math.max(...variants.map(v => v.price));
-  return Math.floor(offerLimit(model.base) * 5 / 6);
+  const quote = variants.length ? Math.max(...variants.map(v => v.price)) : offerLimit(model.base);
+  return checkedOffer(quote);
 }
 
 // The listed price of a phone's RAM/storage variant ("8 GB", "256 GB"): the exact

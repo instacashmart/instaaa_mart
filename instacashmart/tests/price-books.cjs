@@ -78,6 +78,8 @@ async function main() {
       list[index]=pricedModel(list[index],updated);
       const q=evaluateDevice(new URLSearchParams({cat:category,brand,model:name,ram,storage,basePrice:"999999"}),[]);
       assert.equal(q.listed,base);
+      assert(q.final < base);
+      assert.equal(q.final,Math.floor(q.base * 5 / 6));
       const id=category+Date.now();
       const order={id,brand,category,model:name,ram,storage,pricingMode:updated.mode,basePrice:base,
         quote:q.base,estimatedPrice:q.final,expectedPrice:q.final,status:"New",ownerUid:"customer"};

@@ -54,11 +54,14 @@ for (const brand of RESALE_BRANDS) {
       });
       const clean = evaluateDevice(params, []);
       assert.equal(clean.resale, true);
-      assert.equal(clean.final, variant.price);
-      assert.deepEqual(clean.deductions, []);
+      assert.equal(clean.listed, variant.price);
+      assert.equal(clean.final, Math.floor(variant.price * 5 / 6));
+      assert(clean.final < clean.listed);
+      assert.equal(clean.totalDeduction, variant.price - clean.final);
+      assert.equal(maximumEstimate("phone",brand,model), Math.floor(model.base * 5 / 6));
       params.set("screenBody", "Broken/scratch on device screen");
       const damaged = evaluateDevice(params, []);
-      assert.equal(damaged.final, variant.price - Math.ceil(variant.price * .18));
+      assert.equal(damaged.final, clean.final - Math.ceil(clean.final * .18));
       params.set("storage", "unknown");
       assert.equal(evaluateDevice(params, []).resale, false);
       matched++;

@@ -65,6 +65,9 @@ export function initialOffer(listed, multiplier, accessories, resale = false) {
   return Math.min(limit, Math.floor(limit * multiplier * (95 + 5 * credit) / 100));
 }
 
+// Apply the same used-device adjustment to both pricing modes before faults.
+export const checkedOffer = quote => Math.floor(quote * 5 / 6);
+
 const MIN_SHARE = 0.10;
 const splitList = (s) => (s || "").split(", ").filter(Boolean);
 
@@ -77,8 +80,7 @@ export function estimatePrice(quote, questions, get, resale = false) {
   const listed = Number(get("basePrice")) || quote;
   const limit = resale ? listed : offerLimit(listed);
   const base = Math.min(limit, quote > 0 && Number.isFinite(quote) ? quote : limit);
-  // 5/6 of the preliminary offer is at most half of the reference price.
-  const checked = resale ? base : Math.floor(base * 5 / 6);
+  const checked = checkedOffer(base);
   const items = [];
   for (const q of questions) {
     if (get(q.key) === "No" && QUESTION_DEDUCTIONS[q.key]) {

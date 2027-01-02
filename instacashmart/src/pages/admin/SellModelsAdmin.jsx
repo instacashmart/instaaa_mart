@@ -306,7 +306,7 @@ export function SellModelsAdmin({ adminModels, showToast }) {
             </legend>
             <p className="text-xs text-slate-600 mb-3">
               {i.original.book?.mode === "resale"
-                ? "The selected amount is the starting offer before fault deductions."
+                ? "A flawless device qualifies for up to five-sixths of this price. Faults reduce the offer further."
                 : "The usual condition and fault adjustments apply to each variant."}
             </p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
