@@ -7,6 +7,8 @@ import {
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut,
 } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
@@ -105,10 +107,34 @@ export function sendAdminPasswordLink() {
 }
 
 // Set only by the InstaCashMart Admin Android app (admin-apk/web/main.jsx), where
-// Google's popup is blocked; the website always uses the popup below.
+// Google's popup is blocked. Web callers can redirect if the popup is blocked.
 let nativeGoogleSignIn = null;
 export function setNativeGoogleSignIn(fn) {
   nativeGoogleSignIn = fn;
+}
+
+const redirectKey = "icm-google-redirect";
+export async function startGoogleRedirect() {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({prompt: "select_account"});
+  sessionStorage.setItem(redirectKey, "1");
+  try {
+    await signInWithRedirect(auth, provider);
+  } catch (error) {
+    sessionStorage.removeItem(redirectKey);
+    throw error;
+  }
+}
+
+let redirectResult;
+export function googleReturn() {
+  if (redirectResult) return redirectResult;
+  try {
+    if (!auth || !sessionStorage.getItem(redirectKey)) return null;
+    sessionStorage.removeItem(redirectKey);
+    redirectResult = getRedirectResult(auth);
+    return redirectResult;
+  } catch { return null; }
 }
 
 export function signInWithGoogle() {

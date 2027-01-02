@@ -145,6 +145,9 @@ async function writeRemote(key, item) {
         : "Please sign in before saving. The change was not saved.",
     );
   }
+  if (key === "sell" && item.userId && item.userId !== user.uid) {
+    throw new Error("Your account changed. Review the pickup and confirm again.");
+  }
   const data = await prepareDocument(key, item, user);
   let recordId;
   if (item.id) {

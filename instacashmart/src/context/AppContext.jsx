@@ -13,7 +13,7 @@ import {
   makeProduct,
 } from "../data/accessories";
 import { CITIES } from "../data/site";
-import { auth, signInWithGoogle, signOutUser } from "../firebase";
+import { auth, googleReturn, signInWithGoogle, signOutUser, startGoogleRedirect } from "../firebase";
 import { useFirestoreErrors, useStoreList } from "../lib/store";
 import { friendlyError } from "../lib/errors";
 
@@ -60,6 +60,9 @@ export function AppProvider({ children }) {
     if (!auth) {
       return undefined;
     }
+    googleReturn()?.then(result => {
+      if (result?.user) showToast("Signed in. You can continue now.");
+    }).catch(error => showToast(friendlyError(error, "Google sign-in could not finish. Please try again.")));
     return onAuthStateChanged(
       auth,
       (firebaseUser) => {
@@ -92,6 +95,10 @@ export function AppProvider({ children }) {
         setModal(null);
         showToast("Signed in successfully!");
       } catch (error) {
+        if (error.code === "auth/popup-blocked" || error.code === "auth/operation-not-supported-in-this-environment") {
+          try { return await startGoogleRedirect(); }
+          catch (redirectError) { error = redirectError; }
+        }
         console.error("Google sign-in failed.", error);
         showToast(friendlyError(error, "Google sign-in didn't work. Please try again."));
       }

@@ -3,7 +3,7 @@
 ## One-time switch
 
 1. Back up the current Firestore rules. Add the new `match /priceBooks/{category}` block from `firestore.rules` inside the existing documents match and publish. Keep the existing quote validator for this step.
-2. Open the updated admin dashboard or Android 1.14. Choose **Models & prices → Import current prices**. Wait for **Live catalog prices**. The importer reads published model overrides and creates only missing category documents in one transaction. Avoid changing prices during setup.
+2. Sign in to the updated web admin dashboard to initialize an empty catalog automatically. For a manual import or Android 1.14, open the dashboard. Choose **Models & prices → Import current prices**. Wait for **Live catalog prices**. The importer reads published model overrides and creates only missing category documents in one transaction. Avoid changing prices during setup.
 3. Deploy the updated website. Then publish the final `firestore.rules`, preserving any independent console changes. Confirm a normal order and a resale variant order before editing live prices. Publishing the final rules before the import blocks priced orders.
 4. Use the updated dashboard for all price edits. Older editors only change model metadata. If a customer submits a stale amount Firestore rejects it. Refresh the quote to continue. Existing orders retain their recorded prices.
 

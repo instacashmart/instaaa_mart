@@ -13,7 +13,8 @@ import {
   signInWithGoogle,
   signOutAdmin,
 } from "../../firebase";
-import { useAdminModels } from "../../data/sellModels";
+import { importPrices, usePriceBooks } from "../../data/priceBooks";
+import { defaultBooks, useAdminModels } from "../../data/sellModels";
 import { formatDate, formatPrice } from "../../lib/format";
 import { useStoreList } from "../../lib/store";
 import { AdminOrderCard } from "./AdminOrderCard";
@@ -58,6 +59,17 @@ export function AdminPage() {
   const [t, setT] = useState(initialAdminTab);
   const [a, setA] = useState("");
   const [isCloudAdmin, setIsCloudAdmin] = useState(null);
+  // Checkout needs a price record. Bootstrap a completely empty collection once
+  // from a verified admin session, never from a cached or signed-out snapshot.
+  const {books, ready} = usePriceBooks();
+  const attemptedImport = useRef(false);
+  useEffect(() => {
+    if (!isCloudAdmin || !ready || Object.keys(books).length || attemptedImport.current) return;
+    attemptedImport.current = true;
+    importPrices(defaultBooks).catch(() => {
+      setAuthError("Pickup prices are missing. Open Models & prices and retry the import.");
+    });
+  }, [isCloudAdmin, ready, books]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");

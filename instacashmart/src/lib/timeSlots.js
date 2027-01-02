@@ -1,5 +1,4 @@
-// Pickup time slots; `end` is the slot's closing hour (24h) used to hide
-// slots that have already passed when the pickup date is today.
+// All pickup windows are selectable. The closing hour identifies the slot icon.
 export const TIME_SLOTS = [
   { label: "9 AM – 12 PM", end: 12 },
   { label: "12 PM – 3 PM", end: 15 },

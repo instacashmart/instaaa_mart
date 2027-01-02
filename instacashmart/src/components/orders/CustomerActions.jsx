@@ -27,7 +27,7 @@ function OrderDialog({ item, type, cancel, close }) {
   const now = indiaTime();
   const today = now.slice(0,10);
   const lastDay = new Date(Date.parse(now) + 6 * 86400000).toISOString().slice(0,10);
-  const slots = TIME_SLOTS.filter(slot => date !== today || Number(now.slice(11,13)) < slot.end - 1);
+  const slots = TIME_SLOTS;
   useEffect(() => {
     const node = dialog.current;
     const prior = document.body.style.overflow;
@@ -61,8 +61,7 @@ function OrderDialog({ item, type, cancel, close }) {
         if (pickup && ("date" in changes || "timeSlot" in changes)) {
           const current = indiaTime();
           const slot = TIME_SLOTS.find(s => s.label === value("timeSlot"));
-          if (!slot || date < current.slice(0,10) || date > lastDay ||
-              (date === current.slice(0,10) && Number(current.slice(11,13)) >= slot.end - 1))
+          if (!slot || date < current.slice(0,10) || date > lastDay)
             throw new Error("Choose an available pickup date and time.");
         }
         if (pickup && before.status === "Scheduled" && ["date","timeSlot","location"].some(field => field in changes)) {

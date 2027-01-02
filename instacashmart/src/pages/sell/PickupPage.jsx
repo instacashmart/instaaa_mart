@@ -1,17 +1,17 @@
-import { useAdminModels } from "../../data/sellModels";
+import { usePriceBooks } from "../../data/priceBooks";
 import { PickupPriceNotice } from "./PickupPriceNotice";
 import { GoogleIcon } from "../../components/GoogleIcon";
 import pickupArt from "../../assets/pickup.webp";
 import { SellProgress } from "./SellProgress";
 import { LocationButton } from "../../components/LocationGate";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { DetailRows } from "../../components/DetailRows";
 import { SimpleHeader, headerButtonClass } from "../../components/Logo";
 import { useApp } from "../../context/AppContext";
-import { signInWithGoogle } from "../../firebase";
+import { auth, signInWithGoogle, startGoogleRedirect } from "../../firebase";
 import { sellCategory } from "../../data/sellCatalog";
-import { modelImage } from "../../data/sellModels";
+import { modelImage, useAdminModels } from "../../data/sellModels";
 import { formatDate, formatPrice, todayISO } from "../../lib/format";
 import { store } from "../../lib/store";
 import { BookingSuccess } from "./BookingSuccess";
@@ -62,20 +62,35 @@ function Section({ step, icon, title, children }) {
   );
 }
 
+// Only persist a draft when leaving this tab for Google sign-in.
+const draftKey = "pickup-google-return";
+function readDraft() {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(draftKey));
+    if (draft?.url === location.href && Date.now() - draft.savedAt < 15 * 60000) return draft;
+  } catch {}
+  return {};
+}
+
 export function PickupPage() {
   useAdminModels();
+  const {books, ready} = usePriceBooks();
   const [A] = useSearchParams();
   const e = useNavigate();
   const submitLock = useRef(false);
   const t = (K) => (A.get(K) || "").trim();
-  const [schedule, setSchedule] = useState(false);
-  const [r, setR] = useState("");
-  const [expectedPrice, setExpectedPrice] = useState("");
-  const [n, setN] = useState("");
-  const [f, setF] = useState(todayISO);
-  const [slot, setSlot] = useState("");
-  const [customFrom, setCustomFrom] = useState("");
-  const [customTo, setCustomTo] = useState("");
+  const [draft] = useState(readDraft);
+  useEffect(() => {
+    try { sessionStorage.removeItem(draftKey); } catch {}
+  }, []);
+  const [schedule, setSchedule] = useState(!!draft.savedAt);
+  const [r, setR] = useState(draft.r ?? "");
+  const [expectedPrice, setExpectedPrice] = useState(draft.expectedPrice ?? "");
+  const [n, setN] = useState(draft.n ?? "");
+  const [f, setF] = useState(() => draft.f ?? todayISO());
+  const [slot, setSlot] = useState(draft.slot ?? "");
+  const [customFrom, setCustomFrom] = useState(draft.customFrom ?? "");
+  const [customTo, setCustomTo] = useState(draft.customTo ?? "");
   const [x, setX] = useState(null);
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -105,9 +120,6 @@ export function PickupPage() {
     ["Estimated price", estimate ? formatPrice(estimate) : ""],
   ].filter(([, R]) => R);
   const u = `/sell${l ? `?cat=${encodeURIComponent(l)}` : ""}`;
-  const isToday = f === todayISO();
-  const nowHour = new Date().getHours();
-  const slotPassed = (s) => isToday && nowHour >= s.end - 1;
   const nextDays = Array.from({ length: 7 }, (_, i) => isoInDays(i));
   const H = async (K) => {
     K.preventDefault();
@@ -119,8 +131,16 @@ export function PickupPage() {
     if (saving || submitLock.current) {
       return;
     }
+    if (basePrice > 0 && !ready) {
+      setSaveError("Waiting for live prices. Check your connection and try again.");
+      return;
+    }
     if (estimate > 0 && Number(expectedPrice) > estimate) {
       setSaveError("Enter an expected price up to " + formatPrice(estimate) + ".");
+      return;
+    }
+    if (!f || f < todayISO()) {
+      setSaveError("Choose today or a later pickup date.");
       return;
     }
     let finalSlot = slot;
@@ -135,18 +155,10 @@ export function PickupPage() {
         setSaveError("Custom slot end time must be after the start time.");
         return;
       }
-      const now = new Date();
-      const nowHHMM = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-      if (isToday && customFrom <= nowHHMM) {
-        setSaveError(
-          "Custom slot start time must be later than the current time.",
-        );
-        return;
-      }
       finalSlot = `${formatTime(customFrom)} – ${formatTime(customTo)}`;
     } else {
       const chosen = TIME_SLOTS.find((s) => s.label === slot);
-      if (!chosen || slotPassed(chosen)) {
+      if (!chosen) {
         setSaveError("Please select an available pickup time slot.");
         return;
       }
@@ -156,7 +168,7 @@ export function PickupPage() {
     setSaving(true);
     // Orders are placed by a signed-in customer: ask for Google sign-in first.
     // The popup opens before any other await so browsers don't block it.
-    let customer = user;
+    let customer = auth?.currentUser;
     if (!customer?.providerData?.some((provider) => provider.providerId === "google.com")) {
       setSigningIn(true);
       try {
@@ -169,6 +181,18 @@ export function PickupPage() {
           throw new Error("Please sign in with Google to confirm your pickup.");
         }
       } catch (error) {
+        if (error.code === "auth/popup-blocked" || error.code === "auth/operation-not-supported-in-this-environment") {
+          try {
+            sessionStorage.setItem(draftKey, JSON.stringify({
+              url: location.href, savedAt: Date.now(), r, n, f, slot, customFrom, customTo, expectedPrice,
+            }));
+            await startGoogleRedirect();
+            return;
+          } catch (redirectError) {
+            try { sessionStorage.removeItem(draftKey); } catch {}
+            error = redirectError;
+          }
+        }
         setSaveError(
           error.code === "auth/popup-closed-by-user" ||
             error.code === "auth/cancelled-popup-request"
@@ -184,6 +208,8 @@ export function PickupPage() {
     }
     const R = store.newId("CN");
     try {
+      // Refresh an expired session before writing. Never attach an order to a different account.
+      await customer.getIdToken();
       const booking = {
         id: R,
         createdAt: new Date().toISOString(),
@@ -221,7 +247,12 @@ export function PickupPage() {
       };
       await store.addAndWait("sell", booking);
     } catch (error) {
-      setSaveError(friendlyError(error));
+      const cause = error.cause || error;
+      setSaveError(cause.code === "permission-denied"
+        ? !books[l || "phone"] && basePrice > 0
+          ? "Pickup pricing is temporarily unavailable. Your details are still here. Please try again shortly."
+          : "Your pickup was not saved. We couldn't verify the quote. Check the latest estimate and try again."
+        : friendlyError(cause));
       setSaving(false);
       submitLock.current = false;
       return;
@@ -414,7 +445,6 @@ export function PickupPage() {
                       aria-pressed={on}
                       onClick={() => {
                         setF(iso);
-                        setSlot("");
                       }}
                       className={`shrink-0 w-[4.5rem] py-2.5 rounded-xl border text-center transition ${on ? "border-brand-600 bg-brand-600 text-white shadow-sm" : "border-slate-200 bg-white text-slate-700 hover:border-brand-500"}`}
                     >
@@ -454,7 +484,6 @@ export function PickupPage() {
                   value={f}
                   onChange={(K) => {
                     setF(K.target.value);
-                    setSlot("");
                   }}
                   className="px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
@@ -465,17 +494,14 @@ export function PickupPage() {
                 </legend>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {TIME_SLOTS.map((s) => {
-                    const passed = slotPassed(s);
                     const on = slot === s.label;
                     return (
                       <label
                         key={s.label}
                         className={`relative flex items-center gap-2.5 px-3 py-3 rounded-xl border text-xs font-semibold transition ${
-                          passed
-                            ? "cursor-not-allowed border-slate-200 bg-slate-50 text-slate-300"
-                            : on
-                              ? "cursor-pointer border-brand-600 bg-brand-50 text-brand-800 ring-1 ring-brand-600"
-                              : "cursor-pointer border-slate-200 bg-white text-slate-700 hover:border-brand-500"
+                          on
+                            ? "cursor-pointer border-brand-600 bg-brand-50 text-brand-800 ring-1 ring-brand-600"
+                            : "cursor-pointer border-slate-200 bg-white text-slate-700 hover:border-brand-500"
                         }`}
                       >
                         <input
@@ -483,12 +509,11 @@ export function PickupPage() {
                           name="timeSlot"
                           value={s.label}
                           checked={on}
-                          disabled={passed}
-                          onChange={() => setSlot(s.label)}
+                          onChange={() => { setSlot(s.label); setSaveError(""); }}
                           className="sr-only"
                         />
                         <span
-                          className={`w-8 h-8 shrink-0 rounded-lg flex items-center justify-center ${passed ? "bg-slate-100" : on ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-500"}`}
+                          className={`w-8 h-8 shrink-0 rounded-lg flex items-center justify-center ${on ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-500"}`}
                         >
                           <i
                             className={`fa-solid ${SLOT_ICONS[s.end] || "fa-clock"} text-[11px]`}
@@ -496,11 +521,6 @@ export function PickupPage() {
                         </span>
                         <span className="min-w-0">
                           <span className="block">{s.label}</span>
-                          {passed && (
-                            <span className="block text-[10px] font-medium">
-                              Not available
-                            </span>
-                          )}
                         </span>
                       </label>
                     );
@@ -517,7 +537,7 @@ export function PickupPage() {
                       name="timeSlot"
                       value={CUSTOM_SLOT}
                       checked={slot === CUSTOM_SLOT}
-                      onChange={() => setSlot(CUSTOM_SLOT)}
+                      onChange={() => { setSlot(CUSTOM_SLOT); setSaveError(""); }}
                       className="sr-only"
                     />
                     <span
