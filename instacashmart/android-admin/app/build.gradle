@@ -26,8 +26,8 @@ android {
             resValue "string", "project_id", cfg.project_info.project_id
         }
         targetSdk 35
-        versionCode 13
-        versionName "1.12"
+        versionCode 14
+        versionName "1.13"
     }
     sourceSets {
         main.java.srcDirs += usePush ? ["src/push/java"] : ["src/local/java"]

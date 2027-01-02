@@ -4,6 +4,17 @@ import react from "@vitejs/plugin-react";
 // Builds the bundle used by the Android admin app (android-admin/).
 const adminApp = {
   name: "admin-app",
+  configResolved({env, command}) {
+    if (command !== "build") return;
+    const required = ["API_KEY", "AUTH_DOMAIN", "PROJECT_ID", "APP_ID"];
+    const missing = required.filter(name => !env["VITE_FIREBASE_" + name]?.trim());
+    if (missing.length) {
+      throw new Error("Admin sign-in requires Firebase settings. Missing VITE_FIREBASE_ values: " + missing.join(", "));
+    }
+    if (env.VITE_FIREBASE_PROJECT_ID !== "instamart-11e2e") {
+      throw new Error("Wrong Firebase project for the InstaCashMart admin APK.");
+    }
+  },
   transformIndexHtml: {
     order: "pre",
     handler: (html) => html.replace("/src/main.jsx", "/src/adminMain.jsx"),
