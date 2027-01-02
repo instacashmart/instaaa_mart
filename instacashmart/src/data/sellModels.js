@@ -1,3 +1,6 @@
+import { VEHICLE_PRICES } from "./vehicles";
+import { makeBooks, pricedModel } from "./priceRecords";
+import { usePriceBooks } from "./priceBooks";
 import { SELL_CATALOG } from "./sellCatalog";
 import { CATEGORY_IMAGES } from "./site";
 import { store, useStoreList } from "../lib/store";
@@ -23,49 +26,53 @@ const BUILT_IN_MODELS = Object.fromEntries(
   ]),
 );
 
-let activeAdminModels = [];
+const vehicleDefaults = JSON.parse(JSON.stringify(VEHICLE_PRICES));
+let activeAdminModels, activeBooks;
 
-function applyAdminModels(A) {
-  if (A !== activeAdminModels) {
-    activeAdminModels = A;
-    for (const [e, t] of Object.entries(SELL_CATALOG)) {
-      for (const r of Object.keys(t.models)) {
-        t.models[r] = [...(BUILT_IN_MODELS[e][r] || [])];
-      }
+function catalogModels(rows) {
+  const catalog = Object.fromEntries(Object.entries(BUILT_IN_MODELS).map(([category, brands]) =>
+    [category, Object.fromEntries(Object.entries(brands).map(([brand, list]) => [brand, [...list]]))]));
+  for (const row of rows) {
+    if (!SELL_CATALOG[row.category]?.brands?.includes(row.brand)) continue;
+    const models = catalog[row.category][row.brand] ??= [];
+    if (!Array.isArray(models) || !row.name) continue;
+    const i = models.findIndex(m => m.name.toLowerCase() === row.name.toLowerCase());
+    const model = {...models[i], name: row.name, base:Number(row.base),
+      series:row.series || "", adminId:row.id};
+    if (i < 0) models.push(model);
+    else models[i] = model;
+  }
+  return catalog;
+}
+
+export const defaultBooks = rows => makeBooks(catalogModels(rows), vehicleDefaults);
+
+function applyAdminModels(rows, books) {
+  if (activeAdminModels === rows && activeBooks === books) return;
+  activeAdminModels = rows;
+  activeBooks = books;
+  for (const [category, brands] of Object.entries(catalogModels(rows))) {
+    for (const [brand, list] of Object.entries(brands)) {
+      const records = books[category]?.brands[brand];
+      SELL_CATALOG[category].models[brand] = list.map(m => pricedModel(m, records?.[m.name]));
     }
-    for (const e of A) {
-      const t = SELL_CATALOG[e.category];
-      if (!t || !e.name) {
-        continue;
-      }
-      const r = t.models[e.brand] || (t.models[e.brand] = []);
-      const a = {
-        name: e.name,
-        series: e.series || "",
-        base: Number(e.base) || 0,
-        adminId: e.id,
-      };
-      const n = r.findIndex(
-        (i) => i.name.toLowerCase() === e.name.toLowerCase(),
-      );
-      if (n >= 0) {
-        r[n] = {
-          ...r[n],
-          ...a,
-        };
-      } else {
-        r.unshift(a);
+  }
+  for (const [type, brands] of Object.entries(vehicleDefaults)) {
+    for (const [brand, models] of Object.entries(brands)) {
+      for (const [name, base] of Object.entries(models)) {
+        VEHICLE_PRICES[type][brand][name] = books[type]?.brands[brand]?.[name]?.base ?? base;
       }
     }
   }
 }
 
-applyAdminModels(store.list("sellModels"));
+applyAdminModels(store.list("sellModels"), {});
 
 export function useAdminModels() {
-  const A = useStoreList("sellModels");
-  applyAdminModels(A);
-  return A;
+  const rows = useStoreList("sellModels");
+  const {books} = usePriceBooks();
+  applyAdminModels(rows, books);
+  return rows;
 }
 
 const adminModelImage = (A, e, brand) => {

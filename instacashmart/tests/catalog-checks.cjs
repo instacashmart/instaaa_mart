@@ -1,8 +1,8 @@
 const assert=require("node:assert/strict")
 const {buildSync}=require('esbuild')
-const out=buildSync({stdin:{contents:'export * from "./src/data/sellCatalog";export * from "./src/pages/sell/estimate";export * from "./src/pages/sell/conditionGroups"',resolveDir:process.cwd()},bundle:true,write:false,format:"cjs",loader:{".webp":"empty"}})
+const out=buildSync({stdin:{contents:'export * from "./src/data/sellCatalog";export * from "./src/pages/sell/evaluateDevice";export * from "./src/pages/sell/estimate";export * from "./src/pages/sell/conditionGroups"',resolveDir:process.cwd()},bundle:true,write:false,format:"cjs",loader:{".webp":"empty"}})
 const mod={};new Function("module",out.outputFiles[0].text)(mod)
-const {SELL_CATALOG,variantFactor,variantOptions,searchModels,initialOffer,offerLimit,estimatePrice,conditionGroups}=mod.exports
+const {SELL_CATALOG,variantFactor,variantOptions,searchModels,initialOffer,maximumEstimate,estimatePrice,conditionGroups}=mod.exports
 let models=0,variants=0,checks=0,unpriced=0
 
 for(const [cat,c] of Object.entries(SELL_CATALOG)){
@@ -37,7 +37,33 @@ for(const [cat,c] of Object.entries(SELL_CATALOG)){
  }
 }
 for (const item of searchModels("")) {
- const model=SELL_CATALOG[item.category].models[item.brand].find(m=>m.name===item.name && offerLimit(m.base)===item.price)
+ const model=SELL_CATALOG[item.category].models[item.brand].find(m=>m.name===item.name && maximumEstimate(item.category, item.brand, m)===item.price)
  assert(model, item.name)
 }
 console.log({models,variants,checks,unpriced})
+
+const {evaluateDevice, resaleVariants, RESALE_BRANDS} = mod.exports;
+let matched = 0;
+for (const brand of RESALE_BRANDS) {
+  for (const model of SELL_CATALOG.phone.models[brand]) {
+    for (const variant of resaleVariants("phone", brand, model)) {
+      const params = new URLSearchParams({
+        cat:"phone", brand, model:model.name, ram:variant.ram, storage:variant.storage,
+        condition:"Flawless condition", accessories:"Original Box, Original charger, Purchase bill",
+        price:"99", basePrice:"999999", estimate:"999999",
+      });
+      const clean = evaluateDevice(params, []);
+      assert.equal(clean.resale, true);
+      assert.equal(clean.final, variant.price);
+      assert.deepEqual(clean.deductions, []);
+      params.set("screenBody", "Broken/scratch on device screen");
+      const damaged = evaluateDevice(params, []);
+      assert.equal(damaged.final, variant.price - Math.ceil(variant.price * .18));
+      params.set("storage", "unknown");
+      assert.equal(evaluateDevice(params, []).resale, false);
+      matched++;
+    }
+  }
+}
+assert(matched > 0);
+console.log("Exact resale variants:", matched);

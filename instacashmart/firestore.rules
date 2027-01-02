@@ -78,12 +78,30 @@ service cloud.firestore {
           : changed.hasOnly(fields));
     }
 
+    // Public prices only. Customer and order data belong in separate collections.
+    match /priceBooks/{category} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(["brands"])
+        && request.resource.data.brands is map;
+    }
+
+    function listedPrice(d) {
+      let item = get(/databases/$(database)/documents/priceBooks/$(d.category)).data.brands[d.brand][d.model];
+      return item.mode == d.pricingMode
+        && item.prices[d.ram + "|" + d.storage] == d.basePrice
+        && (item.mode == "resale" || (item.mode == "standard"
+          && d.quote * 100 <= d.basePrice * 60 && d.estimatedPrice * 6 <= d.quote * 5));
+    }
+
     function validQuote() {
       let d = request.resource.data;
       return d.basePrice is number && d.basePrice >= 0
-        && d.quote is number && d.quote >= 0 && d.quote * 100 <= d.basePrice * 60
-        && d.estimatedPrice is number && d.estimatedPrice >= 0
-        && d.estimatedPrice * 6 <= d.quote * 5
+        && d.quote is number && d.quote >= 0 && d.quote <= d.basePrice
+        && d.estimatedPrice is number && d.estimatedPrice >= 0 && d.estimatedPrice <= d.quote
+        && (d.basePrice == 0
+          ? (d.brand == "" && d.pricingMode == "standard")
+          : (d.basePrice is int && listedPrice(d)))
         && d.expectedPrice is int && d.expectedPrice > 0
         && (d.basePrice == 0 || d.expectedPrice <= d.estimatedPrice);
     }

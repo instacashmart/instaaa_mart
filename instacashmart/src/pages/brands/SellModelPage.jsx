@@ -24,8 +24,8 @@ import {
   quotePrice,
   variantFactor,
 } from "../../data/sellCatalog";
-import { offerLimit } from "../sell/estimate";
 import { formatPrice } from "../../lib/format";
+import { specKey } from "../../data/priceRecords";
 import { modelImage, useAdminModels } from "../../data/sellModels";
 import { SellingSteps } from "../../components/SellingSteps";
 
@@ -79,18 +79,19 @@ export function SellModelPage({ category }) {
   // Base price for the popup, worked out like step 1 of the sell form: the chosen
   // variant's Cashify price, the model's Cashify price, else the catalog base for the
   // picked RAM/storage. 0 for a typed-in model with no price (goes straight on).
+  const savedPrice = m?.book?.prices[specKey(variants.ram?.opts[picked.ram], variants.storage?.opts[picked.storage])];
   const shownPrice = !m?.base
     ? 0
     : variant
       ? variant.price
-      : m.cashify && !m.adminId
+      : savedPrice ?? (m.cashify && !m.adminId
         ? m.base
         : quotePrice(
             m.base,
             variantFactor(category, picked.storage, picked.ram, m),
             1,
             0,
-          );
+          ));
   if (!m) {
     return (
       <main>
@@ -286,8 +287,7 @@ export function SellModelPage({ category }) {
             ))}
             <div className="base-quote" aria-live="polite">
               {shownPrice > 0 && <div><span>Base price</span><strong>{formatPrice(shownPrice)}</strong></div>}
-              {shownPrice > 0 && <div><span>Initial offer up to</span><strong>{formatPrice(offerLimit(shownPrice))}</strong></div>}
-              <p>{shownPrice > 0 ? "The estimate is lower after used-device and condition deductions." : "We’ll confirm the price after checking your device."}</p>
+              <p>{shownPrice > 0 ? "Check your device’s condition to see your estimated offer." : "We’ll confirm the price after checking your device."}</p>
             </div>
             <Link
               to={quoteUrl}

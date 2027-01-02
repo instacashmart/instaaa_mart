@@ -1,3 +1,4 @@
+import { useAdminModels } from "../../data/sellModels";
 import { PickupPriceNotice } from "./PickupPriceNotice";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -5,13 +6,14 @@ import { SimpleHeader, headerButtonClass } from "../../components/Logo";
 import { CloseButton, Modal } from "../../components/Modal";
 import { formatPrice } from "../../lib/format";
 import { deviceQuestions } from "./DeviceQuestionsPage";
-import { estimatePrice } from "./estimate";
+import { evaluateDevice } from "./evaluateDevice";
 import { YesNoList } from "./YesNoList";
 
 import { conditionGroups } from "./conditionGroups";
 export { deviceProblems, SCREEN_BODY_ISSUES } from "./conditionGroups";
 
 export function DeviceProblemsPage() {
+  useAdminModels();
   const [params] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -52,38 +54,21 @@ export function DeviceProblemsPage() {
   useEffect(() => {
     document.title = "Device condition | InstaCashMart";
   }, []);
-  const [estimate, setEstimate] = useState(null);
+  const [showEstimate, setEstimate] = useState(null);
   const answered = () => {
     const q = new URLSearchParams(params);
     q.set("screenBody", screenIssues.join(", "));
     q.set("problems", picked.join(", "));
     return q;
   };
-  // Continue first shows the estimated price after deductions, then goes to pickup.
-  const next = () => {
-    const q = answered();
-    setEstimate(
-      estimatePrice(
-        Number(q.get("price")) || 0,
-        deviceQuestions(q.get("cat")),
-        (k) => q.get(k),
-      ),
-    );
-  };
-  // The model's listed price for the chosen variant (from step 1), before condition,
-  // accessories and the step 2–3 deductions. Older links without it fall back to the quote.
-  const basePrice = Number(params.get("basePrice")) || estimate?.base || 0;
+  // Keep the customer summary short. The admin sees the breakdown after booking.
+  const next = () => setEstimate(true);
+  const estimate = showEstimate ? evaluateDevice(answered(), deviceQuestions(params.get("cat"))) : null;
+  const basePrice = estimate?.listed || 0;
   const proceed = () => {
     const q = answered();
-    if (estimate.base) {
-      q.set("price", String(estimate.base));
-      q.set("estimate", String(estimate.final));
-      q.set("deduction", String(estimate.totalDeduction));
-      q.set(
-        "deductions",
-        estimate.deductions.map((d) => `${d.label} (-${d.amount})`).join("; "),
-      );
-    }
+    for (const key of ["deductions", "deduction", "estimate"]) q.delete(key);
+    if (q.has("condition") && q.has("basePrice")) q.delete("price");
     navigate(`/pickup?${q}`);
   };
   return (
@@ -130,8 +115,8 @@ export function DeviceProblemsPage() {
             </div>
             {!!estimate.base && (
               <>
-                <div className="mt-4 rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs">
-                  <div className="flex justify-between gap-3 font-bold text-slate-900">
+                <div className="mt-4 px-1 text-sm">
+                  <div className="flex items-center justify-between gap-3 font-semibold text-slate-700">
                     <span>
                       Base price
                       {(params.get("ram") || params.get("storage")) && (
@@ -145,16 +130,12 @@ export function DeviceProblemsPage() {
                     </span>
                     <span>{formatPrice(basePrice)}</span>
                   </div>
-                  <div className="flex justify-between gap-3"><span>Initial offer</span><strong>{formatPrice(estimate.base)}</strong></div>
-                  {estimate.deductions.map((d,i) => <div key={i} className="flex justify-between gap-3 text-slate-600">
-                    <span>{d.label}</span><span className="shrink-0">−{formatPrice(d.amount)}</span>
-                  </div>)}
                 </div>
                 <div className="mt-4 flex items-center justify-between rounded-2xl bg-brand-50 border border-brand-100 px-4 py-3">
                   <span className="text-sm font-bold text-slate-700">
                     Estimated offer
                   </span>
-                  <span className="text-xl font-extrabold text-brand-700">
+                  <span className="shrink-0 text-xl font-extrabold text-brand-700">
                     {formatPrice(estimate.final)}
                   </span>
                 </div>

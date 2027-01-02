@@ -333,14 +333,14 @@ function startFirestoreSubscription(key, entry) {
   const generation = ++entry.generation;
   getFirebaseUser()
     .then(async (user) => {
-      if (!user || entry.listeners.size === 0 || generation !== entry.generation) {
+      if ((!user && key !== "sellModels") || entry.listeners.size === 0 || generation !== entry.generation) {
         return;
       }
-      const token = await user.getIdTokenResult();
+      const token = await user?.getIdTokenResult();
       if (generation !== entry.generation) {
         return;
       }
-      const isAdmin = hasAdminAccess(user, token.claims);
+      const isAdmin = !!user && hasAdminAccess(user, token.claims);
       const queries = firestoreQueries(
         key,
         user,
