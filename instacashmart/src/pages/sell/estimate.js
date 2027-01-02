@@ -58,8 +58,8 @@ export function offerLimit(listed) {
   return Number.isFinite(+listed) && listed > 0 ? Math.floor(listed * 60 / 100) : 0;
 }
 
-export function initialOffer(listed, multiplier, accessories) {
-  const limit = offerLimit(listed);
+export function initialOffer(listed, multiplier, accessories, resale = false) {
+  const limit = resale ? listed : offerLimit(listed);
   // Included accessories can recover up to 5% of the offer, never erase condition loss.
   const credit = Math.max(0, Math.min(1, accessories / 1500));
   return Math.min(limit, Math.floor(limit * multiplier * (95 + 5 * credit) / 100));
@@ -73,12 +73,12 @@ const splitList = (s) => (s || "").split(", ").filter(Boolean);
  * @param {{key:string,label:string}[]} questions  step-2 checks asked for this device
  * @param {(key:string)=>string|null} get  reads a value from the flow's URL params
  */
-export function estimatePrice(quote, questions, get) {
+export function estimatePrice(quote, questions, get, resale = false) {
   const listed = Number(get("basePrice")) || quote;
-  const limit = offerLimit(listed);
+  const limit = resale ? listed : offerLimit(listed);
   const base = Math.min(limit, quote > 0 && Number.isFinite(quote) ? quote : limit);
   // 5/6 of the preliminary offer is at most half of the reference price.
-  const checked = Math.floor(base * 5 / 6);
+  const checked = resale ? base : Math.floor(base * 5 / 6);
   const items = [];
   for (const q of questions) {
     if (get(q.key) === "No" && QUESTION_DEDUCTIONS[q.key]) {
@@ -100,7 +100,7 @@ export function estimatePrice(quote, questions, get) {
   }
   const floor = Math.floor(checked * MIN_SHARE);
   let final = checked;
-  const deductions = base ? [{label:"Used-device adjustment", amount:base - checked}] : [];
+  const deductions = base > checked ? [{label:"Used-device adjustment", amount:base - checked}] : [];
   for (const item of items) {
     const amount = Math.min(final - floor, Math.ceil(checked * item.share));
     if (amount > 0) deductions.push({...item, amount});

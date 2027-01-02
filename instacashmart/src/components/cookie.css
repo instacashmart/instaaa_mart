@@ -6,7 +6,7 @@
 .cookie-card a{color:#00654d;text-decoration:underline;font-weight:700}
 .cookie-card button{flex:1;background:#e6f6ed;border-radius:32px;font-weight:750;min-height:46px;font-size:14px;padding:6px}
 .cookie-card button:last-child{color:white;background:#005740}
-body:has(.welcome) .cookie-card{visibility:hidden}
+body:has(.welcome,.modal-backdrop) .cookie-card{visibility:hidden}
 @media(min-width:960px){.cookie-card{bottom:28px;left:28px}}
 @media(prefers-reduced-motion:no-preference){.cookie-card{animation:cookieEnter .32s ease-out both}}
 @keyframes cookieEnter{from{opacity:0;transform:translateY(14px)}}

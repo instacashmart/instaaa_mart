@@ -14,7 +14,7 @@ import { modelImage } from "../../data/sellModels";
 import { formatDate, formatPrice, todayISO } from "../../lib/format";
 import { store } from "../../lib/store";
 import { BookingSuccess } from "./BookingSuccess";
-import { estimatePrice } from "./estimate";
+import { evaluateDevice } from "./evaluateDevice";
 import { deviceQuestions } from "./DeviceQuestionsPage";
 import { friendlyError } from "../../lib/errors";
 
@@ -81,10 +81,8 @@ export function PickupPage() {
   const { user, city } = useApp();
   const l = t("cat");
   const j = sellCategory(l);
-  const quote = Number(t("price")) || 0;
-  const basePrice = Number(t("basePrice")) || quote;
-  // Recalculate even for old links. Never use a caller-supplied final estimate.
-  const pricing = estimatePrice(quote, deviceQuestions(l), t);
+  const pricing = evaluateDevice(A, deviceQuestions(l));
+  const basePrice = pricing.listed;
   const estimate = pricing.final;
   const w = [t("storage"), t("ram") && `${t("ram")} RAM`]
     .filter(Boolean)
@@ -187,7 +185,9 @@ export function PickupPage() {
       const booking = {
         id: R,
         createdAt: new Date().toISOString(),
-        category: l,
+        category: l || "phone",
+        brand: t("brand"),
+        pricingMode: pricing.resale ? "resale" : "standard",
         model: t("model"),
         storage: t("storage"),
         ram: t("ram"),

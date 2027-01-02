@@ -289,7 +289,7 @@ export function SellModelsAdmin({ adminModels, showToast }) {
               className={adminInputClass}
             />
             <p className="text-[11px] text-slate-400 mt-1">
-              The initial offer is up to 60% of this base. After checks it is at most 50%.
+              Listed phone resale variants use their own prices. Other devices qualify for up to 50% of the base after checks.
             </p>
             {suggestion && (
               <div className="mt-2 rounded-xl bg-brand-50 p-3 text-xs text-slate-700">

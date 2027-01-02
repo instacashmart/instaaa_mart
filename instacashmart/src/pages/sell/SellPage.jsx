@@ -1,5 +1,4 @@
 import { ProductArt } from "../../components/ProductArt";
-import { initialOffer } from "./estimate";
 import { SellProgress } from "./SellProgress";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -103,14 +102,9 @@ export function SellPage() {
     if (!selected) {
       return {
         condition: k.label,
-        price: "",
         basePrice: "",
       };
     }
-    const S = ACCESSORY_BONUSES.reduce(
-      (acc, item) => acc + (l[item.key] ? item.bonus : 0),
-      0,
-    );
     const ramLabel = U.ram ? U.ram.opts[r.ram] : null;
     const storageLabel = U.storage ? U.storage.opts[r.storage] : null;
     // The Cashify price already includes the ₹1,000 bonus, so it is not added again.
@@ -123,9 +117,8 @@ export function SellPage() {
     return {
       condition: k.label,
       basePrice,
-      price: initialOffer(basePrice, k.multiplier, S),
     };
-  }, [selected, variant, category, r.storage, r.ram, x, l]);
+  }, [selected, variant, category, r.storage, r.ram, x]);
   const h = () => {
     let d = selected?.name;
     if (!H && !selected) {
@@ -173,7 +166,6 @@ export function SellPage() {
         .map((Q) => Q.label)
         .join(", "),
       battery: askBattery ? `${pct}%` : "",
-      price: B.price,
       basePrice: B.basePrice,
     });
     // Every device answers the quick device checks (step 2) before the pickup page.
@@ -431,7 +423,6 @@ export function SellPage() {
                       </span>
                       <span className="text-base font-extrabold text-brand-700">
                         {formatPrice(B.basePrice)}
-                        <small className="block text-right text-xs">Initial offer {formatPrice(B.price)}</small>
                       </span>
                     </div>
                   )}
@@ -517,7 +508,7 @@ export function SellPage() {
               step={2}
               icon="fa-box-open"
               title="Accessories you have"
-              hint="Included extras can improve the initial offer"
+              hint="Select the items you’ll include with your device"
             >
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {ACCESSORY_BONUSES.map((d, index) => {

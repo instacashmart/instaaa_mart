@@ -24,7 +24,6 @@ import {
   quotePrice,
   variantFactor,
 } from "../../data/sellCatalog";
-import { offerLimit } from "../sell/estimate";
 import { formatPrice } from "../../lib/format";
 import { modelImage, useAdminModels } from "../../data/sellModels";
 import { SellingSteps } from "../../components/SellingSteps";
@@ -286,8 +285,7 @@ export function SellModelPage({ category }) {
             ))}
             <div className="base-quote" aria-live="polite">
               {shownPrice > 0 && <div><span>Base price</span><strong>{formatPrice(shownPrice)}</strong></div>}
-              {shownPrice > 0 && <div><span>Initial offer up to</span><strong>{formatPrice(offerLimit(shownPrice))}</strong></div>}
-              <p>{shownPrice > 0 ? "The estimate is lower after used-device and condition deductions." : "We’ll confirm the price after checking your device."}</p>
+              <p>{shownPrice > 0 ? "Check your device’s condition to see your estimated offer." : "We’ll confirm the price after checking your device."}</p>
             </div>
             <Link
               to={quoteUrl}
