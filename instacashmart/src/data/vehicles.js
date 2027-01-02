@@ -875,8 +875,8 @@ export function estimateVehiclePrice({ type, brand, model, year, km, owners }) {
       "3rd+": 0.85,
     }[owners] || 1;
   const w = type === "car" ? 5000 : 1000;
-  const F = i * P * l * j;
-  const p = (K) => Math.round(K / w) * w;
+  const F = Math.min(i * 0.60 / 1.07, i * P * l * j);
+  const p = (K) => Math.min(Math.floor(i * 0.60 / 500) * 500, Math.round(K / w) * w);
   return {
     low: p(F * 0.93),
     high: p(F * 1.07),

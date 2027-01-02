@@ -1,3 +1,4 @@
+import { PickupHistory } from "./PickupHistory";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
@@ -22,7 +23,7 @@ import { SellModelsAdmin } from "./SellModelsAdmin";
 import { ALL_DEVICE_QUESTIONS } from "../sell/DeviceQuestionsPage";
 import { LeadsAdmin, ListingsAdmin } from "./VehicleAdmin";
 import { VehicleProductsAdmin } from "./VehicleProductsAdmin";
-import { EmptyState } from "./shared";
+
 
 import { AdminWorkspace, ADMIN_TABS } from "./AdminWorkspace";
 import "./dashboard.css";
@@ -54,12 +55,6 @@ export function AdminPage() {
     vehicleLeads: useStoreList("vehicleLeads"),
     models: useAdminModels(),
   };
-  const [query, setQuery] = useState("");
-  const term = query.trim().toLowerCase();
-  const pickups = term
-    ? e.sell.filter(item => [item.id, item.customerName, item.status, item.phone]
-        .some(value => String(value ?? "").toLowerCase().includes(term)))
-    : e.sell;
   const [t, setT] = useState(initialAdminTab);
   const [a, setA] = useState("");
   const [isCloudAdmin, setIsCloudAdmin] = useState(null);
@@ -225,16 +220,8 @@ export function AdminPage() {
             email={auth?.currentUser?.email} busy={authBusy} onSignOut={handleAdminSignOut}>
             {authError && <p role="alert" className="text-red-700">{authError}</p>}
         {t === "sell" && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
-            <label className="desk-search">
-              <i aria-hidden="true" className="fa-solid fa-magnifying-glass" />
-              <input type="search" value={query} onChange={event => setQuery(event.target.value)}
-                placeholder="Search pickups" aria-label="Search by order ID, customer, phone or status" />
-              {term && <button type="button" onClick={() => setQuery("")}>Clear</button>}
-            </label>
-            <div className="mt-4 space-y-3">
-              {pickups.length ? (
-                pickups.map((P) => (
+          <PickupHistory items={e.sell} showToast={showToast}>
+            {pickups => pickups.map((P) => (
                   <AdminOrderCard
                     key={P.id}
                     type="sell"
@@ -282,14 +269,8 @@ export function AdminPage() {
                       ["Extra details", P.extra],
                     ]}
                   />
-                ))
-              ) : (
-                <EmptyState>
-                  {term ? "No matching pickups. Try a different name or order ID." : "Confirmed pickups will appear here."}
-                </EmptyState>
-              )}
-            </div>
-          </section>
+            ))}
+          </PickupHistory>
         )}
         {t === "feedback" && (
           <FeedbackAdmin feedback={e.feedback} showToast={showToast} />

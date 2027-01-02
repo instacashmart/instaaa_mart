@@ -1,0 +1,14 @@
+.ph-title{font-size:20px;font-weight:800;letter-spacing:-.04em;color:#132e28}
+.ph-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 16px}
+.ph-tabs button,.ph-deleted button{display:flex;align-items:center;gap:6px;border-radius:14px;min-height:46px;padding:10px;font-size:13px;font-weight:750;background:#f2f6f5;color:#304c44}
+.ph-tabs button[aria-pressed=true]{background:#005c47;color:white}
+.ph-tabs span{margin-left:auto;font-variant-numeric:tabular-nums;opacity:.85}
+.ph-tabs button:focus-visible,.ph-deleted button:focus-visible{outline:3px solid #0cc399;outline-offset:2px}
+.ph-deleted{display:flex;gap:10px;justify-content:space-between;align-items:center;border:1px solid #dce7e3;border-radius:18px;padding:16px;overflow-wrap:anywhere}
+.ph-deleted h3{font-size:16px;font-weight:800;color:#102f28}
+.ph-deleted p,.ph-deleted small,.ph-info{font-size:13px;color:#516860}
+.ph-deleted button{background:#dcfaee;color:#005c47;flex-shrink:0}
+.ph-deleted button:disabled{opacity:.55}
+.ph-info{text-align:center;padding:22px 6px}
+@media(min-width:800px){.ph-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:375px){.ph-tabs button{font-size:12px;padding:7px;gap:4px}}

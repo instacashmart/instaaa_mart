@@ -83,13 +83,9 @@ export function PickupPage() {
   const j = sellCategory(l);
   const quote = Number(t("price")) || 0;
   const basePrice = Number(t("basePrice")) || quote;
-  const savedEstimate = Number(t("estimate")) || 0;
-  // Reprice older links whose accessory bonuses exceeded the listed price.
-  const corrected = basePrice > 0 &&
-    (quote > basePrice || savedEstimate > basePrice)
-    ? estimatePrice(quote || basePrice, deviceQuestions(l), t)
-    : null;
-  const estimate = corrected?.final ?? savedEstimate;
+  // Recalculate even for old links. Never use a caller-supplied final estimate.
+  const pricing = estimatePrice(quote, deviceQuestions(l), t);
+  const estimate = pricing.final;
   const w = [t("storage"), t("ram") && `${t("ram")} RAM`]
     .filter(Boolean)
     .join(" • ");
@@ -123,8 +119,8 @@ export function PickupPage() {
     if (saving || submitLock.current) {
       return;
     }
-    if (basePrice > 0 && Number(expectedPrice) > basePrice) {
-      setSaveError("Enter an expected price up to " + formatPrice(basePrice) + ".");
+    if (estimate > 0 && Number(expectedPrice) > estimate) {
+      setSaveError("Enter an expected price up to " + formatPrice(estimate) + ".");
       return;
     }
     let finalSlot = slot;
@@ -205,12 +201,10 @@ export function PickupPage() {
         // The "Base price" the customer saw (listed price of their variant).
         // Older links without it showed the quote there, so fall back to that.
         basePrice,
-        quote: corrected?.base ?? quote,
+        quote: pricing.base,
         estimatedPrice: estimate,
-        deduction: corrected?.totalDeduction ?? (Number(t("deduction")) || 0),
-        deductions: corrected
-          ? corrected.deductions.map(d => d.label + " (-" + d.amount + ")").join("; ")
-          : t("deductions") || "",
+        deduction: pricing.totalDeduction,
+        deductions: pricing.deductions.map(d => d.label + " (-" + d.amount + ")").join("; "),
         expectedPrice: Number(expectedPrice),
         location: city,
         address: r.trim(),
@@ -588,7 +582,7 @@ export function PickupPage() {
                 </span>
                 <input
                   id="expectedPriceInput"
-                  max={basePrice > 0 ? basePrice : undefined}
+                  max={estimate || undefined}
                   aria-describedby="expectedPriceHelp"
                   type="number"
                   inputMode="numeric"
@@ -602,12 +596,11 @@ export function PickupPage() {
                 />
               </div>
               <p id="expectedPriceHelp" className="text-xs text-slate-600 mt-1.5" aria-live="polite">
-                {basePrice > 0 && Number(expectedPrice) > basePrice
-                  ? <span className="font-bold text-red-700">Enter up to {formatPrice(basePrice)}.</span>
-                  : basePrice > 0 ? "Maximum " + formatPrice(basePrice) : expectedPrice
+                {estimate > 0 && Number(expectedPrice) > estimate
+                  ? <span className="font-bold text-red-700">Enter up to {formatPrice(estimate)}.</span>
+                  : estimate > 0 ? "Maximum expected price " + formatPrice(estimate) : expectedPrice
                   ? `You expect ${formatPrice(Number(expectedPrice))}`
                   : "This helps our team prepare a fair final offer."}
-                {estimate > 0 && ` • Our estimate: ${formatPrice(estimate)}`}
               </p>
             </Section>
             {saveError && (

@@ -289,14 +289,12 @@ export function SellModelsAdmin({ adminModels, showToast }) {
               className={adminInputClass}
             />
             <p className="text-[11px] text-slate-400 mt-1">
-              Shown as "Get up to" for a flawless device; the calculator adjusts
-              for condition.
+              The initial offer is up to 60% of this base. After checks it is at most 50%.
             </p>
             {suggestion && (
               <div className="mt-2 rounded-xl bg-brand-50 p-3 text-xs text-slate-700">
                 <p>
-                  <strong>Suggested: customers see {formatPrice(suggestion.shown)}</strong>
-                  {" "}(₹1,000 bonus included).
+                  <strong>Suggested base {formatPrice(suggestion.shown)}</strong>
                 </p>
                 <p className="mt-1">
                   An estimate from{" "}

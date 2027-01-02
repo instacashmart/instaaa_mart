@@ -1,4 +1,4 @@
-const steps = ["Details", "Checks", "Condition", "Pickup"];
+const steps = ["Details", "Condition", "Functions", "Pickup"];
 
 export function SellProgress({ step }) {
   return (

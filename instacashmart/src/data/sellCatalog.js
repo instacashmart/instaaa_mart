@@ -1,3 +1,4 @@
+import { offerLimit } from "../pages/sell/estimate";
 import phoneImg from "../assets/categories/phone.webp";
 import laptopImg from "../assets/categories/laptop.webp";
 import tabletImg from "../assets/categories/tablet.webp";
@@ -6409,7 +6410,7 @@ export const ACCESSORY_BONUSES = [
   },
 ];
 
-export const QUOTE_BONUS = 1000;
+
 
 // Variant price factor for the chosen storage/RAM option indexes (null when not applicable).
 // The storage/RAM choices for a model: its category's lists, with any extra storage
@@ -6444,8 +6445,7 @@ export function variantFactor(category, storage, ram, model) {
 }
 
 export const quotePrice = (base, factor, multiplier, accessoryBonus) =>
-  Math.round((base * factor * multiplier + accessoryBonus + QUOTE_BONUS) / 50) *
-  50;
+  Math.floor(base * factor * multiplier + accessoryBonus);
 
 export function findModel(A, quickModel, t) {
   const r = String(quickModel || "").toLowerCase();
@@ -6483,8 +6483,7 @@ export function searchModels(A) {
             category,
             brand: a,
             name: i.name,
-            // Cashify prices already include the ₹1,000 bonus.
-            price: i.cashify && !i.adminId ? i.base : i.base + QUOTE_BONUS,
+            price: offerLimit(i.base),
           });
         }
       }
