@@ -9,6 +9,8 @@ for(const [cat,c] of Object.entries(SELL_CATALOG)){
  const {first,second,screenQs,problemQs}=conditionGroups(cat,5)
  const questions=[...first,...second].flatMap(g=>g.questions)
  assert.equal(questions.length,screenQs.length+problemQs.length)
+ assert(first.length && second.length && [...first,...second].every(g=>g.questions.length && g.cell))
+ assert.equal(5 + questions.length, {phone:20,laptop:17,tablet:20,smartwatch:16,earbuds:11,console:15,camera:16}[cat], cat)
  assert.equal(new Set(questions.map(q=>q.label)).size,questions.length)
  for(const [brand,list] of Object.entries(c.models)){
   for(const m of list){
