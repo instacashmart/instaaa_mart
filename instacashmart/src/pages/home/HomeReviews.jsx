@@ -1,3 +1,5 @@
+import { useApp } from "../../context/AppContext";
+import { CITIES } from "../../data/site";
 import { Link } from "react-router-dom";
 import { useSellerReviews } from "../../components/reviews/sellerReviews";
 import conversation from "../../assets/conversation.webp";
@@ -22,7 +24,7 @@ function SellerStory({ review }) {
     <article className="seller-story">
       <header>
         <span className="monogram" aria-hidden="true">{initials}</span>
-        <div><h3>{name}</h3><p>{product ? meta.split(" • ")[0] : meta}</p></div>
+        <div><h3>{name}</h3><p>{meta}</p></div>
         <Stars rating={rating}/>
       </header>
       <blockquote>{text.replace(/^"|"$/g, "")}</blockquote>
@@ -39,11 +41,18 @@ function SellerStory({ review }) {
 
 export function HomeReviews() {
   const reviews = useSellerReviews();
+  const { city } = useApp();
+  const pickupCity = CITIES.find(place => place.name === city);
   return (
     <section id="reviews" className="stories" aria-labelledby="story-title">
       <header>
         <img src={conversation} loading="lazy" alt="" />
         <h2 id="story-title">What sellers say</h2>
+        {pickupCity && (
+          <p className="mt-2 text-sm font-semibold text-brand-700">
+            <i className="fa-solid fa-location-dot mr-1" aria-hidden="true" /> Pickup available in {pickupCity.name}
+          </p>
+        )}
       </header>
       <div className="story-grid">
         {reviews.slice(0, 3).map(review => <SellerStory key={review.key} review={review}/>)}
